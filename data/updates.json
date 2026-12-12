@@ -1,5 +1,5 @@
 {
- "date": "2026-12-09T03:25:49+03:00",
+ "date": "2026-12-12T03:28:49+03:00",
  "products": [
   {
    "Drug Name": "TARIVID 200MG F-C TAB",
@@ -155,6 +155,99 @@
    "ATC Code 2": "",
    "Company Name": "Sanofi S.r.l.",
    "Company Country": "Italy"
+  },
+  {
+   "Drug Name": "MOVACID 400MG CAPSULES",
+   "Manufacturing Company": "Martinez Nieto S.A.",
+   "Country of Manufacture": "Spain",
+   "Marketing Company / Saudi Agent": "",
+   "Registration Number": "1110211132",
+   "Scientific Name": "ALPHA LIPOIC ACID",
+   "Drug Domain": "Human",
+   "Drug Type": "",
+   "Dosage Form": "Capsule",
+   "Administration Route": "Oral use",
+   "Strength": "400",
+   "Strength Unit": "mg",
+   "Package Type": "",
+   "Package Size": "60",
+   "Volume / Size": "",
+   "Size Unit": "",
+   "Price (SAR)": "170",
+   "Marketing Status": "Marketed",
+   "Authorization Status": "Valid",
+   "Legal Status": "OTC",
+   "Product Control": "Uncontrolled",
+   "Distribution Area": "Pharmacy",
+   "Storage Conditions": "do not store above 30°c",
+   "Shelf Life (months)": "",
+   "Registration Year": "",
+   "ATC Code 1": "",
+   "ATC Code 2": "",
+   "Company Name": "Martinez Nieto S.A.",
+   "Company Country": "Spain"
+  },
+  {
+   "Drug Name": "BILOBIL FORTE 80MG CAPSULES",
+   "Manufacturing Company": "KRKA d.d., Novo Mesto",
+   "Country of Manufacture": "Slovenia",
+   "Marketing Company / Saudi Agent": "",
+   "Registration Number": "207245467",
+   "Scientific Name": "GINKGO BILOBA EXTRACT",
+   "Drug Domain": "Human",
+   "Drug Type": "",
+   "Dosage Form": "Hard capsule",
+   "Administration Route": "Oral use",
+   "Strength": "80",
+   "Strength Unit": "mg",
+   "Package Type": "",
+   "Package Size": "60",
+   "Volume / Size": "",
+   "Size Unit": "",
+   "Price (SAR)": "159",
+   "Marketing Status": "Marketed",
+   "Authorization Status": "Valid",
+   "Legal Status": "",
+   "Product Control": "Uncontrolled",
+   "Distribution Area": "Pharmacy",
+   "Storage Conditions": "store below 25°c",
+   "Shelf Life (months)": "",
+   "Registration Year": "",
+   "ATC Code 1": "",
+   "ATC Code 2": "",
+   "Company Name": "KRKA d.d., Novo Mesto",
+   "Company Country": "Slovenia"
+  },
+  {
+   "Drug Name": "THIOTACID 600MG F.C. TABLETS",
+   "Manufacturing Company": "Eva Pharma",
+   "Country of Manufacture": "Egypt",
+   "Marketing Company / Saudi Agent": "",
+   "Registration Number": "609234147",
+   "Scientific Name": "ALPHA LIPOIC ACID",
+   "Drug Domain": "Human",
+   "Drug Type": "",
+   "Dosage Form": "Film-coated tablet",
+   "Administration Route": "Oral use",
+   "Strength": "600",
+   "Strength Unit": "mg",
+   "Package Type": "",
+   "Package Size": "30",
+   "Volume / Size": "",
+   "Size Unit": "",
+   "Price (SAR)": "135",
+   "Marketing Status": "Marketed",
+   "Authorization Status": "Valid",
+   "Legal Status": "",
+   "Product Control": "Uncontrolled",
+   "Distribution Area": "Pharmacy",
+   "Storage Conditions": "do not store above 25°c",
+   "Shelf Life (months)": "",
+   "Registration Year": "",
+   "ATC Code 1": "",
+   "ATC Code 2": "",
+   "Company Name": "Eva Pharma",
+   "Company Country": "Egypt"
   }
  ],
  "cosmetics": [
@@ -3457,6 +3550,586 @@
    "size": "400 مل",
    "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea",
    "use": "لوشن للجسم بفيتامين سي يمنح البشرة إشراقة طبيعية وترطيبًا."
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Moisturizing Cream For Dry to Normal",
+   "nameAr": "سيتافيل كريم مرطب للبشرة الجافة إلى العادية",
+   "size": "250 جم",
+   "actives": "",
+   "use": "كريم مرطب للوجه والجسم للبشرة الجافة إلى العادية.",
+   "price": 93.5,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Moisturizing Cream For Dry to Very Dry",
+   "nameAr": "سيتافيل كريم مرطب للبشرة الجافة إلى شديدة الجفاف",
+   "size": "550 جم",
+   "actives": "",
+   "use": "كريم مرطب مكثف للبشرة الجافة إلى شديدة الجفاف.",
+   "price": 128.57,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Baby Daily Lotion",
+   "nameAr": "سيتافيل لوشن يومي للأطفال",
+   "size": "300 مل",
+   "actives": "",
+   "use": "لوشن يومي مرطب لبشرة الأطفال الحساسة.",
+   "price": 54.28,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Baby Daily Lotion With Calendula",
+   "nameAr": "سيتافيل لوشن يومي للأطفال بالكالنديولا",
+   "size": "400 مل",
+   "actives": "Calendula",
+   "use": "لوشن يومي للأطفال بخلاصة الكالنديولا لترطيب وتهدئة البشرة.",
+   "price": 69.0,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Baby Gentle Wash & Shampoo",
+   "nameAr": "سيتافيل غسول وشامبو لطيف للأطفال",
+   "size": "300 مل",
+   "actives": "",
+   "use": "غسول وشامبو لطيف للشعر والجسم للأطفال.",
+   "price": 54.28,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Oily Skin Cleanser",
+   "nameAr": "سيتافيل منظف البشرة الدهنية",
+   "size": "125 مل",
+   "actives": "",
+   "use": "منظف للوجه للبشرة المختلطة إلى الدهنية الحساسة.",
+   "price": 51.64,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Pro Skin Restoring Body Wash For Eczema Prone Skin",
+   "nameAr": "سيتافيل برو غسول جسم مرمم للبشرة المعرضة للإكزيما",
+   "size": "295 مل",
+   "actives": "",
+   "use": "غسول جسم للبشرة المعرضة للإكزيما يساعد على ترميم حاجز البشرة.",
+   "price": 73.26,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Pro Foam Wash For Acne Prone Skin",
+   "nameAr": "سيتافيل برو غسول رغوي للبشرة المعرضة لحب الشباب",
+   "size": "235 مل",
+   "actives": "",
+   "use": "غسول رغوي للبشرة المعرضة لحب الشباب.",
+   "price": 78.55,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Moisturizing Lotion",
+   "nameAr": "سيتافيل لوشن مرطب",
+   "size": "236 مل",
+   "actives": "",
+   "use": "لوشن مرطب للوجه والجسم للبشرة الجافة إلى العادية.",
+   "price": 80.04,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Soap For Dry & Sensitive Skin",
+   "nameAr": "سيتافيل صابون للبشرة الجافة والحساسة",
+   "size": "127 جم",
+   "actives": "",
+   "use": "صابون لطيف لتنظيف البشرة الجافة والحساسة.",
+   "price": 29.95,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Cetaphil"
+  },
+  {
+   "brand": "Olay",
+   "name": "Face Wash Natural White",
+   "nameAr": "أولاي غسول وجه ناتشرال وايت",
+   "size": "100 مل",
+   "actives": "",
+   "use": "غسول وجه لإشراقة طبيعية وتنظيف لطيف.",
+   "price": 26.4,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Olay",
+   "name": "Face Wash Age Defying",
+   "nameAr": "أولاي غسول وجه مضاد لعلامات التقدم بالعمر",
+   "size": "150 مل",
+   "actives": "",
+   "use": "غسول وجه يساعد على مقاومة علامات التقدم بالعمر.",
+   "price": 51.45,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Olay",
+   "name": "Regenerist Antioxidant Serum with Vitamin C, E, B3",
+   "nameAr": "أولاي ريجينريست سيروم مضاد للأكسدة بفيتامين C وE وB3",
+   "size": "30 مل",
+   "actives": "Vitamin C, Vitamin E, Niacinamide (B3)",
+   "use": "سيروم مضاد للأكسدة ومقاوم لعلامات التقدم بالعمر.",
+   "price": 114.94,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Olay",
+   "name": "Regenerist Antioxidant Moisturizer with Vitamin C, E, B3",
+   "nameAr": "أولاي ريجينريست مرطب مضاد للأكسدة بفيتامين C وE وB3",
+   "size": "50 جم",
+   "actives": "Vitamin C, Vitamin E, Niacinamide (B3)",
+   "use": "كريم مرطب مضاد للأكسدة لبشرة أنعم وأكثر إشراقًا.",
+   "price": 114.94,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Olay",
+   "name": "Reg Micro Sculpting Cream SPF30",
+   "nameAr": "أولاي ريجينريست كريم مايكرو سكلبتينج SPF30",
+   "size": "50 مل",
+   "actives": "",
+   "use": "كريم نهاري لشد البشرة مع حماية من الشمس SPF30.",
+   "price": 99.02,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Olay",
+   "name": "Regenerist Night Restoration Cream",
+   "nameAr": "أولاي ريجينريست كريم ليلي مرمم",
+   "size": "50 مل",
+   "actives": "",
+   "use": "كريم ليلي مرمم ومقاوم لعلامات التقدم بالعمر.",
+   "price": 100.61,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Olay",
+   "name": "Luminous Niacinamide + AHA Super Serum",
+   "nameAr": "أولاي لومينوس سوبر سيروم بالنياسيناميد وAHA",
+   "size": "30 مل",
+   "actives": "Niacinamide, AHA",
+   "use": "سيروم للإشراقة وتوحيد لون البشرة بالنياسيناميد وأحماض AHA.",
+   "price": 114.94,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Olay",
+   "name": "Face Serum Regenerist Collagen Peptide 24",
+   "nameAr": "أولاي سيروم وجه ريجينريست كولاجين ببتايد 24",
+   "size": "30 مل",
+   "actives": "Collagen Peptide",
+   "use": "سيروم وجه بببتيد الكولاجين لشد وترطيب البشرة.",
+   "price": 114.94,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Olay"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Blackhead Eliminating Face Scrub with Salicylic Acid",
+   "nameAr": "نيوتروجينا مقشر وجه مزيل للرؤوس السوداء بحمض الساليسيليك",
+   "size": "150 مل",
+   "actives": "Salicylic Acid",
+   "use": "مقشر وجه بحمض الساليسيليك يساعد على إزالة الرؤوس السوداء.",
+   "price": 32.2,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Neutrogena"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Bright Boost Facial Gel Cream",
+   "nameAr": "نيوتروجينا برايت بوست كريم جل للوجه",
+   "size": "50 مل",
+   "actives": "Neoglucosamine, AHA, PHA",
+   "use": "كريم جل للإشراقة وتجديد مظهر البشرة الباهتة.",
+   "price": 47.5,
+   "src": "النهدي أونلاين — https://ecombe.nahdionline.com/en/promo-qv?p=447"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Bright Boost Resurfacing Polish",
+   "nameAr": "نيوتروجينا برايت بوست مقشر مجدد لسطح البشرة",
+   "size": "75 مل",
+   "actives": "Neoglucosamine",
+   "use": "مقشر لطيف يساعد على تجديد سطح البشرة وإشراقتها.",
+   "price": 36.0,
+   "src": "النهدي أونلاين — https://ecombe.nahdionline.com/en/promo-qv?p=447"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Bright Boost SPF30 Gel Fluid",
+   "nameAr": "نيوتروجينا برايت بوست سائل جل SPF30",
+   "size": "50 مل",
+   "actives": "Neoglucosamine, Vitamin C, Vitamin E",
+   "use": "سائل جل للإشراقة مع حماية من الشمس SPF30.",
+   "price": 46.35,
+   "src": "النهدي أونلاين — https://ecombe.nahdionline.com/en/promo-qv?p=447"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Bright Boost Illuminating Face Serum",
+   "nameAr": "نيوتروجينا برايت بوست سيروم وجه مضيء",
+   "size": "30 مل",
+   "actives": "Neoglucosamine",
+   "use": "سيروم وجه للإشراقة وتوحيد مظهر لون البشرة.",
+   "price": 53.94,
+   "src": "النهدي أونلاين — https://ecombe.nahdionline.com/en/promo-qv?p=447"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Soothing Clear Facial Mousse Cleanser with Turmeric",
+   "nameAr": "نيوتروجينا موس منظف مهدئ للوجه بالكركم",
+   "size": "150 مل",
+   "actives": "Turmeric",
+   "use": "موس منظف بالكركم للبشرة المعرضة للبثور، يزيل المكياج بلطف.",
+   "price": 33.01,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Neutrogena"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Hydro Boost Facial Cleansing Wipes",
+   "nameAr": "نيوتروجينا هيدرو بوست مناديل تنظيف الوجه",
+   "size": "25 منديل",
+   "actives": "Hyaluronic Acid",
+   "use": "مناديل تنظيف وإزالة مكياج مرطبة للوجه.",
+   "price": 28.18,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Neutrogena"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Oil Balancing Face Wash with Lime",
+   "nameAr": "نيوتروجينا غسول وجه موازن للزيوت بالليمون",
+   "size": "200 مل",
+   "actives": "Lime",
+   "use": "غسول وجه بالليمون للبشرة الدهنية يوازن إفراز الزيوت.",
+   "price": 37.49,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Neutrogena"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Spot Controlling+ Face Wash with Salicylic Acid & 4% AHA/PHA",
+   "nameAr": "نيوتروجينا سبوت كونترولينج+ غسول وجه بحمض الساليسيليك وAHA/PHA",
+   "size": "200 مل",
+   "actives": "Salicylic Acid, AHA, PHA",
+   "use": "غسول وجه للبشرة المعرضة للبثور بحمض الساليسيليك وأحماض AHA/PHA.",
+   "price": 36.8,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Neutrogena"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Hydro Boost 10% Niacinamide Serum",
+   "nameAr": "نيوتروجينا هيدرو بوست سيروم نياسيناميد 10%",
+   "size": "30 مل",
+   "actives": "Niacinamide 10%",
+   "use": "سيروم نياسيناميد لترطيب البشرة وتوحيد لونها.",
+   "price": 82.5,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Neutrogena"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Spot Controlling Oil-Free Face Wash Mask",
+   "nameAr": "نيوتروجينا سبوت كونترولينج غسول وقناع وجه خالٍ من الزيوت",
+   "size": "150 مل",
+   "actives": "",
+   "use": "غسول وقناع وجه خالٍ من الزيوت للبشرة المعرضة للبثور.",
+   "price": 33.01,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Neutrogena"
+  },
+  {
+   "brand": "Garnier",
+   "name": "Ultra Doux Hair Food Moisturising Aloe Vera 3-in-1",
+   "nameAr": "غارنييه ألترا دو هير فود مرطب بالألوفيرا 3 في 1",
+   "size": "390 مل",
+   "actives": "Aloe Vera",
+   "use": "قناع شعر 3 في 1 بالألوفيرا لترطيب الشعر الجاف.",
+   "price": 30.67,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Garnier"
+  },
+  {
+   "brand": "Garnier",
+   "name": "Ultra Doux Hair Food Curls Restoring Cocoa Butter 3-in-1",
+   "nameAr": "غارنييه ألترا دو هير فود للشعر الكيرلي بزبدة الكاكاو 3 في 1",
+   "size": "390 مل",
+   "actives": "Cocoa Butter",
+   "use": "قناع شعر 3 في 1 بزبدة الكاكاو لترميم الشعر الكيرلي الجاف.",
+   "price": 29.19,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/hair-care/oils-serums/plp/70114?page=5"
+  },
+  {
+   "brand": "Garnier",
+   "name": "Skin Active Micellar Cleansing Water",
+   "nameAr": "غارنييه سكين أكتيف ماء ميسيلار منظف",
+   "size": "100 مل",
+   "actives": "",
+   "use": "ماء ميسيلار لتنظيف الوجه وإزالة المكياج.",
+   "price": 8.74,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Garnier"
+  },
+  {
+   "brand": "Garnier",
+   "name": "Ultra Doux Grape Moisture Leave In Cream",
+   "nameAr": "غارنييه ألترا دو كريم مرطب بالعنب يترك على الشعر",
+   "size": "200 مل",
+   "actives": "Grape",
+   "use": "كريم يترك على الشعر لترطيب الشعر دون شطف.",
+   "price": 20.93,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Garnier"
+  },
+  {
+   "brand": "Garnier",
+   "name": "Fast Bright Vitamin C & Lemon Day Cream",
+   "nameAr": "غارنييه فاست برايت كريم نهاري بفيتامين C والليمون",
+   "size": "50 مل",
+   "actives": "Vitamin C, Lemon",
+   "use": "كريم نهاري بفيتامين C والليمون لإشراقة البشرة.",
+   "price": 20.36,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Garnier"
+  },
+  {
+   "brand": "Garnier",
+   "name": "Skinactive Micellar Water Salicylic Acid",
+   "nameAr": "غارنييه سكين أكتيف ماء ميسيلار بحمض الساليسيليك",
+   "size": "400 مل",
+   "actives": "Salicylic Acid",
+   "use": "ماء ميسيلار بحمض الساليسيليك للبشرة الدهنية المعرضة للبثور.",
+   "price": 34.73,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Garnier"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Body Lotion Smooth Sensation",
+   "nameAr": "نيفيا لوشن جسم سموث سينسيشن",
+   "size": "400 مل",
+   "actives": "",
+   "use": "لوشن جسم مرطب للبشرة الجافة بملمس ناعم.",
+   "price": 33.25,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Body Lotion Smooth Sensation",
+   "nameAr": "نيفيا لوشن جسم سموث سينسيشن",
+   "size": "625 مل",
+   "actives": "",
+   "use": "لوشن جسم مرطب للبشرة الجافة بملمس ناعم.",
+   "price": 46.95,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Body Lotion Rich Nourishing",
+   "nameAr": "نيفيا لوشن جسم ريتش نوريشينج",
+   "size": "400 مل",
+   "actives": "",
+   "use": "لوشن جسم مغذٍ ومرطب للبشرة الجافة إلى شديدة الجفاف.",
+   "price": 33.25,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Body Lotion Rich Nourishing",
+   "nameAr": "نيفيا لوشن جسم ريتش نوريشينج",
+   "size": "625 مل",
+   "actives": "",
+   "use": "لوشن جسم مغذٍ ومرطب للبشرة الجافة إلى شديدة الجفاف.",
+   "price": 46.95,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "All Purpose Moisturizing Cream",
+   "nameAr": "نيفيا كريم مرطب متعدد الاستخدامات",
+   "size": "400 مل",
+   "actives": "",
+   "use": "كريم مرطب متعدد الاستخدامات للوجه والجسم واليدين.",
+   "price": 43.38,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Soft Moisturizing Cream Tube",
+   "nameAr": "نيفيا سوفت كريم مرطب أنبوب",
+   "size": "75 مل",
+   "actives": "",
+   "use": "كريم مرطب خفيف سريع الامتصاص للوجه والجسم.",
+   "price": 13.95,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Soft Moisturizing Cream Jar",
+   "nameAr": "نيفيا سوفت كريم مرطب علبة",
+   "size": "200 مل",
+   "actives": "",
+   "use": "كريم مرطب خفيف سريع الامتصاص للوجه والجسم.",
+   "price": 28.97,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Body Lotion Sensual Musk",
+   "nameAr": "نيفيا لوشن جسم سينشوال مسك",
+   "size": "400 مل",
+   "actives": "",
+   "use": "لوشن جسم مرطب برائحة المسك للبشرة العادية إلى الجافة.",
+   "price": 33.25,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Double Effect Eye Makeup Remover",
+   "nameAr": "نيفيا مزيل مكياج العيون دبل إفكت",
+   "size": "125 مل",
+   "actives": "",
+   "use": "مزيل مكياج عيون ثنائي الطور لطيف على العيون الحساسة.",
+   "price": 22.08,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Body Lotion Express Hydration Pure Hyaluron",
+   "nameAr": "نيفيا لوشن جسم ترطيب سريع بالهيالورون",
+   "size": "400 مل",
+   "actives": "Hyaluron",
+   "use": "لوشن جسم سريع الترطيب بالهيالورون للبشرة العادية إلى الجافة.",
+   "price": 33.25,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "SUPER 10 Youth Body Serum with Niacinamide",
+   "nameAr": "نيفيا سوبر 10 سيروم جسم للشباب بالنياسيناميد",
+   "size": "170 مل",
+   "actives": "Niacinamide",
+   "use": "سيروم جسم بالنياسيناميد لشد البشرة وتحسين مظهرها.",
+   "price": 27.0,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "SUPER 10 Glow Body Serum with Niacinamide",
+   "nameAr": "نيفيا سوبر 10 سيروم جسم للإشراقة بالنياسيناميد",
+   "size": "170 مل",
+   "actives": "Niacinamide",
+   "use": "سيروم جسم بالنياسيناميد لإشراقة البشرة وتوحيد لونها.",
+   "price": 27.0,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Nivea",
+   "name": "Body Lotion Natural Glow Pure Vitamin C",
+   "nameAr": "نيفيا لوشن جسم بإشراقة طبيعية بفيتامين سي",
+   "size": "625 مل",
+   "actives": "Vitamin C",
+   "use": "لوشن جسم بفيتامين سي يمنح البشرة إشراقة طبيعية وترطيبًا.",
+   "price": 53.27,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/search?query=Nivea"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Acti Repair Soothing Cleansing Gel",
+   "nameAr": "ديرماكتيف أكتي ريبير جل منظف مهدئ",
+   "size": "200 مل",
+   "actives": "",
+   "use": "جل منظف مهدئ للبشرة الحساسة.",
+   "price": 41.06,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Acti White Brightening Foaming Cleansing Gel",
+   "nameAr": "ديرماكتيف أكتي وايت جل منظف رغوي مفتح",
+   "size": "200 مل",
+   "actives": "",
+   "use": "جل منظف رغوي مفتح للبشرة.",
+   "price": 41.06,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Acti-Repair Hand Cream",
+   "nameAr": "ديرماكتيف أكتي ريبير كريم يدين",
+   "size": "60 مل",
+   "actives": "",
+   "use": "كريم مرطب ومغذٍ لليدين الجافة والخشنة.",
+   "price": 31.4,
+   "src": "النهدي أونلاين — https://ecombe.nahdionline.com/en/cat-hair-removal?p=2931"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Acti Repair Face Hydro Gel Moisturizer",
+   "nameAr": "ديرماكتيف أكتي ريبير جل مائي مرطب للوجه",
+   "size": "50 مل",
+   "actives": "",
+   "use": "جل مائي مرطب للوجه.",
+   "price": 41.06,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Acti Repair Emollient Extreme",
+   "nameAr": "ديرماكتيف أكتي ريبير مرطب إكستريم",
+   "size": "200 مل",
+   "actives": "",
+   "use": "مرطب مكثف للبشرة شديدة الجفاف.",
+   "price": 49.11,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Baby Head To Toe Wash",
+   "nameAr": "ديرماكتيف غسول أطفال من الرأس إلى القدمين",
+   "size": "250 مل",
+   "actives": "",
+   "use": "غسول لطيف للأطفال للشعر والجسم.",
+   "price": 31.28,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Baby Hair Detangling Serum",
+   "nameAr": "ديرماكتيف سيروم فك تشابك شعر الأطفال",
+   "size": "120 مل",
+   "actives": "",
+   "use": "سيروم لفك تشابك شعر الأطفال وتسهيل تمشيطه.",
+   "price": 31.28,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Acti White 4-in-1 Eye Contour",
+   "nameAr": "ديرماكتيف أكتي وايت كريم محيط العين 4 في 1",
+   "size": "15 مل",
+   "actives": "",
+   "use": "كريم مفتح ومرطب لمحيط العين.",
+   "price": 44.28,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Baby Gentle Shampoo",
+   "nameAr": "ديرماكتيف شامبو أطفال لطيف",
+   "size": "250 مل",
+   "actives": "",
+   "use": "شامبو لطيف لشعر الأطفال.",
+   "price": 31.28,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Tricho-Act Hair Repairing Mask",
+   "nameAr": "ديرماكتيف تريكو أكت قناع إصلاح الشعر",
+   "size": "150 مل",
+   "actives": "",
+   "use": "قناع لإصلاح الشعر التالف وترطيبه.",
+   "price": 38.12,
+   "src": "النهدي أونلاين — https://www.nahdionline.com/en-sa/plp/dermactive-selected"
   }
  ],
  "pregnancy": {
@@ -5734,6 +6407,356 @@
    "pn": "يُستخدم بحذر عند الحاجة؛ لا توجد بيانات بشرية كافية.",
    "pv": "caution",
    "src": "DailyMed label; LactMed"
+  },
+  "ACARBOSE": {
+   "pv": "caution",
+   "pn": "سلامته بالحمل غير مثبتة ولا دراسات بشرية كافية؛ يُستخدم فقط عند حاجة واضحة، والأنسولين هو المفضل لضبط السكر بالحمل.",
+   "bv": "caution",
+   "bn": "امتصاصه من الأمعاء أقل من 2% فوصوله للرضيع عبر الحليب غير مرجّح حسب LactMed، لكن لا بيانات بشرية والنشرة القديمة تمنعه بالرضاعة.",
+   "src": "DailyMed label (Precose); LactMed"
+  },
+  "ACECLOFENAC": {
+   "pv": "avoid",
+   "pn": "من مضادات الالتهاب غير الستيرويدية: تجنّبه من الأسبوع 20 لخطر اختلال كلى الجنين وقلة السائل وتضيّق القناة الشريانية، وممنوع بالثلث الأخير.",
+   "bv": "avoid",
+   "bn": "لا بيانات بشرية عن الحليب؛ النشرة البريطانية تنصح بتجنّبه أثناء الرضاعة ويفضّل بديل مدروس.",
+   "src": "UK SmPC — Preservex (emc); BNF"
+  },
+  "AMILORIDE": {
+   "pv": "avoid",
+   "pn": "غير موصى به بالحمل لقلة الخبرة السريرية؛ مدرّات البول الروتينية قد تقلّل حجم الدم وتروية المشيمة.",
+   "bv": "avoid",
+   "bn": "لا يُعرف إفرازه في حليب الإنسان وفي الحيوان أعلى من الدم؛ أوقف الرضاعة أو الدواء.",
+   "src": "UK SmPC (MHRA); DailyMed label"
+  },
+  "AMIODARONE": {
+   "pv": "avoid",
+   "pn": "قد يضر الجنين ويعبر المشيمة: قصور أو فرط نشاط غدة الوليد، بطء قلب، تأخر نمو وولادة مبكرة؛ لاضطراب نظم مهدد للحياة فقط عند فشل البدائل.",
+   "bv": "avoid",
+   "bn": "الرضاعة غير موصى بها؛ يصل الرضيع جزء كبير من الجرعة مع حمل يود عالٍ وخطر اضطراب الغدة الدرقية، ونصف عمره طويل جداً.",
+   "src": "DailyMed label; LactMed"
+  },
+  "AZELAIC ACID": {
+   "pv": "ok",
+   "pn": "موضعي 15-20%: امتصاصه الجهازي ضئيل ولا يُتوقع تعرّض الجنين؛ لا دراسات بشرية مضبوطة.",
+   "bv": "ok",
+   "bn": "موجود طبيعياً في الحليب والاستعمال الموضعي منخفض الخطر؛ لا يوضع على الثدي أو الحلمة.",
+   "src": "DailyMed label (Finacea); LactMed"
+  },
+  "BETAXOLOL": {
+   "pv": "caution",
+   "pn": "قطرات العين: لا يُستخدم بالحمل إلا عند حاجة واضحة مع ضغط القناة الدمعية؛ حاصرات بيتا الجهازية قد تسبب تأخر نمو الجنين وبطء قلب الوليد وهبوط سكره.",
+   "bv": "caution",
+   "bn": "الجهازي يُفرز بكثرة في الحليب ويفضّل بديل؛ قطرات العين كميتها بالحليب ضئيلة مع ضغط القناة الدمعية ومسح الزائد، وراقب بطء قلب الرضيع.",
+   "src": "UK SmPC — Betoptic (emc); LactMed"
+  },
+  "BILASTINE": {
+   "pv": "avoid",
+   "pn": "لا بيانات بشرية كافية؛ كإجراء احترازي يفضّل تجنّبه بالحمل واختيار مضاد هيستامين مدروس أكثر، دون إشارة ضرر حيوانية.",
+   "bv": "caution",
+   "bn": "لا يُعرف إفرازه في حليب الإنسان ويُفرز في حليب الحيوان؛ وازن فائدة الأم ضد خطر الرضيع ويفضّل بديل مدروس.",
+   "src": "UK SmPC — Bilastine (emc)"
+  },
+  "BROMAZEPAM": {
+   "pv": "caution",
+   "pn": "بيانات البنزوديازيبينات لا تُظهر زيادة واضحة بالتشوهات الكبرى، لكن الجرعات العالية أو قرب الولادة قد تسبب ارتخاء الوليد وصعوبة رضاعة واكتئاب تنفس وأعراض انسحاب.",
+   "bv": "avoid",
+   "bn": "ينتقل إلى الحليب والنشرة لا توصي بالرضاعة أثناء العلاج؛ يفضّل بديل خاصة لحديث الولادة أو الخديج.",
+   "src": "EU SmPC — Lexotan (HPRA); LactMed"
+  },
+  "BUPROPION": {
+   "pv": "caution",
+   "pn": "الدراسات لا تُظهر زيادة إجمالية بالتشوهات الخلقية، ونتائج عيوب قلبية محددة غير حاسمة؛ يُستخدم فقط إذا فاقت الفائدة الخطر.",
+   "bv": "caution",
+   "bn": "موجود بالحليب بمستويات منخفضة وليس سبباً لإيقاف الرضاعة عادة، لكن وردت تقارير تشنجات عند رضع؛ يفضّل بديل لحديث الولادة أو الخديج وراقب الرضيع.",
+   "src": "DailyMed label; LactMed"
+  },
+  "BUSPIRONE": {
+   "pv": "caution",
+   "pn": "لا دراسات بشرية كافية وبيانات الحيوان مطمئنة؛ يُستخدم بالحمل فقط عند حاجة واضحة.",
+   "bv": "caution",
+   "bn": "مستوياته بالحليب منخفضة ولا بيانات طويلة المدى؛ قد يفضّل بديل خاصة لحديث الولادة أو الخديج وراقب نعاس الرضيع ورضاعته.",
+   "src": "DailyMed label; LactMed"
+  },
+  "CEFPODOXIME": {
+   "pv": "ok",
+   "pn": "من السيفالوسبورينات؛ لا إشارة ضرر بالحيوان ولا بيانات ضد استعماله عند الحاجة بالحمل.",
+   "bv": "ok",
+   "bn": "مستوياته بالحليب منخفضة ومقبول أثناء الرضاعة؛ راقب فقط إسهال الرضيع أو فطريات الفم كأي مضاد حيوي.",
+   "src": "DailyMed label; LactMed"
+  },
+  "CINNARIZINE": {
+   "pv": "avoid",
+   "pn": "سلامته بالحمل غير مثبتة رغم عدم ظهور ماسخية بالحيوان؛ النشرة لا تنصح به بالحمل.",
+   "bv": "avoid",
+   "bn": "لا بيانات عن إفرازه في حليب الإنسان ولا يُنصح به أثناء الرضاعة.",
+   "src": "UK SmPC — Stugeron (emc)"
+  },
+  "CLOMIPRAMINE": {
+   "pv": "caution",
+   "pn": "سجل سويدي كبير لم يُظهر زيادة إجمالية بالتشوهات لكن زاد خطر عيوب القلب؛ التعرّض قرب الولادة قد يسبب أعراضاً وليدية، ولا توقفه فجأة.",
+   "bv": "caution",
+   "bn": "يمر بكميات صغيرة للحليب؛ LactMed يقبله بحذر مع مراقبة الرضيع رغم أن النشرة تنصح بإيقاف الدواء أو الرضاعة، ويفضّل بديل مدروس.",
+   "src": "UK SmPC — Clomipramine (emc); LactMed"
+  },
+  "CROTAMITON": {
+   "pv": "caution",
+   "pn": "موضعي: لا دراسات بشرية مضبوطة؛ غير موصى به بالحمل خاصة أول 3 أشهر إلا بإشراف طبي.",
+   "bv": "caution",
+   "bn": "لا يُعرف مروره لحليب الإنسان بعد الاستعمال الموضعي؛ لا يُستخدم بالرضاعة إلا بتوجيه طبي ولا يوضع على الحلمة.",
+   "src": "UK SmPC — Eurax (emc); DailyMed label"
+  },
+  "CYPROTERONE": {
+   "pv": "avoid",
+   "pn": "ممنوع تماماً بالحمل؛ قد يؤنّث الجنين الذكر إذا أُعطي أثناء تمايز الأعضاء التناسلية، ويجب استبعاد الحمل قبل البدء وإيقافه فوراً إن حدث.",
+   "bv": "avoid",
+   "bn": "ممنوع أثناء الرضاعة؛ قد يقلّل كمية الحليب ويغيّر تركيبه ويصل الرضيع بكميات ضئيلة خاصة أول 6 أسابيع.",
+   "src": "UK SmPC — Cyproterone acetate/Ethinylestradiol"
+  },
+  "DIGOXIN": {
+   "pv": "caution",
+   "pn": "خبرة عقود لم تُظهر زيادة بالتشوهات الكبرى، لكن هامش أمانه ضيق ويعبر المشيمة؛ يحتاج متابعة مستواه بالدم خاصة بالحمل وبعد الولادة.",
+   "bv": "ok",
+   "bn": "الكمية عبر الحليب ضئيلة وغير مرجّح أن تكون ذات أهمية سريرية للرضيع.",
+   "src": "DailyMed label"
+  },
+  "DIMENHYDRINATE": {
+   "pv": "caution",
+   "pn": "الدراسات لم تُظهر زيادة بالتشوهات في أي ثلث، لكن يُستخدم فقط عند حاجة واضحة وبحذر قرب المخاض لاحتمال تأثير منشّط للرحم.",
+   "bv": "caution",
+   "bn": "جرعات صغيرة عابرة لا يُتوقع ضررها؛ الجرعات الكبيرة أو الطويلة قد تنعّس الرضيع أو تقلّل إدرار الحليب.",
+   "src": "DailyMed label; LactMed"
+  },
+  "DIPYRIDAMOLE": {
+   "pv": "caution",
+   "pn": "لا دليل كافٍ على سلامته بالحمل رغم استعماله سنوات دون ضرر ظاهر وعبوره الضئيل للمشيمة؛ لا يُستخدم خاصة بالثلث الأول إلا إذا فاقت الفائدة الخطر.",
+   "bv": "caution",
+   "bn": "يُفرز بالحليب بنحو 6% من تركيز الدم؛ يُستخدم فقط عند ضرورة طبية وراقب إسهال الرضيع أو كدمات غير معتادة.",
+   "src": "UK SmPC — Dipyridamole (emc); NHS"
+  },
+  "DOCUSATE": {
+   "pv": "ok",
+   "pn": "امتصاصه ضئيل ولا دليل على ضرر بالحمل؛ تجنّب الجرعات العالية المزمنة.",
+   "bv": "ok",
+   "bn": "امتصاصه ضئيل ولا يُتوقع وجوده بالحليب بكميات مؤثرة؛ متوافق مع الرضاعة.",
+   "src": "DailyMed label; BNF/BNFC"
+  },
+  "DOXYLAMINE": {
+   "pv": "ok",
+   "pn": "مع البيريدوكسين هو علاج معتمد لغثيان وقيء الحمل؛ الدراسات لم تُظهر زيادة بالتشوهات الخلقية.",
+   "bv": "avoid",
+   "bn": "نشرة FDA تمنع الرضاعة أثناء استعماله لاحتمال تهيّج أو نعاس الرضيع، رغم أن LactMed لا يتوقع ضرراً من جرعات صغيرة عابرة.",
+   "src": "DailyMed label (Diclegis); LactMed"
+  },
+  "DROSPIRENONE": {
+   "pv": "avoid",
+   "pn": "مانع حمل لا داعٍ له بالحمل ويُوقف إن حدث؛ التعرّض المبكر غير المقصود لم يُظهر زيادة واضحة بالتشوهات.",
+   "bv": "caution",
+   "bn": "وحده 4 ملغ إفرازه بالحليب ضئيل ومقبول؛ أما مع الإستروجين فقد يقلّل إدرار الحليب ويفضّل وسيلة أخرى حتى الفطام.",
+   "src": "DailyMed labels (Slynd; drospirenone/ethinylestradiol)"
+  },
+  "ECONAZOLE": {
+   "pv": "caution",
+   "pn": "موضعي امتصاصه ضئيل جداً وغير ماسخ بالحيوان، لكن النشرة تقصره بالثلث الأول على الضرورة وبباقي الحمل على الحاجة الواضحة.",
+   "bv": "ok",
+   "bn": "الموضعي منخفض الخطر لضعف امتصاصه؛ تجنّب وضعه على الحلمة وملامسة جلد الرضيع للمنطقة المعالجة.",
+   "src": "DailyMed label; LactMed"
+  },
+  "ERGOTAMINE": {
+   "pv": "avoid",
+   "pn": "ممنوع بالحمل؛ ينشّط الرحم ويضيّق أوعيته فيقلّل تدفق المشيمة مع خطر ضرر الجنين وتأخر نموه وولادة مبكرة.",
+   "bv": "avoid",
+   "bn": "يُفرز بالحليب وقد يسبب للرضيع قيئاً وإسهالاً وضعف نبض واضطراب ضغط؛ يعدّه أغلب الخبراء ممنوعاً بالرضاعة.",
+   "src": "DailyMed label; LactMed (via Drugs.com summary)"
+  },
+  "FLUOROMETHOLONE": {
+   "pv": "avoid",
+   "pn": "قطرات عين: بيانات بشرية محدودة وسمية إنجابية بالحيوان؛ النشرة البريطانية لا توصي به بالحمل.",
+   "bv": "avoid",
+   "bn": "لا يُعرف إفرازه في حليب الإنسان؛ النشرة البريطانية تقول لا يُستخدم أثناء الرضاعة رغم ضآلة التعرض الجهازي من القطرات.",
+   "src": "UK SmPC — FML Liquifilm (emc); DailyMed label (Flarex)"
+  },
+  "FLUVOXAMINE": {
+   "pv": "caution",
+   "pn": "بيانات رصدية لعقود لا تُظهر زيادة واضحة بالتشوهات الكبرى؛ التعرّض بالثلث الأخير قد يسبب أعراض تكيّف وليدية وربما ارتفاع ضغط رئوي، ووازن خطر ترك الاكتئاب أو الوسواس دون علاج.",
+   "bv": "caution",
+   "bn": "موجود بالحليب بمستويات منخفضة وليس سبباً لإيقاف الرضاعة خاصة بعد عمر شهرين؛ راقب إسهال الرضيع أو قيئه أو قلة نومه أو تهيّجه.",
+   "src": "DailyMed label; LactMed"
+  },
+  "GEMIFLOXACIN": {
+   "pv": "caution",
+   "pn": "من الفلوروكينولونات ولا دراسات بشرية كافية؛ لا يُستخدم بالحمل إلا إذا فاقت فائدة الأم خطر الجنين ويفضّل بديل.",
+   "bv": "caution",
+   "bn": "كميته بالحليب تبدو منخفضة وLactMed يقبله، لكن يفضّل بديل مدروس أكثر؛ راقب إسهال الرضيع أو فطريات الفم.",
+   "src": "DailyMed label (Factive); LactMed"
+  },
+  "GLIPIZIDE": {
+   "pv": "avoid",
+   "pn": "من السلفونيل يوريا ويُتجنب بالحمل والأنسولين مفضل؛ يعبر المشيمة وقد يسبب هبوط سكر شديد مطوّل للوليد، ويُوقف قبل الولادة المتوقعة بشهر على الأقل إن استُخدم.",
+   "bv": "caution",
+   "bn": "مستوياته بالحليب منخفضة لكن يفضّل بديل خاصة لحديث الولادة أو الخديج؛ راقب علامات هبوط سكر الرضيع كالارتعاش وقلة الرضاعة.",
+   "src": "DailyMed label; LactMed"
+  },
+  "HYDROXOCOBALAMIN": {
+   "pv": "ok",
+   "pn": "فيتامين ب12 بالحقن بجرعات علاج النقص يمكن استعماله بالحمل؛ لا يُستخدم لفقر الدم الضخم الأرومات بالحمل إلا إذا ثبت نقص ب12 حتى لا يحجب نقص الفولات.",
+   "bv": "ok",
+   "bn": "يُفرز بالحليب ولا يُرجّح ضرره بل قد يفيد عند نقص ب12؛ هذا لا يشمل جرعة سيانوكيت 5 غرام لعلاج التسمم بالسيانيد.",
+   "src": "UK SmPC — Neo-Cytamen (emc); NICE CKS"
+  },
+  "IMIPRAMINE": {
+   "pv": "caution",
+   "pn": "لا دليل سلامة كافٍ بالحمل؛ يُتجنب إلا إذا فاقت الفائدة خطر الجنين، والتعرّض قرب الولادة قد يسبب أعراضاً وليدية، ولا توقفه فجأة دون خطة الطبيب.",
+   "bv": "caution",
+   "bn": "يمر بكميات صغيرة للحليب ومستوياته منخفضة ولا يظهر عادة بدم الرضيع؛ يفضّل بديل للجرعات الكبيرة أو حديث الولادة أو الخديج.",
+   "src": "UK SmPC — Imipramine (emc); LactMed"
+  },
+  "ISOCONAZOLE": {
+   "pv": "ok",
+   "pn": "موضعي وحده: امتصاصه الجهازي أقل من 1% والبيانات لا تُظهر خطر ماسخية؛ التركيبات مع كورتيزون قوي لها احتياطات مختلفة.",
+   "bv": "ok",
+   "bn": "الكميات الفعالة منه غير مرجّح إفرازها بالحليب؛ لا يوضع على الثدي وتجنّب ملامسة الرضيع للجلد المعالج، خاصة مع تركيبات الكورتيزون.",
+   "src": "EU-style SmPC — Oly 1% Cream (isoconazole nitrate); HPRA SmPC — Travocort (combo caveat)"
+  },
+  "IVERMECTIN": {
+   "pv": "avoid",
+   "pn": "لا تُثبت سلامته بالحمل والنشرة تقول لا يُستخدم أثناءه؛ كان ماسخاً بالحيوان بجرعات سامة للأم، فيؤجّل العلاج غير العاجل.",
+   "bv": "caution",
+   "bn": "يُفرز بالحليب بكميات منخفضة ولا يُتوقع ضرر للرضيع بعد عمر 7 أيام؛ حذر إضافي بالأسبوع الأول، ولا يوضع الموضعي على الثدي.",
+   "src": "DailyMed label; LactMed"
+  },
+  "MIRABEGRON": {
+   "pv": "avoid",
+   "pn": "لا دراسات بشرية بالحمل وظهرت آثار على هيكل ووزن الأجنة بالحيوان؛ النشرة الأوروبية لا توصي به بالحمل ولا دون وسيلة منع حمل.",
+   "bv": "avoid",
+   "bn": "لا بيانات عن وجوده بحليب الإنسان وهو موجود بحليب الحيوان؛ النشرة الأوروبية تقول لا يُستخدم أثناء الرضاعة.",
+   "src": "DailyMed label (Myrbetriq); EU SmPC — Betmiga"
+  },
+  "NICORANDIL": {
+   "pv": "avoid",
+   "pn": "بيانات بشرية محدودة ودون ضرر إنجابي بالحيوان، لكن كإجراء احترازي يفضّل تجنّبه بالحمل.",
+   "bv": "avoid",
+   "bn": "يُفرز بكميات صغيرة بحليب الحيوان ولا يُعرف بحليب الإنسان؛ غير موصى به أثناء الرضاعة.",
+   "src": "UK SmPC — Nicorandil (emc)"
+  },
+  "NIZATIDINE": {
+   "pv": "caution",
+   "pn": "سلامته بالحمل غير مثبتة وبيانات الحيوان مطمئنة؛ لا يُستخدم إلا عند ضرورة قصوى وبحذر.",
+   "bv": "ok",
+   "bn": "يصل الحليب نحو 0.1% فقط من الجرعة ومستوياته منخفضة ولا احتياطات خاصة حسب LactMed، مع تفضيل حاصرات H2 المدروسة أكثر لحديث الولادة.",
+   "src": "UK SmPC — Nizatidine (emc); LactMed; BNF"
+  },
+  "NORFLOXACIN": {
+   "pv": "avoid",
+   "pn": "من الفلوروكينولونات وممنوع بالحمل بنشرات المنتج؛ يعبر للسائل الأمنيوسي وخطر ضرر غضاريف الجنين لا يمكن استبعاده وتوجد بدائل أكثر أماناً.",
+   "bv": "caution",
+   "bn": "نشرات المنتج تمنع الرضاعة، لكن LactMed يرى كميته بالحليب منخفضة ويقبله مع مراقبة إسهال الرضيع أو فطريات الفم؛ يفضّل بديل مدروس.",
+   "src": "SFDA PIL — Noracin; LactMed"
+  },
+  "PHYTOMENADIONE": {
+   "pv": "ok",
+   "pn": "فيتامين ك1: الدراسات لم تُظهر ارتباطاً واضحاً بنتائج نمائية ضارة؛ يفضّل مستحضر خالٍ من كحول البنزيل إن توفر، وجرعة الأم لا تغني عن وقاية الوليد.",
+   "bv": "ok",
+   "bn": "موجود بالحليب بجزء صغير ومتوافق مع الرضاعة بالجرعات العلاجية؛ لا يغني عن إعطاء فيتامين ك للوليد.",
+   "src": "DailyMed label (Vitamin K1 injection)"
+  },
+  "PIMECROLIMUS": {
+   "pv": "avoid",
+   "pn": "كريم موضعي امتصاصه ضئيل وخطر الإنسان محدود، لكن لا بيانات بشرية كافية والنشرة تقول لا يُستخدم بالحمل.",
+   "bv": "caution",
+   "bn": "لا دراسات رضاعة وامتصاصه الموضعي ضئيل؛ يمكن استعماله بحذر بشرط عدم وضعه على الثدي وتجنّب التغطية المحكمة والجلد شديد التضرر.",
+   "src": "UK SmPC — Elidel (emc)"
+  },
+  "PRAZIQUANTEL": {
+   "pv": "ok",
+   "pn": "الدراسات المنشورة بما فيها تجارب عشوائية بحوامل مصابات بالبلهارسيا لم تُظهر زيادة بالتشوهات الكبرى أو الإجهاض.",
+   "bv": "ok",
+   "bn": "موجود بالحليب بتركيزات منخفضة جداً وأقل من 0.1% من الجرعة؛ LactMed لا يعد الرضاعة مانعاً للعلاج.",
+   "src": "DailyMed label; LactMed"
+  },
+  "RUPATADINE": {
+   "pv": "avoid",
+   "pn": "بيانات الحمل شبه معدومة ودون ضرر حيواني؛ كإجراء احترازي يفضّل تجنّبه بالحمل واختيار مضاد هيستامين مدروس أكثر.",
+   "bv": "caution",
+   "bn": "يُفرز بحليب الحيوان ولا يُعرف بحليب الإنسان؛ وازن فائدة الأم ضد خطر الرضيع ويفضّل بديل مدروس.",
+   "src": "UK SmPC — Rupatadine (emc)"
+  },
+  "SAXAGLIPTIN": {
+   "pv": "caution",
+   "pn": "لم يُدرس بالحوامل وظهرت سمية إنجابية حيوانية بجرعات عالية؛ لا يُستخدم بالحمل إلا عند حاجة واضحة.",
+   "bv": "caution",
+   "bn": "لا يُعرف إفرازه بحليب الإنسان ويُفرز بحليب الحيوان فلا يمكن استبعاد خطر الرضيع؛ وازن إيقاف الرضاعة أو العلاج.",
+   "src": "UK SmPC — Onglyza (emc)"
+  },
+  "SODIUM PICOSULFATE": {
+   "pv": "caution",
+   "pn": "لا دراسات مضبوطة كافية وخبرة طويلة دون دليل ضرر، لكن لا يؤخذ بالحمل خاصة الثلث الأول إلا بمشورة طبية ولاستعمال قصير فقط.",
+   "bv": "caution",
+   "bn": "البيانات السريرية تُظهر عدم إفراز المادة الفعالة أو نواتجها بالحليب، لكن النشرة تبقيه بمشورة طبية فقط إذا فاقت الفائدة الخطر.",
+   "src": "UK SmPC — Dulcolax Adult Pico Liquid (emc)"
+  },
+  "SOFOSBUVIR": {
+   "pv": "caution",
+   "pn": "بيانات بشرية محدودة جداً ودون سمية إنجابية حيوانية؛ النشرة البريطانية لا توصي به احترازياً بالحمل، وأي نظام مع ريبافيرين ممنوع تماماً بالحمل.",
+   "bv": "caution",
+   "bn": "النشرة تقول لا ترضعي لجهل الإفراز بالحليب، بينما LactMed يجد مستويات منخفضة جداً لا يُتوقع ضررها خاصة بعد عمر شهرين؛ قرار متخصص، ومع ريبافيرين يختلف الحكم.",
+   "src": "UK SmPC — Sofosbuvir/Velpatasvir (emc); LactMed"
+  },
+  "SULFASALAZINE": {
+   "pv": "caution",
+   "pn": "لا دراسات بشرية مضبوطة كافية ويعبر المشيمة؛ يُستخدم فقط عند حاجة واضحة مع مكمل حمض الفوليك لأنه يعيق امتصاصه واستقلابه، ومراقبة يرقان الوليد.",
+   "bv": "caution",
+   "bn": "خطر منخفض حسب LactMed وليس سبباً لإيقاف الرضاعة إن احتاجته الأم، لكن تجنّبه إن أمكن مع الخديج أو عمر أقل من شهر أو نقص G6PD وراقب إسهالاً دموياً أو يرقاناً.",
+   "src": "DailyMed label; LactMed"
+  },
+  "SULPIRIDE": {
+   "pv": "caution",
+   "pn": "بيانات بشرية محدودة جداً ويعبر المشيمة؛ غير موصى به بالحمل إلا إذا فاقت الفائدة الخطر، والتعرّض بالثلث الأخير قد يسبب أعراضاً خارج هرمية أو انسحابية للوليد.",
+   "bv": "avoid",
+   "bn": "يُفرز بالحليب بكميات كبيرة قد تتجاوز 10% من جرعة الأم المعدلة بالوزن ودون تقييم لتأثيره على الرضيع؛ أوقف الرضاعة أو الدواء.",
+   "src": "UK SmPC — Sulpiride (emc)"
+  },
+  "TAZAROTENE": {
+   "pv": "avoid",
+   "pn": "ريتينويد موضعي ممنوع بالحمل لسمية جنينية بالحيوان؛ اختبار حمل سلبي قبل البدء ووسيلة منع حمل فعالة وإيقافه فوراً إن حدث حمل.",
+   "bv": "avoid",
+   "bn": "لا بيانات عن حليب الإنسان وظهر بحليب الحيوان؛ النشرة الأوروبية تعد الرضاعة مانع استعمال.",
+   "src": "DailyMed label (Tazorac); EU SmPC — Zorac"
+  },
+  "TENOXICAM": {
+   "pv": "avoid",
+   "pn": "من مضادات الالتهاب غير الستيرويدية: من الأسبوع 20 خطر اختلال كلى الجنين وقلة السائل وتضيّق القناة الشريانية، وممنوع بالثلث الأخير.",
+   "bv": "avoid",
+   "bn": "يمر للحليب بأقل من 0.3% من الجرعة دون ضرر موثق، لكن نصف عمره طويل والنشرة تنصح بتجنّبه أو إيقاف الرضاعة؛ يفضّل بديل أقصر عمراً.",
+   "src": "UK SmPC — Tenoxicam (MHRA)"
+  },
+  "TERBUTALINE": {
+   "pv": "caution",
+   "pn": "لا دراسات بشرية مضبوطة كافية ويعبر المشيمة؛ يُستخدم فقط إذا فاقت الفائدة الخطر، وممنوع فموياً لإيقاف المخاض لآثار قلبية واستقلابية خطيرة على الأم.",
+   "bv": "ok",
+   "bn": "الفموي أو المستنشق غير مرجّح تأثيره على الرضيع؛ جرعته عبر الحليب نحو 1.4% من جرعة الأم المعدلة بالوزن.",
+   "src": "DailyMed label; LactMed"
+  },
+  "TIBOLONE": {
+   "pv": "avoid",
+   "pn": "ممنوع بالحمل وهو لما بعد انقطاع الطمث فقط؛ إن حدث حمل يُسحب فوراً.",
+   "bv": "avoid",
+   "bn": "ممنوع أثناء الرضاعة بنشرة المنتج ولا بيانات عن إفرازه بالحليب.",
+   "src": "UK SmPC — Tibolone (emc)"
+  },
+  "TINIDAZOLE": {
+   "pv": "avoid",
+   "pn": "ممنوع بالثلث الأول ويعبر المشيمة؛ بالثلثين الثاني والثالث فقط إذا فاقت الفائدة الخطر المحتمل على الأم والجنين.",
+   "bv": "avoid",
+   "bn": "يُفرز بالحليب بتركيزات قريبة للدم ويبقى حتى 72 ساعة؛ أوقف الرضاعة أثناء العلاج و3 أيام بعد آخر جرعة مع الشفط والرمي.",
+   "src": "DailyMed label"
+  },
+  "URSODEOXYCHOLIC ACID": {
+   "pv": "ok",
+   "pn": "بيانات عقود لم تُظهر زيادة بالتشوهات الكبرى أو الإجهاض، وأغلب التعرّض الموثق بالثلثين الثاني والثالث كعلاج ركود صفراوي الحمل.",
+   "bv": "ok",
+   "bn": "موجود طبيعياً بالحليب ومستوياته بعد الجرعة منخفضة ولا احتياطات خاصة حسب LactMed.",
+   "src": "DailyMed label (Ursodiol); LactMed"
   }
  }
 }
