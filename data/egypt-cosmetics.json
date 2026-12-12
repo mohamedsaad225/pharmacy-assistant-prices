@@ -1,5 +1,5 @@
 {
- "date": "2026-12-09T03:25:49+03:00",
+ "date": "2026-12-12T03:28:49+03:00",
  "products": [
   {
    "actives": "Antipollution Complex + Kojic Acid + Grape Extract",
@@ -4392,7 +4392,8 @@
    "use": "مقشر لطيف للبشرة الدهنية لتنقية المسام وإزالة الخلايا الميتة.",
    "price": 300,
    "src": "Gardenia Pharmacies — https://gardeniapharmacies.com/product-tag/seba-med/?lang=en",
-   "date": "2026-12-07"
+   "date": "2026-12-07",
+   "photo": "https://www.rosheta.com/upload/7c01db76f989801342d82da72e4b0a69c270eb7dd0e8b6b2e46e7b8efb3a1362.jpg"
   },
   {
    "brand": "Sebamed",
@@ -4736,7 +4737,8 @@
    "price": 729,
    "size": "40 مل",
    "src": "Seif Pharmacies — https://seif-online.com/en/product/brand/svr",
-   "use": "كريم مرطب ومهدئ للبشرة المعرضة للحبوب المجففة بعلاجات حب الشباب."
+   "use": "كريم مرطب ومهدئ للبشرة المعرضة للحبوب المجففة بعلاجات حب الشباب.",
+   "photo": "https://drahmedelezaby.com/wp-content/uploads/2026/01/SVR-SEBIACLEAR-HYDRA-CREME-40ML.webp"
   },
   {
    "actives": "Aluminium Chlorohydrate + Niacinamide",
@@ -4771,7 +4773,8 @@
    "price": 399,
    "size": "50 مل",
    "src": "Seif Pharmacies — https://seif-online.com/en/product/brand/svr",
-   "use": "كريم يدين مغذٍ ومصلح لليدين الجافة جدًا والمتشققة يرطب ويهدئ."
+   "use": "كريم يدين مغذٍ ومصلح لليدين الجافة جدًا والمتشققة يرطب ويهدئ.",
+   "photo": "https://tallah-beauty.com/cdn/shop/files/10317091832101-card.avif?v=1796739445"
   },
   {
    "actives": "Urea 10% + Panthenol + Shea Butter",
@@ -6029,6 +6032,138 @@
    "src": "Infinity Clinic Pharma — https://infinityclinicpharma.com/collections/infinity-spanish-labs/products/infinity-cica-repair-cream",
    "photo": "https://infinityclinicpharma.com/cdn/shop/files/infinity_Cica_Repair_Cream.webp?v=1784735993&width=1946",
    "date": "2026-12-09"
+  },
+  {
+   "brand": "Alejon",
+   "name": "Alejon Dry Skin Cleanser",
+   "nameAr": "أليجون غسول للبشرة الجافة",
+   "size": "150 مل",
+   "actives": "Sodium Hyaluronate + Niacinamide + Aloe Vera Extract + Allantoin + Panthenol",
+   "use": "غسول لطيف ينظف البشرة الجافة والعادية ويرطبها دون أن يجردها من رطوبتها الطبيعية.",
+   "price": 250,
+   "src": "Beseha — https://beseha.com/product/alejon-dry-skin-cleanser-150-ml-gentle-cleansing-and-daily-hydration-support/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/Alejon-Dry-skin-cleanser-150-ml.jpg",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Alejon",
+   "name": "Alejon Sunscreen Gel SPF50",
+   "nameAr": "أليجون واقي شمس جل بعامل حماية 50",
+   "size": "75 مل",
+   "actives": "Licorice Extract + Vitamin E (Tocopherol)",
+   "use": "جل واقي من الشمس خفيف غير دهني للبشرة الدهنية والمختلطة يحمي من أشعة الشمس دون ترك أثر أبيض.",
+   "price": 410,
+   "src": "Beseha — https://beseha.com/product/alejon-sunscreen-gel-75-ml-lightweight-daily-sun-protection-with-non-greasy-finish/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/Alejon-sunscreen-gel-75-ml.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Clary",
+   "name": "Clary Hair Fall Control Shampoo with Procapil",
+   "nameAr": "كلاري شامبو بالبروكابيل للتحكم في تساقط الشعر",
+   "size": "300 مل",
+   "actives": "Procapil + Argan Oil + Keravis + Green Coffee + Keratin",
+   "use": "شامبو للشعر الجاف والتالف ينظف بلطف ويدعم مظهر شعر أقوى وأكثر نعومة ولمعانًا.",
+   "price": 330,
+   "src": "Beseha — https://beseha.com/product/clary-hair-shampoo-300-ml-hair-cleansing-and-scalp-care-for-healthy-looking-hair/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/Clary-shampoo-300-ml.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Clary",
+   "name": "Clary Hair Fall Control Leave-In Cream",
+   "nameAr": "كلاري كريم يترك على الشعر للتحكم في التساقط",
+   "size": "300 جم",
+   "actives": "Procapil + Aquaxyl + Vitamins A, B5, B6, E",
+   "use": "كريم يترك على الشعر دون شطف يرطب وينعم الشعر ويقلل الهيشان ويسهل التصفيف.",
+   "price": 340,
+   "src": "Beseha — https://beseha.com/product/clary-leave-in-cream-300-gm-daily-hair-hydration-softness-and-styling-support/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/clary-leave-in-cream-300-gm.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Clary",
+   "name": "Clary Hair Mask with Procapil",
+   "nameAr": "كلاري ماسك الشعر بالبروكابيل",
+   "size": "300 مل",
+   "actives": "Procapil + Caffeine + Argan Oil + Shea Butter + Olive Oil",
+   "use": "ماسك مغذٍ عميق للشعر الجاف والتالف يرطب وينعم ويقلل مظهر التقصف والهيشان.",
+   "price": 380,
+   "src": "Beseha — https://beseha.com/product/clary-hair-mask-with-procapil-300-ml-deep-nourishment-and-hair-softness-support/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/clary-hair-mask-with-procapil-300-ml.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Dermactive Acti-Clear Correcting Serum",
+   "nameAr": "ديرماكتيف أكتي كلير سيروم مصحح",
+   "size": "30 مل",
+   "actives": "Niacinamide + Salicylic Acid + Glycolic Acid + Kojic Acid + Retinol",
+   "use": "سيروم مصحح للبشرة الدهنية والمختلطة المعرضة للشوائب يساعد على تنقية المسام وتحسين ملمس البشرة.",
+   "price": 269,
+   "src": "Beseha — https://beseha.com/product/dermactive-acti-clear-correcting-serum-30-ml-clearer-skin-and-oil-balance-support/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/Dermactive-acti-clear-correcting-serum-30-ml.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Dermactive Acti-White Brightening Correcting Serum",
+   "nameAr": "ديرماكتيف أكتي وايت سيروم مصحح مفتح",
+   "size": "30 مل",
+   "actives": "Niacinamide + Tranexamic Acid + Azelaic Acid + Magnesium Ascorbyl Phosphate (Vitamin C) + Licorice Extract",
+   "use": "سيروم مفتح يساعد على تقليل مظهر البقع الداكنة وتوحيد لون البشرة ودعم إشراقتها.",
+   "price": 269,
+   "src": "Beseha — https://beseha.com/product/dermactive-acti-white-correcting-serum-30-ml-brightening-and-even-skin-appearance-support/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/Dermactive-acti-white-Correcting-serum-30-ml.png",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Dermactive",
+   "name": "Dermactive Acti-White Eye Contour Cream Gel",
+   "nameAr": "ديرماكتيف أكتي وايت كريم جل لمحيط العين",
+   "size": "15 مل",
+   "actives": "Niacinamide + Caffeine + Alpha-Arbutin + Sodium Hyaluronate",
+   "use": "كريم جل لمحيط العين يرطب ويساعد على تقليل مظهر الهالات والانتفاخ حول العين.",
+   "price": 209,
+   "src": "Beseha — https://beseha.com/product/dermactive-acti-white-eye-contour-cream-gel-15-ml-hydration-and-bright-eye-area-support/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/dermactive-acti-white-eye-contour-care-cream-gel-15ml.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Infinity",
+   "name": "Infinity Hyalu Collagen Eye Contour Cream",
+   "nameAr": "إنفينيتي كريم محيط العين هيالو كولاجين",
+   "size": "30 جم",
+   "actives": "Hyaluronic Acid + Marine Collagen 2%",
+   "use": "كريم مرطب لمحيط العين لجميع أنواع البشرة يدعم ترطيب ونعومة منطقة تحت العين.",
+   "price": 400,
+   "src": "Beseha — https://beseha.com/product/infinity-hyalu-collagen-eye-contour-cream-deep-hydration-and-smoother-under-eye-appearance/",
+   "photo": "https://beseha.com/wp-content/uploads/2026/05/Infinity-Hyalu-collagen-eye-cream.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Shaan",
+   "name": "Shaan Soothing Gel",
+   "nameAr": "شان جل مرطب مهدئ",
+   "size": "120 جم",
+   "actives": "Aloe Vera Extract + Panthenol + Allantoin + Chamomile Extract + Vitamin E",
+   "use": "جل مرطب مهدئ خفيف يرطب البشرة ويهدئ الاحمرار والتهيج خاصة بعد التعرض للشمس.",
+   "price": 180,
+   "src": "Beseha — https://beseha.com/product/shaan-soothing-gel-120gm/",
+   "photo": "https://beseha.com/wp-content/uploads/2025/10/Shaan-Soothing-Gel.webp",
+   "date": "2026-12-12"
+  },
+  {
+   "brand": "Shaan",
+   "name": "Shaan Body Milk",
+   "nameAr": "شان بدي ميلك مرطب للجسم",
+   "size": "300 مل",
+   "actives": "Pentavitin (Saccharide Isomerate) + Hyaluronic Acid + Niacinamide + Ceramide",
+   "use": "لوشن مرطب عميق للجسم للبشرة الجافة وشديدة الجفاف يدعم حاجز البشرة بملمس خفيف غير دهني.",
+   "price": 230,
+   "src": "Beseha — https://beseha.com/product/shaan-body-milk/",
+   "photo": "https://beseha.com/wp-content/uploads/2025/10/Shaan-Body-Milk-300ml.webp",
+   "date": "2026-12-12"
   }
  ]
 }
