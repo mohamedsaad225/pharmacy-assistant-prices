@@ -50,6 +50,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.96rem}
 th,td{border-top:1px solid #edf3f0;padding:9px 8px;vertical-align:top;text-align:right;overflow-wrap:anywhere}
 th{color:var(--muted);font-weight:700;width:34%;white-space:nowrap}
 @media(max-width:560px){th{white-space:normal}}
+.acchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.acchip{display:inline-block;background:var(--soft);border:1.5px solid var(--brand);color:var(--brand2);border-radius:999px;padding:5px 16px;font-weight:800;text-decoration:none;font-size:.92rem}.acchip:hover{background:var(--brand);color:#fff}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .btn{display:inline-block;padding:11px 22px;border-radius:12px;border:2px solid var(--brand);background:#fff;color:var(--brand2);font:inherit;font-weight:800;cursor:pointer}
 .btn.primary{background:var(--brand);color:#fff}
@@ -60,7 +61,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px}
 <body>
 <header><div class="wrap">
   <h1>✚ كتالوج مساعد الصيدلي</h1>
-  <p>أدوية وتجميل السعودية 🇸🇦 ومصر 🇪🇬 — بحث بالاسم أو المادة الفعالة أو الاسم العربي · <a href="index.html">عن التطبيق</a></p>
+  <p>أدوية وتجميل السعودية 🇸🇦 ومصر 🇪🇬 — بحث بالاسم أو المادة الفعالة أو الاسم العربي · <a href="monograph.html">🧪 المواد الفعالة</a> · <a href="index.html">عن التطبيق</a></p>
 </div></header>
 
 <main class="wrap">
@@ -334,9 +335,31 @@ var FIELD_LABELS = {
   "brand": "العلامة التجارية", "name": "اسم المنتج", "nameAr": "الاسم بالعربي", "size": "الحجم",
   "actives": "المكونات الفعالة", "use": "الاستخدام", "price": "السعر", "src": "المصدر", "date": "التاريخ"
 };
+var monoAlias=null;
+function ensureMono(){
+  if(monoAlias) return Promise.resolve(monoAlias);
+  return fetchJson("data/monographs.json").then(function(d){
+    monoAlias={};
+    ((d&&d.entries)||[]).forEach(function(e){
+      monoAlias[norm(e.inn)]=e;
+      (e.aliases||[]).forEach(function(a){monoAlias[norm(a)]=e});
+    });
+    return monoAlias;
+  }).catch(function(){monoAlias={};return monoAlias});
+}
+function monoChips(active){
+  if(!active||!monoAlias) return "";
+  var seen={},chips=[];
+  String(active).split(/\s*\+\s*|\s*,\s*|\s*\/\s*/).forEach(function(part){
+    var e=monoAlias[norm(part)];
+    if(e&&!seen[e.inn]){seen[e.inn]=1;
+      chips.push('<a class="acchip" href="monograph.html?a='+encodeURIComponent(e.inn)+'">🧪 '+esc(e.nameAr)+' — معلومات المادة الفعالة</a>');}
+  });
+  return chips.length?'<div class="acchips">'+chips.join("")+"</div>":"";
+}
 function openDetail(item, push) {
   if (!item) return;
-  ensureGtin().then(function () {
+  Promise.all([ensureGtin(),ensureMono()]).then(function () {
     var pr = fmtPrice(item), gtins = gtinsFor(item);
     var rows = Object.keys(item.raw).filter(function (k) {
       var v = item.raw[k];
@@ -348,7 +371,7 @@ function openDetail(item, push) {
       '<div class="detail">' +
       "<h2>" + esc(item.title) + "</h2>" +
       (item.arabic ? '<div class="ar">' + esc(item.arabic) + "</div>" : "") +
-      (item.active ? '<div class="ac">' + esc(item.active) + "</div>" : "") +
+      (item.active ? '<div class="ac">' + esc(item.active) + "</div>" : "") + monoChips(item.active) +
       '<div class="meta">' + (item.partition === "saudi" ? "🇸🇦 السعودية" : "🇪🇬 مصر") + " · " +
         (item.type === "drugs" ? "💊 دواء" : "🧴 تجميل") + "</div>" +
       (item.photo ? '<img class="photo" src="' + esc(item.photo) + '" alt="' + esc(item.title) + '" onerror="this.remove()">' : "") +
