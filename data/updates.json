@@ -1,5 +1,5 @@
 {
- "date": "2026-12-16T05:51:07.945032+03:00",
+ "date": "2026-12-16T10:33:31.240457+03:00",
  "products": [
   {
    "Drug Name": "TARIVID 200MG F-C TAB",
@@ -132189,7 +132189,7 @@
   }
  },
  "gtin": {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "saudi": {
    "drugs": {
     "1807245616": [
@@ -162415,6 +162415,9 @@
     ],
     "1910260703": [
      "06285101007750"
+    ],
+    "1206245419": [
+     "00748515537610"
     ]
    },
    "cosmetics": {
@@ -173065,6 +173068,306 @@
     ],
     "Diacurimap Plus 10/5 mg|30": [
      "06223003208196"
+    ],
+    "Topoprazan 20 mg|14 tablets": [
+     "06221000010910"
+    ],
+    "Tears Naturale Eye Drops 15 ml|15 ml bottle": [
+     "00300651418347"
+    ],
+    "Thiotex 300Mg 30 Caps|30 caps": [
+     "06223003579951"
+    ],
+    "Thionerv 300Mg 20 Tabs|20 tabs": [
+     "06223004190384"
+    ],
+    "Gaptin|30": [
+     "06221163004221"
+    ],
+    "Gaptin 400 Mg 30 Caps|30 caps": [
+     "06221163007994"
+    ],
+    "Gatyxel 0.3% Eye Oint 5 Gm|5 gm": [
+     "06223005443274"
+    ],
+    "Gastorelive|30": [
+     "06224007751091"
+    ],
+    "Glaryl 1 Mg 30 Tabs|30 tabs": [
+     "06223002142699"
+    ],
+    "Glaryl 2 mg|30": [
+     "06223002142705"
+    ],
+    "Glaryl 3 mg|30": [
+     "06223002142712"
+    ],
+    "Glaryl 4 Mg 30 Tab|30 tab": [
+     "06223002142729"
+    ],
+    "Glaryl 6 Mg 30 Tab|30 tab": [
+     "06223002143641"
+    ],
+    "Glycodal 30 Chew. Tab|": [
+     "06223000170168"
+    ],
+    "Dropiflox Otic Drops 15 Ml|15 ml": [
+     "06223005630346"
+    ],
+    "Drospinetta 4 mg Tablets|28 tablets": [
+     "06223003572020"
+    ],
+    "Dexaglobe 1 Amp. 2Ml|1 amp": [
+     "06223003570590"
+    ],
+    "Diclopro 1% Gel 50 Gm|50 gm": [
+     "06224010509115"
+    ],
+    "Declophen 100Mg 5 Supp|5 supp": [
+     "06221151413608"
+    ],
+    "Dincedatric 10 % Antiseptic Sol. 100 Ml|100 ml": [
+     "06225000246195"
+    ],
+    "Reparil - N Gel 40 Gm|40 gm": [
+     "06221043040097"
+    ],
+    "Rhinex 0.1% Adult Nasal Drops 10 Ml|10 ml": [
+     "06221043011943"
+    ],
+    "Zithromax 500 mg|3": [
+     "05415062371756"
+    ],
+    "Sulbin 750 mg Vial|1 vial": [
+     "06221151002451"
+    ],
+    "Spasmo-Digestin|30 tablets": [
+     "06221151005353"
+    ],
+    "Stomicope 40 Mg 30 Caps|30 caps": [
+     "06224009152292"
+    ],
+    "Serioprazole 40 Mg 20 Caps|20 caps": [
+     "06225000092167"
+    ],
+    "C-Retard 500Mg 10 Caps|10 caps": [
+     "06221000001314"
+    ],
+    "Cipazole Fort 1 Gm 2 Tab|2 tab": [
+     "06221051913321"
+    ],
+    "Sebanoin Acne Gel 15 Gm|15 gm": [
+     "06224009517299"
+    ],
+    "Cipro 0.3% Ear Drops 10 Ml|10 ml": [
+     "06221043010908"
+    ],
+    "Cetafen 30 Tabs|30 tabs": [
+     "06223005910219"
+    ],
+    "Cetafen Plus 30 Tab|30 tab": [
+     "06223005910226"
+    ],
+    "Sideral Folic 20 Caps|20 caps": [
+     "06224011605175"
+    ],
+    "Sedokast 4Mg 7 Chewable Tabs|": [
+     "06221042121162"
+    ],
+    "Cerebroforte 20% Syrup 120Ml|120 ml": [
+     "06224000730468"
+    ],
+    "Cefozon 1 Gm Vial|1 gm": [
+     "06221032310149"
+    ],
+    "Cefozon 2Gm Vial|2 gm": [
+     "06221032313089"
+    ],
+    "Psychopram|20": [
+     "06224007326114"
+    ],
+    "Celebrex 100 mg|10 capsules": [
+     "06221180000909"
+    ],
+    "Celeborg 100Mg 10 Caps|10 caps": [
+     "06223002570881"
+    ],
+    "Vonaspire 20 mg|14 tablets": [
+     "06224000866877"
+    ],
+    "Viagra 100 mg Tablets|4 tablets": [
+     "00840149651943"
+    ],
+    "Viasalmol Plus 200 Doses Inh. Spray|": [
+     "06224002249074"
+    ],
+    "Vigicalcy 30 Film Coated Tablets|": [
+     "06224003001039"
+    ],
+    "Verm-1 500 mg Tablets|28 tablets": [
+     "06223003570217"
+    ],
+    "Fusi 2% Cream 30 Gm|30 gm": [
+     "06221094503787"
+    ],
+    "Fusi-Zon Cream 15 Gm|15 gm": [
+     "06221094113122"
+    ],
+    "Cardiotimide 5 Mg 20 Tab|20 tab": [
+     "06224000396411"
+    ],
+    "Clozapine 100Mg 30 Scored Tab|": [
+     "06224008933199"
+    ],
+    "Clozapine 25Mg 30 Tab|30 tab": [
+     "06224000394042"
+    ],
+    "Kokast 4 Mg 7 Chewable Tabs|": [
+     "06224001026065"
+    ],
+    "Coxritor|30": [
+     "06223004900808"
+    ],
+    "Colospatoraz 135Mg 30 Tabs|30 tabs": [
+     "06225000287129"
+    ],
+    "Cona-Adione 10Mg 30 Chewable Tab|": [
+     "06224000588175"
+    ],
+    "Contrastroke 75 mg|30": [
+     "06224008875192"
+    ],
+    "Conventin 300 Mg 30 Caps|30 caps": [
+     "06223002450169"
+    ],
+    "Conventin Xr 300 Mg 30 Tabs|30 tabs": [
+     "06223007357555"
+    ],
+    "Conventin Xr 600 Mg 30 Tabs|30 tabs": [
+     "06223007357579"
+    ],
+    "Conventin 600 Mg 30 Tabs|30 tabs": [
+     "06223007354950"
+    ],
+    "Lamotrine 50Mg 30 Tab|30 tab": [
+     "06223003200275"
+    ],
+    "Lamifen|14": [
+     "06223003930363"
+    ],
+    "Lantanon 30Mg 10 Caps|10 caps": [
+     "06224000730611"
+    ],
+    "Lolawest 3Gm 6 Sachets|6 sachets": [
+     "06224007308011"
+    ],
+    "Mag Whites 30 Tabs|30 tabs": [
+     "06224010821132"
+    ],
+    "Moxacin 400 mg Tablets|5 tablets": [
+     "06221508019712"
+    ],
+    "Moxyseyaro 0.5% Eye Drops 10 Ml|10 ml": [
+     "06225000351684"
+    ],
+    "Megalase Syrup 125 Ml|125 ml": [
+     "06221025015488"
+    ],
+    "Medexaflam|20": [
+     "06223004900594"
+    ],
+    "Microgenest Tablets|21 tablets": [
+     "06224000588557"
+    ],
+    "Meloxicam|10": [
+     "06221075010211"
+    ],
+    "Naphcozole Eye Drops 10 Ml|10 ml": [
+     "06221032330994"
+    ],
+    "Navoproxin 50Mg 5 Supp|5 supp": [
+     "06221163006003"
+    ],
+    "Neuroglopentin 100 Mg 30 Caps|30 caps": [
+     "06223002145690"
+    ],
+    "Neuroglopentin|30": [
+     "06223002145621"
+    ],
+    "Neurontin 300 mg|20 capsules": [
+     "06221180000596"
+    ],
+    "Hibiotic 625 mg|16": [
+     "06221025022530"
+    ],
+    "Hydrocortisone 1% Oint. 20 Gm|20 gm": [
+     "06221035007077"
+    ],
+    "Hero Vitamin D3 + K2 Oral Drops 10 Ml|10 ml": [
+     "06221024996450"
+    ],
+    "Unizithrin 500Mg 3 Caps|3 caps": [
+     "06224000730352"
+    ],
+    "Unizithrin 500Mg 6 Caps|6 caps": [
+     "06224008676768"
+    ],
+    "One Two Three (123) Extra Tablets|20 tablets": [
+     "06221000010828"
+    ],
+    "Ipravent-S Aerosol For Inhalation 200 Doses|": [
+     "06221060007707"
+    ],
+    "Aprovel 150 mg|14 tablets": [
+     "06223003990213"
+    ],
+    "Epizithro 500 Mg 3 Caps|3 caps": [
+     "06221032137876"
+    ],
+    "Epifenac 25 mg|20 tablets": [
+     "06221032111890"
+    ],
+    "Epicopentin 300 Mg 30 Caps|30 caps": [
+     "06221032137104"
+    ],
+    "Epicopentin 400 Mg 30 Caps|30 caps": [
+     "06221032137203"
+    ],
+    "Epicocillin 500Mg Vial|": [
+     "06221032310934"
+    ],
+    "Abimol 300 mg|5 suppositories": [
+     "06221045000808"
+    ],
+    "Atconafil 200 Mg 4 Tabs|4 tabs": [
+     "06223004048586"
+    ],
+    "Atmosalazine 500 Mg 50 Ext. Rel. Caps|": [
+     "06224009671014"
+    ],
+    "Attensera 25 Mg 30 Caps|30 caps": [
+     "06222001400342"
+    ],
+    "Attensera 40 mg Capsules|30 capsules": [
+     "06222001400359"
+    ],
+    "Arbateg 200 Mg 30 Tabs|30 tabs": [
+     "06222012400102"
+    ],
+    "Irbedrin 300Mg 10 Tab|10 tab": [
+     "06221508510813"
+    ],
+    "Aricept 5 Mg 7 Tab|7 tab": [
+     "06221180000862"
+    ],
+    "Azgovanc 20Mg 7 Caps|7 caps": [
+     "06224000834029"
+    ],
+    "Esmorap 20 Mg 7 Sachets|7 sachets": [
+     "06223005464309"
+    ],
+    "Azomycin 250Mg 6 Caps|6 caps": [
+     "06223000012109"
     ]
    },
    "cosmetics": {
@@ -182316,6 +182619,6 @@
     ]
    }
   },
-  "mappingsCount": 20212
+  "mappingsCount": 20313
  }
 }
