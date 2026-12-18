@@ -1,0 +1,45 @@
+name: Unpack Pharmacy Assistant web app
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip pa-web-app.zip into repo root
+        run: |
+          rm -rf /tmp/pa-unpack
+          mkdir -p /tmp/pa-unpack
+          unzip -o -q pa-web-app.zip -d /tmp/pa-unpack
+          echo "Zip contents (top levels):"
+          find /tmp/pa-unpack -maxdepth 2 | head -n 200
+          if [ -d /tmp/pa-unpack/app ] || [ -f /tmp/pa-unpack/index.html ]; then
+            cp -a /tmp/pa-unpack/. ./
+          else
+            copied=0
+            for d in /tmp/pa-unpack/*/; do
+              if [ -d "$d/app" ] || [ -f "$d/index.html" ]; then
+                cp -a "$d/." ./
+                copied=1
+                break
+              fi
+            done
+            if [ "$copied" != "1" ]; then
+              echo "Could not find app/ or index.html in pa-web-app.zip" >&2
+              exit 1
+            fi
+          fi
+          rm -f pa-web-app.zip
+          echo "Repo root after unpack:"
+          ls -la
+          echo "app/ after unpack:"
+          ls -la app
+      - name: Commit web app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy Pharmacy Assistant web PWA (app/ + landing)" || echo "nothing to commit"
+          git push
