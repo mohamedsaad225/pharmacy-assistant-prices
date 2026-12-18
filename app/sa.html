@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pharmacy Assistant — السعودية</title>
+<script>
+  /* v2.9: apply the saved theme before first paint (no flash of the wrong theme) */
+  (function(){try{if(localStorage.getItem('pa_theme')==='light')document.documentElement.classList.add('light');}catch(e){}})();
+</script>
+<style>
+  :root{--teal:#14b8ae;--teal-dark:#63d6cf;--bg:#000;--card:#15181a;--ink:#edf4f4;--muted:#9db2ba;--line:#2b3236;--amber:#e0a83e;--red:#ff7a6e;--chip:#0e2a29;--input:#101314;--drawer:#0b0d0e;--panel:#121517;--dosebox:#10161a;--okbg:#0b2016;--okline:#1e4d33;--goodbg:#0d2b18;--goodink:#7fe0a8;--tealbg:#0b201c;--warnbg:#2b2007;--warnline:#7a5c14;--warnink:#ffcf7d;--errbg:#2e100d;--errline:#7c2d24;--errink:#ffb4ab;--badbg:#33120e;--badink:#ff9d94;--soft:#b9cdd4;--foot:#050505;--dhikr:#ecd28a;--hdr1:#0d3f3d;--hdr2:#010b0a}
+  /* v2.9 light theme: same variables, light values (html.light set pre-paint from localStorage pa_theme) */
+  html.light{--teal:#0d948c;--teal-dark:#0b7c74;--bg:#f2f6f6;--card:#ffffff;--ink:#132a30;--muted:#5b7076;--line:#d3dedf;--amber:#9c6d00;--red:#d92d20;--chip:#dff0ed;--input:#ffffff;--drawer:#ffffff;--panel:#e9f1f0;--dosebox:#edf4f3;--okbg:#e4f6ea;--okline:#a5d6b5;--goodbg:#e4f6ea;--goodink:#177245;--tealbg:#ddf0ed;--warnbg:#fdf3d0;--warnline:#dbb84e;--warnink:#8a5a00;--errbg:#fdecea;--errline:#eda79d;--errink:#a12618;--badbg:#fdecea;--badink:#b3261a;--soft:#476763;--foot:#e7efee;--dhikr:#f7e3a1;--hdr1:#0a6b5e;--hdr2:#064e45}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* v2.7 overflow guard: long unbroken seller URLs in card source lines widened
+     the page past the screen (RTL spill). Wrap anywhere + clip horizontal overflow.
+     v2.8: overflow-x:hidden on html/body creates a scroll container and silently
+     kills position:sticky in Chromium/WebView (the header stopped pinning).
+     overflow-x:clip clips identically but creates NO scroll container, so the
+     sticky header works again. hidden stays first as a fallback for engines
+     too old to know clip (they lose sticky but keep the overflow guard). */
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+  img{max-width:100%}
+  .card,.meta,.bname,.gname,.cact,.note,.about,.brief p,.dosebox p,table.fields td,.altrow .an,.altrow .am,.brandttl,.sheet h2,.sheet .sub,.dres .big,.dres .row,.picksel,.hint,.count{overflow-wrap:anywhere;word-break:break-word}
+  .rowflex>*,.altrow>*,.seg>*,.fstate>*,.ageflex>*{min-width:0}
+  body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,var(--hdr1),var(--hdr2));color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .brand{display:flex;align-items:center;gap:8px;direction:ltr}
+  .brand img{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:#fff;object-fit:cover;border:2px solid rgba(255,255,255,.7)}
+  .brand h1{font-size:calc(17px * var(--pa-fs,1));margin:0;line-height:1.15;text-align:left;white-space:nowrap}
+  .brand>div{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+  .brand p{margin:2px 0 0;font-size:calc(12px * var(--pa-fs,1));opacity:.92}
+  nav.tabs{display:flex;gap:8px;margin-top:12px}
+  nav.tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-size:calc(15px * var(--pa-fs,1));font-weight:700;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+  nav.tabs button.active{background:#fff;color:#06302e}
+  main{padding:12px 12px 90px;max-width:760px;margin:0 auto}
+  .searchbox{position:sticky;top:156px;z-index:20;background:var(--bg);padding:6px 0 8px}
+  .searchbox input{width:100%;padding:13px 14px;font-size:calc(16px * var(--pa-fs,1));border:2px solid var(--teal);border-radius:12px;background:var(--input);color:var(--ink);outline:none}
+  .hint{font-size:calc(12px * var(--pa-fs,1));color:var(--muted);margin:6px 2px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .chip{border:1px solid var(--teal);background:var(--chip);color:var(--teal-dark);border-radius:999px;padding:5px 11px;font-size:calc(13px * var(--pa-fs,1));cursor:pointer;font-weight:600}
+  .chip.active{background:var(--teal);color:#03211f}
+  .chip.letter{min-width:34px;text-align:center;padding:5px 0}
+  .searchrow{display:flex;gap:8px;align-items:stretch}
+  .searchrow input{flex:1;min-width:0}
+  .filterbtn{position:relative;border:2px solid var(--teal);background:var(--input);color:var(--teal-dark);border-radius:12px;font-size:calc(19px * var(--pa-fs,1));line-height:1;padding:0 15px;cursor:pointer;font-weight:700}
+  .filterbtn.on{background:var(--teal);color:#03211f}
+  .filterbtn.on::after{content:'';position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#ffd54f;border:1.5px solid #fff}
+  .fstate{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--teal);color:var(--teal-dark);border-radius:10px;padding:6px 10px;font-size:calc(13px * var(--pa-fs,1));font-weight:700;margin-top:6px}
+  .fstate button{border:0;background:var(--teal);color:#03211f;border-radius:8px;padding:4px 11px;font-size:calc(12.5px * var(--pa-fs,1));font-weight:700;cursor:pointer;white-space:nowrap}
+  .scrim{position:fixed;inset:0;background:rgba(10,30,30,.45);z-index:59;display:none}
+  .scrim.open{display:block}
+  .drawer{position:fixed;top:0;bottom:0;right:0;width:min(330px,86vw);background:var(--drawer);z-index:60;transform:translateX(106%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;overflow:auto;padding:16px 14px 34px;box-shadow:-4px 0 18px rgba(0,0,0,.22)}
+  .drawer.open{transform:translateX(0);visibility:visible;transition:transform .25s ease}
+  .dhead{display:flex;justify-content:space-between;align-items:center;font-size:calc(16px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark);margin-bottom:12px}
+  .dhead .x{background:var(--chip);border:0;width:34px;height:34px;border-radius:50%;font-size:calc(16px * var(--pa-fs,1));cursor:pointer;color:var(--teal-dark)}
+  .clearbtn{width:100%;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);border-radius:10px;padding:9px;font-size:calc(14px * var(--pa-fs,1));font-weight:700;cursor:pointer;margin-bottom:6px}
+  .secttl{font-size:calc(13px * var(--pa-fs,1));color:var(--muted);margin:12px 2px 4px;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,50,.05)}
+  .card:active{transform:scale(.995)}
+  .bname{font-size:calc(16px * var(--pa-fs,1));font-weight:800;line-height:1.35}
+  .gname{font-size:calc(13px * var(--pa-fs,1));color:var(--teal-dark);font-weight:700;margin-top:2px;direction:ltr;text-align:right}
+  .meta{font-size:calc(12.5px * var(--pa-fs,1));color:var(--muted);margin-top:3px;line-height:1.5}
+  .price{font-size:calc(16px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark)}
+  .rowflex{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .count{font-size:calc(13px * var(--pa-fs,1));color:var(--muted);margin:8px 2px}
+  .more{width:100%;padding:13px;border:0;border-radius:12px;background:var(--teal);color:#03211f;font-size:calc(15px * var(--pa-fs,1));font-weight:700;cursor:pointer;margin:10px 0}
+  .brandttl{font-size:calc(17px * var(--pa-fs,1));font-weight:800;margin:18px 2px 4px;color:var(--teal-dark)}
+  .cprice{font-size:calc(14px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark)}
+  .cact{font-size:calc(12.5px * var(--pa-fs,1));color:var(--soft);direction:ltr;text-align:right}
+  .modal{position:fixed;inset:0;background:rgba(10,30,30,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .modal.open{display:flex}
+  .sheet{background:var(--input);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 30px}
+  .sheet h2{margin:0 0 2px;font-size:calc(19px * var(--pa-fs,1));line-height:1.35}
+  .sheet .sub{color:var(--teal-dark);font-weight:700;direction:ltr;text-align:right;font-size:calc(14px * var(--pa-fs,1))}
+  .close{position:sticky;top:0;float:left;background:var(--chip);border:0;width:36px;height:36px;border-radius:50%;font-size:calc(18px * var(--pa-fs,1));cursor:pointer;color:var(--teal-dark)}
+  table.fields{width:100%;border-collapse:collapse;margin-top:12px}
+  table.fields td{border-bottom:1px solid var(--line);padding:7px 4px;font-size:calc(13.5px * var(--pa-fs,1));vertical-align:top}
+  table.fields td.k{color:var(--muted);width:38%;font-weight:700}
+  .brief{background:var(--okbg);border:1px solid var(--okline);border-radius:12px;padding:11px 13px;margin:10px 0}
+  .brief h3{margin:0 0 6px;font-size:calc(14.5px * var(--pa-fs,1));color:var(--goodink);direction:ltr;text-align:right}
+  .brief p{margin:4px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65}
+  .brief .lbl{font-weight:800}
+  .warn{color:var(--red);font-weight:700}
+  .note{font-size:calc(11.5px * var(--pa-fs,1));color:var(--muted);line-height:1.6}
+  .dres{background:var(--tealbg);border:1.5px solid var(--teal);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .dres .big{font-size:calc(19px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark);line-height:1.5}
+  .dres .row{font-size:calc(14px * var(--pa-fs,1));margin:3px 0;line-height:1.6}
+  .wbox{background:var(--warnbg);border:1px solid var(--warnline);border-radius:12px;padding:10px 13px;margin:8px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65}
+  .ebox{background:var(--errbg);border:1px solid var(--errline);border-radius:12px;padding:10px 13px;margin:8px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65;color:var(--errink)}
+  .seg{display:flex;gap:8px;margin:10px 0}
+  .seg button{flex:1;border:1.5px solid var(--teal);background:var(--input);color:var(--teal-dark);border-radius:10px;padding:9px;font-size:calc(15px * var(--pa-fs,1));font-weight:700;cursor:pointer}
+  .seg button.active{background:var(--teal);color:#03211f}
+  .fld{margin:8px 0}
+  .fld label{display:block;font-size:calc(13px * var(--pa-fs,1));font-weight:700;color:var(--muted);margin-bottom:4px}
+  .fld input,.fld select{width:100%;padding:11px 12px;font-size:calc(16px * var(--pa-fs,1));border:1.5px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink);outline:none}
+  .fld input:focus,.fld select:focus{border-color:var(--teal)}
+  .ageflex{display:flex;gap:8px}
+  .ageflex .fld{flex:1}
+  .badge{display:inline-block;font-size:calc(11px * var(--pa-fs,1));font-weight:700;border-radius:999px;padding:2px 9px;margin-inline-start:6px;vertical-align:middle}
+  .badge.calc{background:var(--goodbg);color:var(--goodink)}
+  .badge.sp{background:var(--badbg);color:var(--badink)}
+  .badge.ref{background:var(--chip);color:var(--teal-dark)}
+  .dosebox{background:var(--dosebox);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:10px 0}
+  .dosebox h3{margin:0 0 6px;font-size:calc(14.5px * var(--pa-fs,1));color:var(--teal-dark);direction:ltr;text-align:right}
+  .dosebox p{margin:4px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65}
+  .calcbtn{margin-top:8px;border:0;background:var(--teal);color:#03211f;border-radius:9px;padding:8px 14px;font-size:calc(13.5px * var(--pa-fs,1));font-weight:700;cursor:pointer}
+  .sig{text-align:center;margin-top:18px;font-weight:700;color:var(--teal-dark);font-size:calc(14px * var(--pa-fs,1))}
+  .altrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:6px 0;cursor:pointer}
+  .altrow .an{font-size:calc(13.5px * var(--pa-fs,1));font-weight:700;line-height:1.4}
+  .altrow .am{font-size:calc(11.5px * var(--pa-fs,1));color:var(--muted)}
+  .cheap{display:inline-block;background:var(--goodbg);color:var(--goodink);font-size:calc(11px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+  .sevA{display:inline-block;background:var(--badbg);color:var(--badink);font-size:calc(11px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 9px}
+  .sevC{display:inline-block;background:var(--warnbg);color:var(--warnink);font-size:calc(11px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 9px}
+  .pvOk{display:inline-block;background:var(--goodbg);color:var(--goodink);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pvCau{display:inline-block;background:var(--warnbg);color:var(--warnink);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pvAvoid{display:inline-block;background:var(--badbg);color:var(--badink);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pvNd{display:inline-block;background:var(--chip);color:var(--muted);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pregcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+  .pregcard .prow{margin:7px 0;font-size:calc(14px * var(--pa-fs,1));line-height:1.65}
+  .packimg{width:100%;max-height:300px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0}
+  .picksel{background:var(--tealbg);border:1.5px solid var(--teal);border-radius:12px;padding:10px 13px;margin:6px 0;font-size:calc(14px * var(--pa-fs,1))}
+  .pickres{max-height:260px;overflow:auto}
+  .about{background:var(--input);border:1px solid var(--line);border-radius:12px;padding:14px 16px;line-height:1.8;font-size:calc(14px * var(--pa-fs,1))}
+  .loading{text-align:center;padding:40px 10px;color:var(--muted);font-size:calc(15px * var(--pa-fs,1))}
+  .hidden{display:none}
+  footer{position:fixed;bottom:0;left:0;right:0;background:var(--foot);border-top:1px solid var(--line);padding:7px 12px;font-size:calc(11px * var(--pa-fs,1));color:var(--muted);text-align:center;z-index:25}
+  .dhikr{margin-top:10px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14);text-align:center;font-size:calc(15px * var(--pa-fs,1));font-weight:600;color:var(--dhikr);min-height:22px;transition:opacity .8s ease}
+
+  .hsearch{margin-top:10px}
+  .hsearch input{width:100%;padding:13px 14px;font-size:calc(16px * var(--pa-fs,1));border:2px solid var(--teal);border-radius:12px;background:var(--input);color:var(--ink);outline:none}
+  .brand>div{min-width:0}
+  .globebtn{margin-inline-start:auto;flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);font-size:calc(20px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .themebtn{margin-inline-start:auto;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);font-size:calc(20px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .themebtn + .globebtn{margin-inline-start:8px}
+
+  /* v3.1 test build additions */
+  .fontbtn{margin-inline-start:6px;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);font-size:calc(15px * var(--pa-fs,1));font-weight:800;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .flagline{font-size:calc(16px * var(--pa-fs,1));line-height:1;margin-top:2px;text-align:left}
+  .brand img{cursor:pointer}
+  .searchwrap{position:relative;flex:1;min-width:0;display:block}
+  .searchwrap input{width:100%;padding-inline-end:52px !important}
+  .cambtn{position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:6px;width:40px;height:40px;border:0;border-radius:10px;background:var(--chip);color:var(--teal-dark);font-size:calc(20px * var(--pa-fs,1));line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .actionbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+  .actionbar button{flex:1;min-width:140px;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);border-radius:11px;padding:11px 8px;font-size:calc(14.5px * var(--pa-fs,1));font-weight:800;cursor:pointer}
+  .actionbar button.cheapbtn{background:var(--goodbg);color:var(--goodink);border-color:var(--okline)}
+  .actionbar button.favon{background:var(--teal);color:#03211f}
+  .favbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .favbox .secttl{margin-top:2px}
+  .favchip{display:inline-flex;align-items:stretch;border:1px solid var(--teal);background:var(--chip);border-radius:999px;overflow:hidden}
+  .favchip .chip{border:0;border-radius:0;background:transparent}
+  .favchip .favx{border:0;background:transparent;color:#e0655a;font-size:calc(14px * var(--pa-fs,1));font-weight:800;padding:5px 9px 5px 4px;cursor:pointer;line-height:1}
+  .countrytabs{display:flex;gap:8px;margin:10px 0 14px}
+  .countrytabs button{flex:1;border:2px solid var(--teal);background:var(--input);color:var(--teal-dark);border-radius:12px;padding:12px;font-size:calc(16px * var(--pa-fs,1));font-weight:800;cursor:pointer}
+  .countrytabs button.active{background:var(--teal);color:#03211f}
+  .scanov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff;text-align:center}
+  .scanov.open{display:flex}
+  .scanwrap{position:relative;width:min(92vw,460px);height:min(92vw,52vh);border:3px solid var(--teal);border-radius:16px;overflow:hidden;background:#111}
+  .scanwrap video{width:100%;height:100%;display:block;background:#111;object-fit:cover}
+  .scanguide{position:absolute;left:50%;top:50%;width:64%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px dashed #ffd54f;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
+  .scanguide:after{content:'';position:absolute;left:8%;right:8%;top:50%;height:2px;background:rgba(255,60,60,.85)}
+  .scanov input{width:100%;max-width:460px;padding:13px 14px;font-size:calc(17px * var(--pa-fs,1));border:2px solid var(--teal);border-radius:12px;margin-top:12px;text-align:center}
+  .scanov .row{display:flex;gap:8px;margin-top:12px;width:100%;max-width:460px}
+  .scanov .row button{flex:1;border:0;border-radius:11px;padding:12px;font-size:calc(15px * var(--pa-fs,1));font-weight:800;cursor:pointer;background:var(--teal);color:#03211f}
+  .scanov .row button.alt{background:#263238;color:#fff}
+  .toast{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:#102a28;color:#fff;border:1.5px solid var(--teal);border-radius:12px;padding:11px 16px;font-size:calc(14px * var(--pa-fs,1));font-weight:700;z-index:95;display:none;max-width:92vw;text-align:center}
+
+  /* v3.3.0-test: page transitions + settings */
+  main section{animation:paViewIn .32s ease both}
+  main section.view-enter{animation:paViewIn .32s ease both}
+  @keyframes paViewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  nav.tabs button{transition:background .25s ease,color .25s ease,transform .15s ease}
+  nav.tabs button:active{transform:scale(.97)}
+  .card{transition:transform .15s ease,box-shadow .2s ease}
+  .modal.open .sheet{animation:paSheetIn .3s ease both}
+  @keyframes paSheetIn{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:translateY(0)}}
+  .settingsbox{background:var(--panel);border:1.5px solid var(--teal);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .settingsbox h4{margin:4px 0 8px;font-size:calc(15px * var(--pa-fs,1));color:var(--teal-dark)}
+  .settingsbox .seg{margin:6px 0 12px}
+  html[dir=ltr] .gname,html[dir=ltr] .cact,html[dir=ltr] .sheet .sub{text-align:left}
+  html[dir=ltr] .drawer{right:auto;left:0;transform:translateX(-106%)}
+  html[dir=ltr] .drawer.open{transform:translateX(0)}
+  html[dir=ltr] .close{float:right}
+
+  /* v3.3.1: header ordered, font buttons at far end; warning/instruction boxes removed */
+  .brand>div{flex:1 1 auto}
+  .brand{width:100%}
+  .brand>div{flex:1 1 auto;min-width:0}
+  .brand>.fontwrap{margin-left:auto;display:flex!important;flex-direction:row!important;direction:ltr;flex-wrap:nowrap!important;gap:6px;flex:0 0 auto;align-items:center;justify-content:flex-end}
+  .brand>.fontwrap .fontbtn{margin:0;width:42px;height:42px;min-width:42px;font-size:calc(16px * var(--pa-fs,1));flex:0 0 auto}
+  .favbox{display:block!important}
+  .favbox.hidden{display:block!important}
+  .favempty{font-size:calc(12.5px * var(--pa-fs,1));color:var(--muted);margin:2px}
+  .wbox,.hint{display:none!important}
+  /* v3.3.2: dhikr stays Arabic as-is in both languages (Mohamed 2026-12-15) */
+  html[dir=ltr] .dhikr{display:block!important;direction:rtl}
+  .meta:empty,.note:empty,.gname:empty{display:none}
+
+  /* v3.3.1: tabs roll horizontally, labels complete, not crowded */
+  nav.tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;white-space:nowrap;font-size:calc(14px * var(--pa-fs,1));padding:9px 14px}
+
+  /* v3.3.5 Diaa feedback: alternating card shades (Excel-like), eye-comfortable */
+  :root{--card-alt:#1d2b2a}
+  html.light{--card-alt:#e3f0ee}
+  #dlist>.card:nth-child(even),#clist>.card:nth-child(even),#pglist>.pregcard:nth-child(even),#doselist>.card:nth-child(even){background:var(--card-alt)}
+
+  /* v3.3.6: gear settings submenu in header */
+    .brand>.fontwrap .gearbtn{margin:0;width:42px;height:42px;min-width:42px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);font-size:calc(26px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;touch-action:manipulation}
+  /* v3.4.1: settings live inside About tab; gear opens About, no popup */
+  .settingsbox .setrow{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+  .settingsbox .seg button{min-height:52px;font-size:calc(16px * var(--pa-fs,1))}
+  .setrow{margin:12px 0}
+  .setrow .secttl{margin:0 0 6px;font-size:calc(14px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark)}
+  .setrow .seg{margin:0}
+  .fontslider{width:100%;accent-color:var(--teal);height:32px;cursor:pointer}
+  .fontends{display:flex;justify-content:space-between;font-size:calc(13px * var(--pa-fs,1));color:var(--muted);font-weight:700}
+  .switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .switch{position:relative;display:inline-block;width:56px;height:32px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .track{position:absolute;inset:0;background:#607d8b;border-radius:32px;transition:.25s;cursor:pointer}
+  .switch .track:before{content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .switch input:checked + .track{background:var(--teal)}
+  .switch input:checked + .track:before{transform:translateX(-24px)}
+  html[dir=ltr] .switch input:checked + .track:before{transform:translateX(24px)}
+  @media (max-width:400px){.brand{gap:6px}.brand img{width:38px;height:38px}.brand h1{font-size:calc(14px * var(--pa-fs,1))}.brand>.fontwrap{gap:4px}.brand>.fontwrap .fontbtn,.brand>.fontwrap .gearbtn{width:38px;height:38px;min-width:38px}}
+:root{--pa-fs:1}body{font-size:calc(16px * var(--pa-fs,1))}input,button,select,textarea{font-size:inherit}.fontpreview{margin-top:6px;text-align:center;opacity:.9}.fontpct{font-weight:700}
+</style>
+<style>
+  /* v3.4.4: settings slide out as side drawer, same mechanism/style as filter drawer (Mohamed idea) */
+  #paSettingsDrawer .settingsbox{background:transparent;border:0;padding:0;margin:0}
+</style>
+
+<script>
+/* v3.4.5 CRITICAL: self-contained early handlers. Defined in <head> so gear
+   and country buttons work even if a later script block errors on device.
+   No dependency on $, closeDrawers or any later function. */
+window.paGoCountry=function(c){try{localStorage.setItem('pa_country',c);}catch(e){}
+  location.replace(c==='EG'?'eg.html':'sa.html');};
+window.paOpenSettings=function(){
+  try{var d=document.getElementById('paSettingsDrawer'),s=document.getElementById('scrim');
+    if(d&&s){s.classList.add('open');d.classList.add('open');
+      document.body.style.overflow='hidden';
+      try{if(window.paSyncDrawerLabels)paSyncDrawerLabels();}catch(e){}try{if(window.paSyncSettingsPanel)paSyncSettingsPanel();}catch(e){}
+      return;}}catch(e){}
+  try{if(window.showTab)showTab('about');}catch(e){}};
+window.paCloseSettings=function(){
+  try{var d=document.getElementById('paSettingsDrawer'),s=document.getElementById('scrim');
+    if(d)d.classList.remove('open');if(s)s.classList.remove('open');
+    document.body.style.overflow='';}catch(e){}};
+/* v3.4.14: font handlers defined EARLY in head, self-contained, so they fire
+   in English too even if a later script/walker misbehaves on device. */
+window.paSetFontScale=function(v){var s=Math.min(1.4,Math.max(0.85,parseFloat(v)||1));
+  try{localStorage.setItem('pa_fontscale',String(s));}catch(e){}
+  try{document.documentElement.style.setProperty('--pa-fs',s);}catch(e){}
+  try{if(document.body)document.body.style.fontSize=(16*s)+'px';}catch(e){}
+  var sl=document.getElementById('paFontSlider');if(sl&&parseFloat(sl.value)!==s)sl.value=s;
+  var pc=document.getElementById('paFontPct');if(pc)pc.textContent=Math.round(s*100)+'%';
+  var pv=document.getElementById('paFontPreview');
+  if(pv){pv.style.fontSize=(20*s)+'px';
+    var en=false;try{en=localStorage.getItem('pa_lang')==='en';}catch(e){}
+    pv.textContent=en?'Font size':'حجم الخط';}};
+window.paFontStep=function(d){var s=1;try{s=parseFloat(localStorage.getItem('pa_fontscale')||'1')||1;}catch(e){}
+  window.paSetFontScale(Math.round((s+d)*100)/100);};
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='paFontSlider')window.paSetFontScale(e.target.value);},true);
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='paFontSlider')window.paSetFontScale(e.target.value);},true);
+/* Drawer is exempt from translation walker; labels set explicitly per language. */
+window.paSyncDrawerLabels=function(){
+  var en=false;try{en=localStorage.getItem('pa_lang')==='en';}catch(e){}
+  var L=en?{paSetTitle:'⚙️ Settings',paSetCountry:'Country',paSetLang:'🌐 App language',paSetTheme:'Day / Dark mode',paSetFont:'Font size',paSetNotify:'🔔 Notifications',paCountryEG:'🇪🇬 Egypt',paCountrySA:'🇸🇦 Saudi Arabia',paLangAr:'Arabic',paThemeDay:'☀️ Day mode',paThemeDark:'🌙 Dark mode',paFontPreview:'Font size'}
+          :{paSetTitle:'⚙️ الإعدادات',paSetCountry:'الدولة',paSetLang:'🌐 لغة التطبيق',paSetTheme:'الوضع الفاتح / الداكن',paSetFont:'حجم الخط',paSetNotify:'🔔 التنبيهات',paCountryEG:'🇪🇬 مصر',paCountrySA:'🇸🇦 السعودية',paLangAr:'العربية',paThemeDay:'☀️ الوضع الفاتح',paThemeDark:'🌙 الوضع الداكن',paFontPreview:'حجم الخط'};
+  for(var id in L){var el=document.getElementById(id);if(el)el.textContent=L[id];}
+  var d=document.getElementById('paSettingsDrawer');if(d)d.setAttribute('aria-label',en?'Settings':'الإعدادات');
+  var g=document.getElementById('paGearFab');if(g){g.setAttribute('aria-label',en?'Settings':'الإعدادات');g.setAttribute('title',en?'Settings':'الإعدادات');}};
+document.addEventListener('DOMContentLoaded',function(){window.paSyncDrawerLabels();
+  var fs=1;try{fs=parseFloat(localStorage.getItem('pa_fontscale')||'1')||1;}catch(e){}
+  window.paSetFontScale(fs);});
+</script>
+
+<style>
+/* v3.4.6: flag+country header button removed (Mohamed said no); country switch only in settings drawer (removed from حول v3.4.7) */
+.brand>.fontwrap{position:relative;z-index:6;pointer-events:auto}
+.brand>.fontwrap .gearbtn{width:48px;height:48px;min-width:48px;position:relative;z-index:6;pointer-events:auto}
+</style>
+<style>
+/* v3.4.5: gear moved to end of tabs row, labelled, large tap target (Mohamed suggestion) */
+#tabSettings{border:2px solid #fff!important;background:rgba(20,184,174,.35)!important;min-height:44px}
+</style>
+<style>
+/* v3.4.11: gear right, SAME row, footer visible (Mohamed) */
+#paGearFab{position:fixed;bottom:56px;right:14px!important;left:auto!important;z-index:81;width:60px;height:60px;border-radius:50%;border:2px solid var(--teal);background:var(--chip);color:var(--teal-dark);font-size:calc(32px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:manipulation}
+</style>
+<script>try{document.documentElement.style.setProperty('--pa-fs',s);}catch(e){}</script><style>/* v3.4.9 Mohamed: settings drawer RIGHT in Arabic+English; additions LEFT; old zoom font */
+#paSettingsDrawer{right:0!important;left:auto!important;transform:translateX(106%)!important;box-shadow:-4px 0 18px rgba(0,0,0,.22)}
+#paSettingsDrawer.open{transform:translateX(0)!important}
+.fontslider{touch-action:pan-x!important;height:44px!important}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d948c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مساعد الصيدلي">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="icon.png" alt="" onclick="showTab('about')" title="حول التطبيق">
+    <div>
+      <h1 dir="ltr">Pharmacy Assistant</h1>
+      
+    </div>
+    
+  </div>
+  <nav class="tabs">
+    <button id="tabDrugs" class="active" onclick="showTab('drugs')">💊 الأدوية</button>
+    <button id="tabDose" onclick="showTab('dose')">🧮 الجرعات</button>
+    <button id="tabInter" onclick="showTab('inter')">🔁 التداخلات</button>
+    <button id="tabPreg" onclick="showTab('preg')">🤰 الحمل والرضاعة</button>
+    <button id="tabCos" onclick="showTab('cos')">💄 التجميل</button>
+  </nav>
+  <div class="dhikr" id="dhikrLine" dir="rtl" lang="ar">اللهم صلِّ وسلِّم على نبينا محمد ﷺ</div>
+  <div class="hsearch" id="hSearchDrugs">
+      <div class="searchrow">
+        <button class="filterbtn" id="filterBtn" onclick="openDrawer('drug')" aria-label="تصفية وتصفح" title="تصفية وتصفح">☰</button>
+        <input id="q" type="search" placeholder="ابحث باسم الدواء أو المادة الفعالة… (عربي أو إنجليزي)" oninput="onSearch()">
+      </div>
+      <div class="fstate hidden" id="filterState"></div>
+  </div>
+  <div class="hsearch hidden" id="hSearchCos">
+      <div class="searchrow">
+        <button class="filterbtn" id="cosFilterBtn" onclick="openDrawer('cos')" aria-label="تصفية حسب البراند" title="تصفية حسب البراند">☰</button>
+        <input id="cq" type="search" placeholder="ابحث في التجميل: براند أو منتج أو مادة فعالة…" oninput="renderCos()">
+      </div>
+      <div class="fstate hidden" id="cosFilterState"></div>
+  </div>
+</header>
+
+<main>
+  <!-- DRUGS -->
+  <section id="viewDrugs">
+    <div class="searchbox" style="position:static">
+    </div>
+    <div class="count" id="dcount"></div>
+    <div id="dlist"><div class="loading">جارٍ تحميل قاعدة الأدوية…</div></div>
+    <button class="more hidden" id="dmore" onclick="renderDrugs(true)">عرض المزيد</button>
+  </section>
+
+  <!-- DOSING -->
+  <section id="viewDose" class="hidden">
+    <div class="wbox">⚠️ <b>حاسبة مرجعية سريعة:</b> الجرعات قياسية من المراجع الدوائية المعتمدة (BNF/BNFc) ونشرات المنتجات المسجلة. لا تغني عن نشرة المنتج ولا عن قرار الطبيب أو الصيدلي — تحقق دائمًا من التركيز والجرعة قبل الصرف.</div>
+    <div class="searchbox" style="position:static">
+      <input id="bq" type="search" placeholder="ابحث باسم البراند / المنتج التجاري… (بانادول، أوجمنتين)" oninput="renderBrandPick()">
+      <div class="hint">🆕 تقدر تبدأ باسم البراند نفسه: اختر المنتج التجاري المسجل وستعمل الحاسبة بمادته الفعالة، وللشراب/المعلق تستخدم تركيز هذا المنتج نفسه لحساب الملليلتر. ⭐ النجمة (*) تنفع مكان الجزء اللي مش فاكره من الاسم.</div>
+    </div>
+    <div id="brandpick"></div>
+    <div id="dosecalc"></div>
+    <div class="searchbox">
+      <input id="dq" type="search" placeholder="ابحث عن مادة فعالة… (paracetamol، amoxicillin)" oninput="renderDoseList()">
+      <div class="hint">أو اختر المادة الفعالة مباشرة لحساب جرعة الأطفال بالعمر (يُقدَّر الوزن من العمر تلقائيًا بمعادلات APLS إذا لم تعرف الوزن الفعلي)، أو لعرض جرعة البالغ المرجعية وحدّها الأقصى. ⭐ النجمة (*) تنفع هنا كمان — مثال: amox* أو *cillin.</div>
+    </div>
+    <div class="count" id="dcount2"></div>
+    <div id="doselist"><div class="loading">جارٍ التحميل…</div></div>
+  </section>
+
+  <!-- INTERACTIONS -->
+  <section id="viewInter" class="hidden">
+    <div class="wbox">⚠️ <b>فاحص تداخلات مرجعي:</b> يعتمد على قاعدة تداخلات موثقة داخل التطبيق (قواعد للمواد الفعالة والفئات الدوائية الشائعة). <b>عدم ظهور تداخل لا يعني أن الجمع آمن</b> — بل يعني فقط أنه غير موثّق في قاعدة هذا التطبيق. راجع دائمًا مصدر تداخلات متخصص والنشرة الداخلية قبل الصرف.</div>
+    <div class="secttl">المادة الفعالة الأولى:</div>
+    <div class="searchbox" style="position:static">
+      <input id="iq1" type="search" placeholder="ابحث باسم المادة الفعالة… (warfarin، ibuprofen)" oninput="renderPick(1)">
+      <div class="hint">الاختيار هنا بالمادة الفعالة (الاسم العلمي INN) التي تغطيها قاعدة التداخلات — وليس باسم البراند. ⭐ النجمة (*) تنفع مكان الجزء اللي مش فاكره من الاسم — مثال: warf* أو *cillin.</div>
+    </div>
+    <div id="ipick1"></div>
+    <div class="secttl">المادة الفعالة الثانية:</div>
+    <div class="searchbox" style="position:static">
+      <input id="iq2" type="search" placeholder="ابحث باسم المادة الفعالة… (warfarin، ibuprofen)" oninput="renderPick(2)">
+    </div>
+    <div id="ipick2"></div>
+    <div id="iresult" style="margin-top:14px"></div>
+  </section>
+
+
+  <!-- PREGNANCY & BREASTFEEDING (v3.0) -->
+  <section id="viewPreg" class="hidden">
+    <div class="wbox">🤰 <b>مرجع سريع للحمل والرضاعة:</b> أحكام موثقة بالمادة الفعالة من نشرات الأدوية المعتمدة وقاعدة LactMed للرضاعة. <b>هذا مرجع سريع فقط ولا يغني عن نشرة المنتج — والقرار النهائي للطبيب المعالج.</b></div>
+    <div class="searchbox" style="position:static">
+      <input id="pq" type="search" placeholder="ابحث باسم البراند أو المادة الفعالة… (بانادول، paracetamol)" oninput="renderPreg()">
+      <div class="hint">اكتب اسم البراند التجاري أو المادة الفعالة (عربي أو إنجليزي) وستظهر بطاقة لكل مادة فعالة في المنتج: 🤰 حكم الحمل و🤱 حكم الرضاعة. ⭐ النجمة (*) تنفع مكان الجزء اللي مش فاكره من الاسم.</div>
+    </div>
+    <div class="count" id="pcount"></div>
+    <div id="pglist"><div class="loading">اكتب اسم دواء أو مادة فعالة للبحث</div></div>
+  </section>
+  <!-- COSMETICS -->
+  <section id="viewCos" class="hidden">
+    <div class="searchbox" style="position:static">
+      <div class="hint">براندات صيدلية عالمية تباع في الصيدليات السعودية، مع المادة الفعالة والاستخدام. الأسعار مرجعية من متاجر صيدليات سعودية وقد تتغير مع العروض. ☰ من زرار القائمة تقدر تصفّي حسب البراند.</div>
+    </div>
+    <div class="count" id="ccount"></div>
+    <div id="clist"><div class="loading">جارٍ التحميل…</div></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="viewAbout" class="hidden">
+    
+    
+        <div class="about">
+      <h3 style="margin-top:0">حول التطبيق</h3>
+      <p><b>رابط التطبيق:</b> <a href="https://mohamedsaad225.github.io/pharmacy-assistant-prices/" target="_blank" dir="ltr">https://mohamedsaad225.github.io/pharmacy-assistant-prices/</a></p>
+      <p><b>قسم الأدوية:</b> بيانات الأدوية البشرية المسجلة لدى الهيئة العامة للغذاء والدواء السعودية (SFDA) كما هي منشورة في قاعدة بيانات الهيئة العامة — وتشمل الاسم التجاري والمادة الفعالة والتركيز والشكل الصيدلاني والشركة المصنعة والمسوِّقة والسعر الرسمي بالريال السعودي. عدد المنتجات: <b id="aboutCount">—</b> منتجًا (بيانات أبريل 2026).</p>
+      <p><b>الملخصات السريعة للمواد الفعالة:</b> شروح مختصرة (الاستخدام، الأطفال، الحمل، نصيحة صرف) معدة كمرجع سريع عند الكاونتر لأشهر المواد الفعالة. <b>النشرة الداخلية للمنتج هي المرجع الأساسي دائمًا</b>، خاصة للجرعات وحدود الأعمار الدقيقة لكل منتج.</p>
+      <p><b>تحديث البيانات والأسعار أونلاين:</b> آخر تحديث للأسعار: <b id="priceUpdLbl">—</b> • آخر تحديث للبيانات: <b id="dataUpdLbl">—</b>. الأسعار والبيانات المدمجة في التطبيق هي بيانات الهيئة الرسمية (لقطة أبريل 2026) وتبقى هي الأساس عند عدم توفر اتصال؛ وعند توفر إنترنت يمكنك جلب أحدث الأسعار وأي منتجات أو قواعد تداخلات جديدة منشورة من مستودع البيانات — أي فشل في الاتصال لا يغيّر أي شيء معروض.</p>
+      <p><button class="calcbtn" id="updBtn" onclick="checkPriceUpdate(true)">🔄 تحديث البيانات والأسعار</button></p>
+      <div class="note" id="updStatus"></div>
+      <p><b>قسم التجميل:</b> منتجات مشهورة من براندات صيدلية عالمية مع مادتها الفعالة واستخدامها. لا توجد أسعار رسمية لمستحضرات التجميل؛ الأسعار المعروضة مرجعية من متاجر صيدليات سعودية (النهدي أونلاين، وايتس، إنوفا، دوا دوز) وقت الإعداد وقد تتغير مع العروض — والمنتج دون سعر لم يتوفر له سعر موثّق.</p>
+      <p><b>قسم الجرعات:</b> حاسبة جرعات أطفال بالوزن والعمر حسب الاستخدام — ويمكن البدء باسم البراند التجاري نفسه فتستخدم الحاسبة مادته الفعالة وتركيز منتجه لحساب الملليلتر، كما يمكن إدخال العمر فقط فيُقدَّر الوزن منه تلقائيًا بمعادلات APLS ويُكتب على النتيجة «وزن تقديري من العمر» (لكل استخدام جرعته)، مع حساب الملليلتر حسب تركيز الشراب وتطبيق الحدود القصوى الآمنة، وجرعات بالغين مرجعية بحدودها القصوى — بجرعات قياسية من المراجع المعتمدة (BNF/BNFc) ونشرات المنتجات. الأدوية التخصصية أو ضيقة الهامش العلاجي أو التي تحتاج معايرة ومتابعة مخبرية تظهر بملاحظة «جرعة تخصصية — تُحدَّد بواسطة الطبيب» دون أرقام. تعرض الحاسبة أيضًا المنتجات المسجلة لكل مادة فعالة بأسعارها الرسمية مع إمكانية فتح تفاصيل أي منتج، ويمكنها تقدير وزن الطفل من عمره بمعادلات APLS القياسية عند عدم معرفة الوزن الفعلي — ويُذكر بوضوح داخل النتيجة عندما تكون الجرعة محسوبة على وزن تقديري. <b>نشرة المنتج والطبيب المعالج هما المرجع دائمًا.</b></p>
+      <p><b>البدائل:</b> في صفحة كل منتج تظهر جميع المنتجات المسجلة الأخرى بنفس المادة الفعالة والتركيز مرتبة بالسعر الرسمي تصاعديًا مع تمييز الأرخص — محسوبة مباشرة من بيانات التسجيل نفسها.</p>
+      <p><b>قسم التداخلات:</b> فاحص تداخلات بالمواد الفعالة (تختار المادة الفعالة نفسها لا اسم البراند) يعتمد على قاعدة قواعد موثقة داخل التطبيق (تداخلات مباشرة بين المواد الفعالة وقواعد على مستوى الفئات الدوائية كاملة) تغطي التداخلات الأشهر والأخطر عند الكاونتر. <b>عدم ظهور تداخل بين دواءين لا يعني أن الجمع بينهما آمن</b> — يعني فقط أنه غير موثّق في قاعدة هذا التطبيق؛ راجع دائمًا مصدر تداخلات متخصصًا والنشرة الداخلية.</p>
+      <p><b>قسم الحمل والرضاعة (جديد):</b> مرجع سريع بالمادة الفعالة — اكتب اسم البراند أو المادة الفعالة فيظهر حكم الاستخدام في الحمل وحكم الاستخدام أثناء الرضاعة، موثقًا من نشرات الأدوية المعتمدة (FDA) وقاعدة LactMed. المادة غير المدرجة تظهر بتنبيه «لا توجد بيانات مؤكدة» ولا تُعرض أبدًا كآمنة. <b>هذا مرجع سريع فقط والقرار النهائي للطبيب المعالج.</b> ويمكن توسيع بيانات هذا القسم عبر زر التحديث دون إصدار نسخة جديدة من التطبيق.</p>
+      <p><b>صور العبوات:</b> تتوفر صور عبوات لأشهر المنتجات مبيعًا (مأخوذة من صفحات منتجات عامة لصيدليات ومتاجر إلكترونية) وتظهر في صفحة المنتج؛ قد يختلف شكل العبوة حسب الدفعة والسوق، والبيانات المسجلة في الجدول هي المرجع.</p>
+      <p class="note">هذا التطبيق مرجع معلوماتي سريع ولا يغني عن النشرة الداخلية للمنتج ولا عن قرار الطبيب أو الصيدلي المختص.</p>
+      <p class="sig" dir="ltr">Designed by Dr. Mohamed Saad</p>
+    </div>
+  </section>
+</main>
+
+<footer>الأسعار الرسمية للأدوية: هيئة الغذاء والدواء السعودية (SFDA) — آخر تحديث للأسعار: <span id="footPriceDate">أبريل 2026</span> • النشرة الداخلية هي المرجع<br><span dir="ltr">Designed by Dr. Mohamed Saad</span></footer>
+
+<!-- FILTER DRAWERS -->
+<div class="scrim" id="scrim" onclick="closeDrawers()"></div>
+<aside class="drawer" id="drugDrawer">
+  <div class="dhead"><span>🔎 تصفية وتصفح الأدوية</span><button class="x" onclick="closeDrawers()">✕</button></div>
+  <button class="clearbtn" onclick="clearDrugFilters()">↺ عرض الكل — مسح التصفية</button>
+  <div class="secttl">الحالة القانونية:</div>
+  <div class="chips" id="legalChipsDrawer">
+    <button class="chip active" data-legal="" onclick="selLegalDrawer(this)">الكل</button>
+    <button class="chip" data-legal="OTC" onclick="selLegalDrawer(this)">بدون وصفة (OTC)</button>
+    <button class="chip" data-legal="Prescription" onclick="selLegalDrawer(this)">بوصفة طبية</button>
+  </div>
+  <div class="secttl">تصفح حسب المجموعة العلاجية (ATC):</div>
+  <div class="chips" id="atcChips"></div>
+  <div class="secttl">تصفح حسب الحرف الأول من الاسم التجاري:</div>
+  <div class="chips" id="letterChips"></div>
+</aside>
+<aside class="drawer" id="cosDrawer">
+  <div class="dhead"><span>🔎 تصفية حسب البراند</span><button class="x" onclick="closeDrawers()">✕</button></div>
+  <button class="clearbtn" onclick="clearCosBrand()">↺ كل البراندات — مسح التصفية</button>
+  <div class="secttl">اختر البراند:</div>
+  <div class="chips" id="brandChips"></div>
+</aside>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+let DRUGS=[], BRIEFS={}, COS=[], DOSING={}, shown=[], shownN=0, curFilter={type:'all',val:''}, legalFilter='';
+let doseSel=null, dmode='kid', DOSEPRODS={}, doseEst=null, doseBrand=null, doseBrandConc=null, ING_LIST=[];
+const PAGE=40;
+/* ===== v1.5: online price updates — v1.9: FULL data updates =====
+   PRICE_UPDATE_URL / DATA_UPDATE_URL: fixed raw-file URLs on Mohamed's dedicated
+   public GitHub repo "pharmacy-assistant-prices" (data files only; app source stays private).
+   prices.json format:  {"date":"YYYY-MM-DD","prices":{"<Registration Number>": <price SAR>, ...}}
+   updates.json format: {"date":"YYYY-MM-DD","products":[ <full registry records, same schema as
+     drugs_full.json> ],"interactions":[ {"a","b","sev","txt","act"} rules, same schema as
+     interactions.json ],"cosmetics":[ <cosmetic records, same schema as cosmetics.json> ]}
+   v2.4: the "cosmetics" section is optional — a file that omits a section leaves the
+   stored overlay for that section untouched, so a cosmetics-only update never wipes
+   previously downloaded products/interactions (and vice versa).
+   The bundled April 2026 SFDA snapshot remains the offline fallback. Each file has its own
+   independent date gate. A failed/missing/malformed fetch changes NOTHING: the price update
+   succeeds even if updates.json is absent, and a failed download never corrupts stored data. */
+const PRICE_UPDATE_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/prices.json';
+const DATA_UPDATE_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/updates.json';
+const BUNDLED_PRICE_DATE='2026-04-01';
+let PRICE_DATE=BUNDLED_PRICE_DATE, PRICE_OVR={};
+try{const _pu=JSON.parse(localStorage.getItem('sfda_price_update_v1')||'null');if(_pu&&_pu.date&&_pu.prices&&_pu.date>PRICE_DATE){PRICE_DATE=_pu.date;PRICE_OVR=_pu.prices;}}catch(e){}
+let DATA_DATE=null, DATA_OVR={products:[],interactions:[],cosmetics:[],pregnancy:{}};
+try{const _du=JSON.parse(localStorage.getItem('sfda_data_update_v1')||'null');if(_du&&_du.date){DATA_DATE=String(_du.date);DATA_OVR={products:Array.isArray(_du.products)?_du.products:[],interactions:Array.isArray(_du.interactions)?_du.interactions:[],cosmetics:Array.isArray(_du.cosmetics)?_du.cosmetics:[],pregnancy:validPregMap(_du.pregnancy)||{}};}}catch(e){}
+/* v3.1.7: readable Arabic update dates + cache-busting so the GitHub raw CDN
+   never serves a stale data file after a publish. */
+function paIsEn(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){return false;}}
+function fmtUpdDate(s){
+  if(!s)return '—';
+  const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if(!m)return '—';
+  const _en=(function(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){return false;}})();
+  const months=_en?['January','February','March','April','May','June','July','August','September','October','November','December']:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  let out=parseInt(m[3],10)+' '+months[parseInt(m[2],10)-1]+' '+m[1];
+  if(m[4]!==undefined){
+    let h=parseInt(m[4],10);const ap=h<12?(_en?'AM':'صباحًا'):(_en?'PM':'مساءً');h=h%12;if(h===0)h=12;
+    out+=(_en?', ':'، ')+h+':'+m[5]+' '+ap;}
+  return out;}
+
+function priceOf(r){if(!r)return null;const o=PRICE_OVR[r['Registration Number']];if(o!=null&&o!==''){const v=parseFloat(o);if(!isNaN(v))return v;}const p=parseFloat(r['Price (SAR)']);return isNaN(p)?null:p;}
+function pvOf(r){const p=priceOf(r);return p==null?1e12:p;}
+function fmtP(x){return (Math.round(x*100)/100).toFixed(2);}
+function priceDateLbl(){var en=false;try{en=localStorage.getItem('pa_lang')==='en';}catch(e){}return PRICE_DATE===BUNDLED_PRICE_DATE?(en?'April 2026 (data bundled in the app)':'أبريل 2026 (البيانات المدمجة في التطبيق)'):fmtUpdDate(PRICE_DATE);}
+function refreshPriceLabels(){const t=priceDateLbl();const a=$('priceUpdLbl');if(a)a.textContent=t;const f=$('footPriceDate');if(f)f.textContent=t;}
+function refreshDataLabels(){const a=$('dataUpdLbl');if(a)a.textContent=DATA_DATE?fmtUpdDate(DATA_DATE):'—';}
+function ruleKeyOf(r){const a=String((r&&r.a)||''),b=String((r&&r.b)||'');return a<b?a+''+b:b+''+a;}
+/* v2.4: a cosmetic product is identified by brand+name+size. */
+function cosKeyOf(c){return String((c&&c.brand)||'').trim()+'|'+String((c&&c.name)||'').trim()+'|'+String((c&&c.size)||'').trim();}
+/* Rebuild the cosmetics brand chips from the current COS, keeping the active brand
+   selected when it still exists. Used by init() and after a cosmetics overlay lands. */
+function buildBrandChips(){
+  const box=$('brandChips');if(!box||typeof COS==='undefined'||!Array.isArray(COS))return;
+  const cur=document.querySelector('#brandChips .chip.active');
+  const bf=cur&&cur.dataset?cur.dataset.brand:'';
+  const brands=[...new Set(COS.map(c=>c.brand))];
+  const keep=bf&&brands.indexOf(bf)>=0?bf:'';
+  box.innerHTML='<button class="chip'+(keep?'':' active')+'" data-brand="" onclick="selBrand(this)">كل البراندات</button>'+brands.map(b=>'<button class="chip'+(b===keep?' active':'')+'" data-brand="'+esc(b)+'" onclick="selBrand(this)">'+esc(b)+'</button>').join('');}
+/* Merge the stored data overlay on top of the bundled data: a product whose Registration
+   Number matches a bundled product REPLACES it; a new Registration Number is ADDED.
+   Interaction rules are appended, deduped by unordered ingredient pair. Cosmetics are
+   merged by brand+name+size: a match REPLACES (price corrections), a new key is APPENDED,
+   then the brand chips are rebuilt and the cosmetics tab re-rendered. Idempotent —
+   safe to call again after a newer overlay is downloaded in the same session. */
+function applyDataOverlay(){
+  if(!DATA_OVR)return;
+  const prods=Array.isArray(DATA_OVR.products)?DATA_OVR.products:[];
+  if(prods.length&&typeof DRUGS!=='undefined'){
+    const byReg={};
+    DRUGS.forEach((r,i)=>{const reg=r&&r['Registration Number'];if(reg&&byReg[reg]==null)byReg[reg]=i;});
+    prods.forEach(p=>{
+      if(!p||typeof p!=='object')return;
+      const reg=p['Registration Number'];if(!reg)return;
+      const rec={};Object.keys(p).forEach(k=>{rec[k]=p[k];});
+      if(rec.photo){if(typeof PHOTOS!=='undefined'&&!PHOTOS[reg])PHOTOS[reg]=rec.photo;delete rec.photo;}
+      if(rec.Photo){if(typeof PHOTOS!=='undefined'&&!PHOTOS[reg])PHOTOS[reg]=rec.Photo;delete rec.Photo;}
+      rec._hay=norm((rec['Drug Name']||'')+' '+(rec['Scientific Name']||'')+' '+(rec['Manufacturing Company']||''));
+      if(byReg[reg]!=null)DRUGS[byReg[reg]]=rec;else{byReg[reg]=DRUGS.length;DRUGS.push(rec);}});}
+  const rules=Array.isArray(DATA_OVR.interactions)?DATA_OVR.interactions:[];
+  if(rules.length&&typeof INTER!=='undefined'&&INTER&&Array.isArray(INTER.rules)){
+    const seen=new Set(INTER.rules.map(ruleKeyOf));
+    rules.forEach(r=>{
+      if(!r||!r.a||!r.b)return;const k=ruleKeyOf(r);if(seen.has(k))return;seen.add(k);
+      INTER.rules.push({a:r.a,b:r.b,sev:r.sev||'caution',txt:r.txt||'',act:r.act||''});});}
+  /* v2.4: cosmetics overlay — merge into COS keyed by brand+name+size (replace on
+     match so prices can be corrected, append new), then rebuild the brand chips
+     and re-render the cosmetics tab if it is on screen. */
+  const cosms=Array.isArray(DATA_OVR.cosmetics)?DATA_OVR.cosmetics:[];
+  if(cosms.length&&typeof COS!=='undefined'&&Array.isArray(COS)){
+    const byKey={};
+    COS.forEach((c,i)=>{if(c&&typeof c==='object'){const k=cosKeyOf(c);if(byKey[k]==null)byKey[k]=i;}});
+    let cosChanged=false;
+    cosms.forEach(c=>{
+      if(!c||typeof c!=='object'||!c.brand||!c.name)return;
+      const rec={};Object.keys(c).forEach(k=>{rec[k]=c[k];});
+      const k=cosKeyOf(rec);
+      if(byKey[k]!=null)COS[byKey[k]]=rec;else{byKey[k]=COS.length;COS.push(rec);}
+      cosChanged=true;});
+    if(cosChanged&&typeof buildBrandChips==='function'){
+      buildBrandChips();
+      if(document.getElementById('clist')&&typeof renderCos==='function')renderCos();
+      if(typeof updateCosUI==='function')updateCosUI();}}
+  /* v3.0: pregnancy overlay — entries replace bundled ones per active ingredient. */
+  PREG_OVR=validPregMap(DATA_OVR.pregnancy)||{};
+  applyPreg();}
+/* Fetch updates.json only. Silent on ANY failure (404/malformed/offline): returns true
+   only when a strictly newer overlay was downloaded and stored. */
+/* Returns 1 = newer overlay applied, 2 = same-date overlay re-downloaded and
+   re-applied (manual force refresh), 0 = failure or server file older than stored.
+   force=true (manual button) always re-downloads and re-applies; the date gate
+   applies only to the silent auto-check at startup. */
+/* v3.1.8: update robustness — per-file timeout (25s stall / 120s hard abort),
+   streamed download with MB progress, one cache-bust token per update run,
+   parallel downloads, error + retry instead of an infinite spinner. */
+let _updBust=0,_updBusy=false;
+function bustUrl(u){if(!_updBust)_updBust=Date.now();return u+(u.indexOf('?')>=0?'&':'?')+'t='+_updBust;}
+function updTick(){return new Promise(r=>setTimeout(r,30));}
+async function fetchJsonT(url,label,onProg){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let stall=null,hard=null;
+  const arm=()=>{if(!ctrl)return;clearTimeout(stall);stall=setTimeout(()=>{try{ctrl.abort();}catch(e){}},25000);};
+  arm();if(ctrl)hard=setTimeout(()=>{try{ctrl.abort();}catch(e){}},120000);
+  try{
+    const res=await fetch(bustUrl(url),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+    if(!res||!res.ok)throw new Error('http '+(res?res.status:'?'));
+    let total=0;try{total=parseInt(res.headers.get('content-length')||'0',10)||0;}catch(e){}
+    if(res.body&&res.body.getReader&&typeof TextDecoder!=='undefined'){
+      const rd=res.body.getReader(),dec=new TextDecoder();let txt='',got=0;
+      for(;;){const part=await rd.read();if(part.done)break;arm();
+        got+=part.value.length;txt+=dec.decode(part.value,{stream:true});
+        if(onProg)onProg(label,got,total);}
+      txt+=dec.decode();return JSON.parse(txt);}
+    return await res.json();
+  }finally{clearTimeout(stall);clearTimeout(hard);}}
+function updProg(st){return function(label,got,total){if(!st)return;
+  const mb=x=>(x/1048576).toFixed(1);
+  if(paIsEn()){const L={'الأسعار':'prices','بيانات السعودية':'Saudi data','فحص التحديثات':'update check','أدوية مصر':'Egypt drugs','تجميل مصر':'Egypt cosmetics','الباركودات':'barcodes'};
+    st.textContent='⏳ Downloading '+(L[label]||label)+'… '+mb(got)+((total&&got<=total)?' of '+mb(total):'')+' MB';}
+  else st.textContent='⏳ جاري تنزيل '+label+'… '+mb(got)+((total&&got<=total)?' من '+mb(total):'')+' ميجا';};}
+const MANIFEST_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/manifest.json';
+async function fetchManifest(){
+  try{const m=await fetchJsonT(MANIFEST_URL,'فحص التحديثات',null);
+    return (m&&m.files&&typeof m.files==='object')?m:null;}
+  catch(e){return null;}}
+function manDate(mf,key){return (mf&&mf[key]&&mf[key].date)?String(mf[key].date):null;}
+
+async function checkDataUpdate(force,onProg){
+  try{
+    const data=await fetchJsonT(DATA_UPDATE_URL,'بيانات السعودية',onProg);
+    if(!data||!data.date)return 0;
+    if(data.gtin&&typeof data.gtin==='object'){DATA_OVR.gtin=data.gtin;
+      if(window.paSetGtin)paSetGtin(data.gtin);}
+    const _newer=!DATA_DATE||String(data.date)>DATA_DATE;
+    if(!_newer&&!force)return 0;
+    if(DATA_DATE&&String(data.date)<DATA_DATE)return 0;
+    const prods=data.products===undefined?(Array.isArray(DATA_OVR.products)?DATA_OVR.products:[]):(Array.isArray(data.products)?data.products.filter(p=>p&&typeof p==='object'&&p['Registration Number']):[]);
+    const rules=data.interactions===undefined?(Array.isArray(DATA_OVR.interactions)?DATA_OVR.interactions:[]):(Array.isArray(data.interactions)?data.interactions.filter(r=>r&&typeof r==='object'&&r.a&&r.b):[]);
+    let cosms=Array.isArray(DATA_OVR.cosmetics)?DATA_OVR.cosmetics:[];
+    if(Array.isArray(data.cosmetics)){
+      const clean=data.cosmetics.filter(c=>c&&typeof c==='object'&&c.brand&&c.name);
+      if(clean.length||data.cosmetics.length===0)cosms=clean;}
+    let preg=validPregMap(DATA_OVR.pregnancy)||{};
+    if(data.pregnancy!==undefined){const pm=validPregMap(data.pregnancy);if(pm)preg=pm;}
+    DATA_DATE=String(data.date);DATA_OVR={products:prods,interactions:rules,cosmetics:cosms,pregnancy:preg,gtin:(data.gtin&&typeof data.gtin==='object')?data.gtin:DATA_OVR.gtin};
+    try{localStorage.setItem('pa_updates_date_v1',DATA_DATE);}catch(e){}
+    try{localStorage.setItem('sfda_data_update_v1',JSON.stringify({date:DATA_DATE,products:prods,interactions:rules,cosmetics:cosms,pregnancy:preg}));}catch(e){}
+    return _newer?1:2;
+  }catch(e){return 0;}}
+async function checkPriceUpdate(manual){
+  if(_updBusy)return false;
+  _updBusy=true;_updBust=Date.now();
+  const st=$('updStatus'),btn=$('updBtn');
+  let priceCode=0,priceErr=false,dataCode=0;
+  try{
+    if(manual){
+      if(st)st.textContent=paIsEn()?'⏳ Checking for updates…':'⏳ جاري فحص التحديثات…';
+      if(btn){btn.disabled=true;btn.textContent=paIsEn()?'⏳ Updating…':'⏳ جاري التحديث…';}}
+    const prog=manual?updProg(st):null;
+    const man=await fetchManifest();const mf=man?man.files:null;
+    let _hasGtin=false;try{_hasGtin=!!localStorage.getItem('pa_gtin_update_v1');}catch(e){}
+    const _mp=manDate(mf,'prices'),_mu=manDate(mf,'updates');
+    const needPrices=!mf||!_mp||_mp>PRICE_DATE;
+    const needData=!mf||!_mu||!DATA_DATE||_mu>DATA_DATE||!_hasGtin;
+    const priceP=!needPrices?Promise.resolve(manual?2:0):(async()=>{
+      try{
+        const data=await fetchJsonT(PRICE_UPDATE_URL,'الأسعار',prog);
+        if(!data||!data.date||!data.prices)throw new Error('format');
+        if(String(data.date)>PRICE_DATE||(manual&&String(data.date)===PRICE_DATE)){
+          const clean={};Object.keys(data.prices).forEach(k=>{const v=parseFloat(data.prices[k]);if(!isNaN(v))clean[k]=v;});
+          const code=String(data.date)>PRICE_DATE?1:2;
+          PRICE_OVR=clean;PRICE_DATE=String(data.date);
+          try{localStorage.setItem('sfda_price_update_v1',JSON.stringify({date:PRICE_DATE,prices:PRICE_OVR}));}catch(e){}
+          return code;}
+        return 0;
+      }catch(e){priceErr=true;return 0;}})();
+    const dataP=!needData?Promise.resolve(manual?2:0):checkDataUpdate(!!manual,prog).catch(()=>0);
+    const both=await Promise.all([priceP,dataP]);
+    priceCode=both[0];dataCode=both[1];
+    if(dataCode){
+      if(manual&&st)st.textContent=paIsEn()?'⏳ Applying data…':'⏳ جاري تطبيق البيانات…';
+      await updTick();
+      applyDataOverlay();buildAlt();buildDoseProds();buildIngList();
+      const ac=$('aboutCount');if(ac)ac.textContent=DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());}
+    if(priceCode||dataCode){refreshPriceLabels();refreshDataLabels();applyFilter();}
+    if(!manual)return priceCode===1||dataCode===1;
+    const failed=!(priceCode||dataCode)&&(priceErr||!dataCode);
+    if(btn)btn.textContent=failed?(paIsEn()?'🔄 Retry':'🔄 إعادة المحاولة'):(paIsEn()?'🔄 Update data & prices':'🔄 تحديث البيانات والأسعار');
+    if(st){
+      const counts=(paIsEn()?' • Drugs: ':' • الأدوية: ')+((typeof DRUGS!=='undefined'&&DRUGS.length)?DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})()):'—')+(paIsEn()?' • Cosmetics: ':' • التجميل: ')+((typeof COS!=='undefined'&&COS.length)?COS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})()):'—');
+      if(priceCode===1||dataCode===1)
+        st.textContent=(paIsEn()?'✅ Data updated — last update: ':'✅ اتحدّثت البيانات — آخر تحديث: ')+fmtUpdDate(DATA_DATE||PRICE_DATE)+counts;
+      else if(priceCode===2||dataCode===2)
+        st.textContent=(paIsEn()?'✅ You are up to date (':'✅ انت على آخر تحديث (')+fmtUpdDate(DATA_DATE||PRICE_DATE)+(paIsEn()?') — data reloaded and applied':') — أعدت تحميل البيانات وتطبيقها')+counts;
+      else if(failed)
+        st.textContent=paIsEn()?'⚠️ Could not complete the update (connection lost or download too slow) — the app is running on saved data. Tap "Retry".':'⚠️ تعذّر إكمال التحديث (انقطع الاتصال أو طال التنزيل) — التطبيق شغال بالبيانات المحفوظة، دوس «إعادة المحاولة».';
+      else
+        st.textContent=(paIsEn()?'✅ You are up to date (':'✅ انت على آخر تحديث (')+fmtUpdDate(DATA_DATE||PRICE_DATE)+')'+counts;}
+    return priceCode===1||dataCode===1;
+  }catch(e){
+    if(manual&&st)st.textContent=paIsEn()?'⚠️ An error occurred during the update — your saved data is unchanged. Tap "Retry".':'⚠️ حصل خطأ أثناء التحديث — البيانات المحفوظة زي ما هي، دوس «إعادة المحاولة».';
+    if(btn)btn.textContent=paIsEn()?'🔄 Retry':'🔄 إعادة المحاولة';
+    return false;
+  }finally{
+    _updBusy=false;
+    if(btn){btn.disabled=false;
+      if(btn.textContent.indexOf('جاري')>=0||btn.textContent.indexOf('Updating')>=0)btn.textContent=paIsEn()?'🔄 Update data & prices':'🔄 تحديث البيانات والأسعار';}}}
+const $=id=>document.getElementById(id);
+
+const FLBL={'Drug Name':'الاسم التجاري','Scientific Name':'المادة الفعالة (الاسم العلمي)','Strength':'التركيز','Strength Unit':'وحدة التركيز','Dosage Form':'الشكل الصيدلاني','Price (SAR)':'السعر الرسمي (ر.س)','Package Type':'نوع العبوة','Package Size':'حجم العبوة','Volume / Size':'الحجم','Size Unit':'وحدة الحجم','Administration Route':'طريقة الإعطاء','Manufacturing Company':'الشركة المصنّعة','Country of Manufacture':'بلد التصنيع','Marketing Company / Saudi Agent':'الشركة المسوّقة / الوكيل السعودي','Company Name':'اسم الشركة','Company Country':'بلد الشركة','Additional Manufacturer':'مصنّع إضافي','Additional Manufacturer Country':'بلد المصنّع الإضافي','Registration Number':'رقم التسجيل','Registration Year':'سنة التسجيل','Drug Type':'نوع الدواء','Drug Domain':'المجال','Legal Status':'الحالة القانونية','Marketing Status':'حالة التسويق','Authorization Status':'حالة الترخيص','Product Control':'الرقابة','Distribution Area':'منطقة التوزيع','Storage Conditions':'ظروف التخزين (حسب التسجيل)','Shelf Life (months)':'مدة الصلاحية (شهر)','ATC Code 1':'كود ATC الرئيسي','ATC Code 2':'كود ATC الفرعي','GTIN':'الباركود (GTIN)','Barcode':'الباركود'};
+const ORDER=['Drug Name','Scientific Name','Strength','Strength Unit','Dosage Form','Price (SAR)','Package Type','Package Size','Volume / Size','Size Unit','Administration Route','Manufacturing Company','Country of Manufacture','Marketing Company / Saudi Agent','Legal Status','Drug Type','ATC Code 1','ATC Code 2','Registration Number','Registration Year','Marketing Status','Authorization Status','Product Control','Distribution Area','Storage Conditions','Shelf Life (months)','Company Name','Company Country','Additional Manufacturer','Additional Manufacturer Country','Drug Domain'];
+const ATCN={A:'الجهاز الهضمي والأيض',B:'الدم وتكوين الدم',C:'القلب والأوعية الدموية',D:'الأدوية الجلدية',G:'الجهاز البولي التناسلي',H:'الهرمونات الجهازية',J:'مضادات العدوى الجهازية',L:'مضادات الأورام والمناعة',M:'الجهاز العضلي الهيكلي',N:'الجهاز العصبي',P:'مضادات الطفيليات',R:'الجهاز التنفسي',S:'أعضاء الحواس (العين والأذن)',V:'متنوعات'};
+
+function norm(s){if(!s)return'';s=String(s).toLowerCase();
+  s=s.replace(/[ً-ٰٟ]/g,'').replace(/إ|أ|آ/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+  return s.replace(/[^a-z0-9\u0600-\u06FF *]/g,' ').replace(/\s+/g,' ').trim();}
+function qMatch(hay,q){
+  return q.split(' ').filter(Boolean).every(w=>{
+    if(w.includes('*')){
+      const pat=w.split('*').map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('.*');
+      return new RegExp(pat).test(hay);}
+    return hay.includes(w);});}
+const SUF=['dihydrochloride','hydrochloride','hemihydrate','monohydrate','trihydrate','dihydrate','sesquihydrate','hexahydrate','besilate','mesilate','maleate','fumarate','succinate','tartrate','bitartrate','phosphate','sulphate','sulfate','valerate','propionate','furoate','dipropionate','butyrate','acetate','lactate','bicarbonate','chloride','bromide','sodium','potassium','calcium','magnesium','hydrated','etexilate','hydroxide','acetonide','disoproxil','mofetil','axetil','pivoxil','cilexetil','medoxomil','arginine','erbumine','xinafoate','embonate','pamoate','decanoate','enanthate','tromethamine','disodium','hydrobromide','nitrate','citrate','gluconate'];
+function briefFor(comp){
+  let c=comp.replace(/\s*\([^)]*\)/g,'').trim().toUpperCase();
+  if(BRIEFS[c])return BRIEFS[c];
+  let cur=c;
+  for(let i=0;i<3;i++){const p=cur.split(' ');if(p.length>1&&SUF.includes(p[p.length-1].toLowerCase())){cur=p.slice(0,-1).join(' ');if(BRIEFS[cur])return BRIEFS[cur];}else break;}
+  const p=c.split(' ');if(p.length>1&&['SODIUM','POTASSIUM','CALCIUM','MAGNESIUM'].includes(p[0])){const rest=p.slice(1).join(' ');if(BRIEFS[rest])return BRIEFS[rest];}
+  return null;}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function doseKeyFor(comp){
+  let c=comp.replace(/\s*\([^)]*\)/g,'').trim().toUpperCase();
+  if(DOSING[c])return c;
+  let cur=c;
+  for(let i=0;i<3;i++){const p=cur.split(' ');if(p.length>1&&SUF.includes(p[p.length-1].toLowerCase())){cur=p.slice(0,-1).join(' ');if(DOSING[cur])return cur;}else break;}
+  const p=c.split(' ');if(p.length>1&&['SODIUM','POTASSIUM','CALCIUM','MAGNESIUM'].includes(p[0])){const rest=p.slice(1).join(' ');if(DOSING[rest])return rest;}
+  return null;}
+function fmtMo(m){if(m<12)return m+' شهر';if(m>=215)return '18 سنة';const y=Math.round(m/12*2)/2;return y+' سنة';}
+function ageLbl(f,t){return fmtMo(f)+' – '+fmtMo(t);}
+function wbandLbl(wbs,i){const prev=i===0?0:wbs[i-1].maxW;if(wbs[i].maxW>=999)return 'أكثر من '+prev+' كجم';if(i===0)return 'حتى '+wbs[i].maxW+' كجم';return prev+' – '+wbs[i].maxW+' كجم';}
+function doseSummaryHtml(title,key){
+  const e=DOSING[key];if(!e)return '';
+  let h='<div class="dosebox"><h3>'+esc(title)+'</h3>';
+  if(e.sp){h+='<p class="warn">⚕️ '+esc(e.sp)+'</p></div>';return h;}
+  if(e.adult)h+='<p><b>🧑 البالغون:</b> '+esc(e.adult)+(e.amax?' <span class="note">(الحد الأقصى '+e.amax+' مجم/يوم)</span>':'')+'</p>';
+  let kids='';
+  if(e.inds){kids=e.inds.map(ind=>'<p>• <b>'+esc(ind.n)+':</b> '+ind.lo+(ind.hi!==ind.lo?'–'+ind.hi:'')+' مجم/كجم'+(ind.basis==='day'?'/يوم':'/للجرعة')+' — '+ind.freq+' جرعة/يوم'+(ind.dmax?' (حتى '+ind.dmax+' مجم/جرعة)':'')+'</p>').join('');}
+  else if(e.bands){kids=e.bands.map(b=>'<p>• '+esc(ageLbl(b.f,b.t))+': '+esc(b.txt)+'</p>').join('');}
+  else if(e.wbands){kids=e.wbands.map((w,i)=>'<p>• '+esc(wbandLbl(e.wbands,i))+': '+esc(w.txt)+'</p>').join('');}
+  else if(e.psum){kids='<p>'+esc(e.psum)+'</p>';}
+  if(kids)h+='<p><b>👶 الأطفال:</b></p>'+kids;
+  if(e.c)h+='<p class="warn">⚠️ '+esc(e.c)+'</p>';
+  if(e.inds||e.bands||e.wbands)h+='<button class="calcbtn" onclick="gotoCalc(\''+key.replace(/'/g,"\\'")+'\')">🧮 احسب الجرعة بالوزن والعمر</button>';
+  h+='</div>';
+  return h;}
+
+function showTab(t){
+  closeDrawers();
+  ['drugs','dose','inter','preg','cos','about'].forEach(x=>{
+    $('view'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t);
+    var tb=$('tab'+x.charAt(0).toUpperCase()+x.slice(1));if(tb)tb.classList.toggle('active',x===t);});
+  var hd=$('hSearchDrugs'),hc=$('hSearchCos');
+  if(hd)hd.classList.toggle('hidden',t!=='drugs');
+  if(hc)hc.classList.toggle('hidden',t!=='cos');
+  var _v=$('view'+t.charAt(0).toUpperCase()+t.slice(1));if(_v){_v.classList.remove('view-enter');void _v.offsetWidth;_v.classList.add('view-enter');}window.scrollTo(0,0);if(typeof renderFavRecent==='function')try{renderFavRecent();}catch(e){}}
+
+function strengthOf(r){let s=(r['Strength']||'')+'';const u=(r['Strength Unit']||'').replace(/,\s*$/,'');if(u&&!s.includes(u))s=(s+' '+u).trim();return s;}
+function packOf(r){const p=[];if(r['Package Type'])p.push(r['Package Type']);if(r['Package Size'])p.push('× '+r['Package Size']);if(r['Volume / Size'])p.push(r['Volume / Size']+(r['Size Unit']?' '+r['Size Unit']:''));return p.join(' · ');}
+
+function applyFilter(){
+  const q=norm($('q').value);
+  shown=DRUGS.filter(r=>{
+    if(legalFilter&&r['Legal Status']!==legalFilter)return false;
+    if(curFilter.type==='atc'&&(r['ATC Code 1']||'').charAt(0)!==curFilter.val)return false;
+    if(curFilter.type==='letter'){const c=(r['Drug Name']||'').charAt(0).toUpperCase();if(curFilter.val==='ع'){if(c>='A'&&c<='Z')return false;}else if(c!==curFilter.val)return false;}
+    if(q){const hay=r._hay;return qMatch(hay,q);}
+    return true;});
+  shownN=0;$('dlist').innerHTML='';renderDrugs(false);}
+
+function renderDrugs(more){
+  const slice=shown.slice(shownN,shownN+PAGE);shownN+=slice.length;
+  const html=slice.map(r=>{
+    const i=DRUGS.indexOf(r);
+    return `<div class="card" onclick="openDrug(${i})">
+      <div class="rowflex"><div class="bname">${esc(r['Drug Name'])}</div><div class="price">${priceOf(r)!=null?fmtP(priceOf(r))+' ر.س':''}</div></div>
+      <div class="gname">${esc(r['Scientific Name'])}</div>
+      <div class="meta">${esc(strengthOf(r))} • ${esc(r['Dosage Form']||'')} ${packOf(r)?'• '+esc(packOf(r)):''}</div>
+      <div class="meta">${esc(r['Manufacturing Company']||'')}${r['Country of Manufacture']?' — '+esc(r['Country of Manufacture']):''}</div>
+    </div>`;}).join('');
+  $('dlist').insertAdjacentHTML('beforeend',html||(shownN===0?'<div class="loading">لا توجد نتائج مطابقة</div>':''));
+  $('dcount').textContent='النتائج: '+shown.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})())+' منتجًا';
+  $('dmore').classList.toggle('hidden',shownN>=shown.length);}
+
+function onSearch(){clearTimeout(window._t);window._t=setTimeout(applyFilter,180);}
+
+function setFilter(type,val,el){
+  curFilter={type,val};
+  document.querySelectorAll('#atcChips .chip,#letterChips .chip').forEach(c=>c.classList.remove('active'));
+  if(el)el.classList.add('active');applyFilter();updateFilterUI();closeDrawers();}
+
+function openDrawer(which){
+  closeDrawers();
+  $('scrim').classList.add('open');
+  $(which==='cos'?'cosDrawer':'drugDrawer').classList.add('open');
+  document.body.style.overflow='hidden';}
+function closeDrawers(){
+  $('scrim').classList.remove('open');
+  $('drugDrawer').classList.remove('open');
+  $('cosDrawer').classList.remove('open');
+  var sd=document.getElementById('paSettingsDrawer');if(sd)sd.classList.remove('open');
+  document.body.style.overflow='';}
+function selLegalDrawer(el){
+  document.querySelectorAll('#legalChipsDrawer .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  legalFilter=el.getAttribute('data-legal')||'';
+  applyFilter();updateFilterUI();closeDrawers();}
+function filterLabel(){
+  const parts=[];
+  if(legalFilter)parts.push(legalFilter==='OTC'?'بدون وصفة':'بوصفة طبية');
+  if(curFilter.type==='atc')parts.push('المجموعة العلاجية '+curFilter.val+' — '+(ATCN[curFilter.val]||''));
+  if(curFilter.type==='letter')parts.push(curFilter.val==='ع'?'أسماء تبدأ بحرف عربي':'أسماء تبدأ بحرف '+curFilter.val);
+  return parts.join(' • ');}
+function updateFilterUI(){
+  const on=!!legalFilter||curFilter.type!=='all';
+  $('filterBtn').classList.toggle('on',on);
+  const st=$('filterState');
+  st.classList.toggle('hidden',!on);
+  if(on)st.innerHTML='<span>🔎 التصفية الحالية: '+esc(filterLabel())+'</span><button onclick="clearDrugFilters()">✕ مسح التصفية</button>';}
+function clearDrugFilters(){
+  curFilter={type:'all',val:''};legalFilter='';
+  document.querySelectorAll('#legalChipsDrawer .chip').forEach(c=>c.classList.toggle('active',!(c.getAttribute('data-legal')||'')));
+  document.querySelectorAll('#atcChips .chip,#letterChips .chip').forEach(c=>c.classList.remove('active'));
+  const all=document.querySelector('#atcChips .chip');if(all)all.classList.add('active');
+  applyFilter();updateFilterUI();closeDrawers();}
+function updateCosUI(){
+  const bsel=document.querySelector('#brandChips .chip.active');
+  const bf=bsel?bsel.dataset.brand:'';
+  $('cosFilterBtn').classList.toggle('on',!!bf);
+  const st=$('cosFilterState');
+  st.classList.toggle('hidden',!bf);
+  if(bf)st.innerHTML='<span>🔎 البراند الحالي: '+esc(bf)+'</span><button onclick="clearCosBrand()">✕ كل البراندات</button>';}
+function clearCosBrand(){
+  const all=document.querySelector('#brandChips .chip');
+  if(all)selBrand(all);closeDrawers();}
+
+function openDrug(i){
+  const r=DRUGS[i];
+  let rows='';
+  ORDER.forEach(k=>{if(r[k])rows+=`<tr><td class="k">${FLBL[k]||k}</td><td>${k==='Price (SAR)'?'<b>'+(priceOf(r)!=null?fmtP(priceOf(r)):esc(r[k]))+' ر.س</b>':esc(r[k])}</td></tr>`;});
+  Object.keys(r).filter(k=>!ORDER.includes(k)&&!k.startsWith('_')).forEach(k=>{rows+=`<tr><td class="k">${FLBL[k]||k}</td><td>${esc(r[k])}</td></tr>`;});
+  // ingredient briefs
+  const comps=(r['Scientific Name']||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean);
+  let briefsHtml='';
+  comps.forEach(c=>{
+    const b=briefFor(c);if(!b)return;
+    briefsHtml+=`<div class="brief"><h3>${esc(c)}</h3>
+      <p><span class="lbl">ما هو؟</span> ${esc(b.u||'')}</p>
+      ${b.kids?`<p><span class="lbl">👶 الأطفال:</span> ${esc(b.kids)}</p>`:''}
+      ${b.tip?`<p><span class="lbl">💡 نصيحة صرف:</span> ${esc(b.tip)}</p>`:''}
+      ${b.preg?`<p><span class="lbl warn">🤰 الحمل:</span> ${esc(b.preg)}</p>`:''}
+      ${b.store?`<p><span class="lbl">🧊 التخزين:</span> ${esc(b.store)}</p>`:''}
+    </div>`;});
+  if(briefsHtml)briefsHtml=`<div class="secttl" style="margin-top:16px">ملخص سريع للمادة الفعالة (مرجع سريع — النشرة الداخلية للمنتج هي المرجع الأساسي):</div>`+briefsHtml;
+  // dosing info (combination key first, then per-component)
+  let doseHtml='';
+  const fullKey=(r['Scientific Name']||'').trim().toUpperCase();
+  if(DOSING[fullKey]){doseHtml=doseSummaryHtml(r['Scientific Name'],fullKey);}
+  else{const seen=new Set();comps.forEach(c=>{const k=doseKeyFor(c);if(k&&!seen.has(k)){seen.add(k);doseHtml+=doseSummaryHtml(c,k);}});}
+  if(doseHtml)doseHtml=`<div class="secttl" style="margin-top:16px">الجرعات المرجعية (مرجع سريع — النشرة الداخلية هي المرجع الأساسي):</div>`+doseHtml;
+  const photoHtml=PHOTOS[r['Registration Number']]?`<img class="packimg" src="${PHOTOS[r['Registration Number']]}" alt=""><p class="note" style="margin-top:2px">صورة العبوة لأشهر المنتجات — قد يختلف شكل العبوة أو حجمها حسب الدفعة والسوق.</p>`:'';
+  $('sheet').innerHTML=`<button class="close" onclick="closeModal()">✕</button>
+    <h2>${esc(r['Drug Name'])}</h2><div class="sub">${esc(r['Scientific Name']||'')}</div>
+    ${photoHtml}
+    <table class="fields">${rows}</table>${briefsHtml}${doseHtml}${altHtml(i)}${interDetailHtml(r)}
+    <p class="note" style="margin-top:12px">البيانات من قاعدة الأدوية المسجلة لدى هيئة الغذاء والدواء السعودية (SFDA)، أبريل 2026. السعر هو السعر الرسمي المسجل.</p>`;
+  $('modal').classList.add('open');$('sheet').scrollTop=0;}
+function closeModal(){$('modal').classList.remove('open');}
+
+/* ---------- Dosing calculator ---------- */
+function hasCalc(e){return !!(e&&(e.inds||e.bands||e.wbands));}
+function renderDoseList(){
+  const q=norm($('dq').value);
+  const keys=Object.keys(DOSING).sort();
+  const list=keys.filter(k=>{if(!q)return true;const b=BRIEFS[k];const hay=norm(k+' '+((b&&b.u)||''));return qMatch(hay,q);});
+  $('dcount2').textContent='المواد الفعالة: '+list.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());
+  $('doselist').innerHTML=list.map(k=>{
+    const e=DOSING[k];const b=BRIEFS[k];
+    const badge=e.sp?'<span class="badge sp">تخصصي</span>':(hasCalc(e)?'<span class="badge calc">حاسبة جرعات</span>':'<span class="badge ref">مرجع سريع</span>');
+    return `<div class="card" onclick="openCalc('${k.replace(/'/g,"\\'")}')">
+      <div class="gname">${esc(k)}${badge}</div>
+      ${b?`<div class="meta" style="color:var(--ink)">${esc(b.u)}</div>`:''}
+    </div>`;}).join('')||'<div class="loading">لا توجد نتائج مطابقة</div>';}
+function openCalc(key){
+  doseBrand=null;doseBrandConc=null;const bp=$('brandpick');if(bp)bp.innerHTML='';const bq=$('bq');if(bq)bq.value='';
+  doseSel=key;const e=DOSING[key];dmode=hasCalc(e)?'kid':'adult';renderCalc();
+  const el=$('dosecalc');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function gotoCalc(key){
+  closeModal();doseBrand=null;doseBrandConc=null;doseSel=key;const e=DOSING[key];dmode=hasCalc(e)?'kid':'adult';showTab('dose');renderCalc();window.scrollTo(0,0);}
+function renderCalc(){
+  const box=$('dosecalc');const key=doseSel;doseEst=null;
+  if(!key||!DOSING[key]){box.innerHTML='';return;}
+  const e=DOSING[key];const b=BRIEFS[key];
+  let h='<div class="dres"><div class="rowflex"><div class="bname" style="direction:ltr;font-size:17px">'+esc(key)+'</div><button class="close" onclick="doseSel=null;doseBrand=null;doseBrandConc=null;renderCalc()">✕</button></div>';
+  if(b)h+='<div class="meta" style="color:var(--ink)">'+esc(b.u)+'</div>';
+  if(doseBrand!=null&&DRUGS[doseBrand]){const br=DRUGS[doseBrand];
+    h+='<div class="picksel" style="margin-top:8px">💊 <b>المنتج المختار:</b> '+esc(br['Drug Name'])+'<br><span class="note">'+esc(strengthOf(br))+' • '+esc(br['Dosage Form']||'')+(priceOf(br)!=null?' • '+fmtP(priceOf(br))+' ر.س':'')+'</span>'+(doseBrandConc?'<br><span class="note">تركيز هذا المنتج: <b>'+doseBrandConc.mg5+' مجم/5 مل</b> — سيُستخدم لحساب الملليلتر.</span>':'')+' <button class="calcbtn" style="background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="clearBrandDose()">إلغاء البراند</button></div>';}
+  if(e.sp){h+='<div class="ebox" style="margin-top:10px">⚕️ '+esc(e.sp)+'</div></div>';box.innerHTML=h+doseProdsHtml(key);return;}
+  h+='<div class="seg"><button class="'+(dmode==='kid'?'active':'')+'" onclick="dmode=\'kid\';renderCalc()">🧒 طفل</button><button class="'+(dmode==='adult'?'active':'')+'" onclick="dmode=\'adult\';renderCalc()">🧑 بالغ</button></div>';
+  if(dmode==='adult'||!hasCalc(e)){
+    if(e.adult)h+='<div class="row"><b>جرعة البالغ المعتادة:</b> '+esc(e.adult)+'</div>';
+    if(e.amax)h+='<div class="row"><b>الحد الأقصى للبالغ:</b> '+e.amax+' مجم/يوم</div>';
+    if(e.psum)h+='<div class="row"><b>الأطفال:</b> '+esc(e.psum)+'</div>';
+    if(hasCalc(e))h+='<div class="note">لحساب جرعة طفل بالوزن والعمر اختر «🧒 طفل».</div>';
+    if(e.c)h+='<div class="wbox">⚠️ '+esc(e.c)+'</div>';
+  }else{
+    if(e.inds&&e.inds.length>1){
+      h+='<div class="fld"><label>الاستخدام / الحالة (لكل استخدام جرعته)</label><select id="dcInd" onchange="calcNow()">'+e.inds.map((ind,i)=>'<option value="'+i+'">'+esc(ind.n)+'</option>').join('')+'</select></div>';
+    }else if(e.inds){
+      h+='<div class="fld"><label>الاستخدام</label><div class="row" style="font-weight:700">'+esc(e.inds[0].n)+'</div></div>';
+    }
+    h+='<div class="ageflex"><div class="fld"><label>العمر — سنوات</label><input id="dcY" type="number" inputmode="numeric" min="0" max="18" placeholder="0" oninput="calcNow()"></div><div class="fld"><label>العمر — شهور إضافية</label><input id="dcM" type="number" inputmode="numeric" min="0" max="11" placeholder="0" oninput="calcNow()"></div></div>';
+    if(e.inds||e.wbands)h+='<div class="fld"><label>وزن الطفل الفعلي (كجم) — اختياري: لو تركته فاضيًا سيُقدَّر الوزن من العمر تلقائيًا (APLS) ويُذكر ذلك في النتيجة</label><input id="dcW" type="number" inputmode="decimal" min="1" max="150" placeholder="مثال: 15 — أو اتركه فاضيًا للتقدير من العمر" oninput="calcNow()"></div>';
+    if(e.inds||e.wbands)h+='<div style="margin:-2px 0 4px"><button class="calcbtn" style="background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal);margin-top:0" onclick="showEst()">⚖️ اعرض الوزن التقديري من العمر (APLS)</button></div><div id="dcEst"></div>';
+    if(e.concs||doseBrandConc)h+='<div class="fld"><label>تركيز الشراب / المعلق (لحساب الملليلتر)</label><select id="dcConc" onchange="calcNow()">'+(doseBrandConc?'<option value="brand" selected>تركيز المنتج المختار: '+doseBrandConc.mg5+' مجم/5 مل</option>':'')+'<option value="">— دون حساب ملليلتر —</option>'+(e.concs||[]).map((c,i)=>'<option value="'+i+'">'+esc(c[1])+'</option>').join('')+'</select></div>';
+    h+='<div id="dcOut"><div class="note">أدخل العمر لحساب الجرعة'+(e.inds||e.wbands?' (والوزن الفعلي إن عرفته — وإلا سيُقدَّر من العمر)':'')+'.</div></div>';
+    if(e.c)h+='<div class="wbox">⚠️ '+esc(e.c)+'</div>';
+  }
+  h+='</div>';
+  box.innerHTML=h+doseProdsHtml(key);
+  if(dmode==='kid'&&hasCalc(e))calcNow();}
+function rmg(x){if(x<10)return Math.round(x*2)/2;if(x<100)return Math.round(x);return Math.round(x/5)*5;}
+function rml(x){return x>=10?Math.round(x*2)/2:Math.round(x*10)/10;}
+function fmtRange(lo,hi,u){return (lo===hi?lo:lo+' – '+hi)+' '+u;}
+function calcNow(){
+  const e=DOSING[doseSel];const out=$('dcOut');if(!e||!out)return;
+  const yEl=$('dcY'),mEl=$('dcM'),wEl=$('dcW');
+  const ageGiven=(yEl&&yEl.value!=='')||(mEl&&mEl.value!=='');
+  const ageM=((parseFloat(yEl&&yEl.value)||0)*12)+(parseFloat(mEl&&mEl.value)||0);
+  const W=parseFloat(wEl&&wEl.value)||0;
+  if(ageGiven&&(e.minM||0)>0&&ageM<e.minM){
+    out.innerHTML='<div class="ebox">⛔ عمر الطفل أقل من الحد الأدنى لهذا الدواء ('+fmtMo(e.minM)+') — لا تُحسب جرعة. راجع الطبيب أو نشرة المنتج.</div>';return;}
+  let doseLo=null,doseHi=null,dayLo=null,dayHi=null,freq=1,basisTxt='',capped=false;
+  let effW=W, estUsed=false;
+  if(e.inds){
+    if(!effW){const est=ageGiven?aplsEst(ageM):null;if(est!=null){effW=est;estUsed=true;}else{out.innerHTML=noWeightHtml(ageGiven,ageM);return;}}
+    const ind=e.inds[parseInt((($('dcInd')||{}).value)||'0')]||e.inds[0];
+    if(ind.minM&&ageGiven&&ageM<ind.minM){out.innerHTML='<div class="ebox">⛔ هذا الاستخدام من عمر '+fmtMo(ind.minM)+' فأكثر — راجع الطبيب.</div>';return;}
+    if(ind.minW&&effW<ind.minW){out.innerHTML='<div class="ebox">⛔ هذا الاستخدام لوزن '+ind.minW+' كجم فأكثر (الوزن '+(estUsed?'التقديري':'المُدخل')+' '+effW+' كجم) — لا تُحسب جرعة.</div>';return;}
+    freq=ind.freq;
+    const capDay=Math.min(ind.maxkg?ind.maxkg*effW:Infinity,(ind.maxday||e.amax||Infinity));
+    if(ind.basis==='day'){
+      dayLo=ind.lo*effW;dayHi=ind.hi*effW;
+      if(dayHi>capDay){dayHi=capDay;capped=true;}
+      doseLo=dayLo/freq;doseHi=dayHi/freq;
+      if(ind.dmax&&doseHi>ind.dmax){doseHi=ind.dmax;capped=true;}
+      if(doseLo>doseHi)doseLo=doseHi;
+      dayLo=doseLo*freq;dayHi=doseHi*freq;
+      basisTxt=ind.lo+(ind.hi!==ind.lo?'–'+ind.hi:'')+' مجم/كجم/يوم';
+    }else{
+      doseLo=ind.lo*effW;doseHi=ind.hi*effW;
+      if(ind.dmax&&doseHi>ind.dmax){doseHi=ind.dmax;capped=true;}
+      if(doseLo>doseHi)doseLo=doseHi;
+      dayLo=doseLo*freq;dayHi=doseHi*freq;
+      if(dayHi>capDay){doseHi=capDay/freq;dayHi=capDay;capped=true;if(doseLo>doseHi)doseLo=doseHi;dayLo=doseLo*freq;}
+      basisTxt=ind.lo+(ind.hi!==ind.lo?'–'+ind.hi:'')+' مجم/كجم/للجرعة';
+    }
+    basisTxt+=' — '+ind.n+' ('+ind.every+')';
+  }else if(e.bands){
+    if(!ageGiven){out.innerHTML='<div class="note">أدخل عمر الطفل لحساب الجرعة.</div>';return;}
+    const b=e.bands.find(x=>ageM>=x.f&&ageM<=x.t);
+    if(!b){out.innerHTML='<div class="ebox">⛔ لا توجد جرعة قياسية لهذا العمر في هذا المرجع — راجع الطبيب أو نشرة المنتج.</div>';return;}
+    if(b.mg==null){out.innerHTML='<div class="dres"><div class="big">'+esc(b.txt)+'</div><div class="row note">حسب العمر ('+esc(ageLbl(b.f,b.t))+')</div></div>';return;}
+    const mg=Array.isArray(b.mg)?b.mg:[b.mg,b.mg];
+    doseLo=mg[0];doseHi=mg[1];freq=b.freq;dayLo=doseLo*freq;dayHi=doseHi*freq;
+    basisTxt='حسب العمر ('+ageLbl(b.f,b.t)+') — '+b.txt;
+  }else if(e.wbands){
+    if(!effW){const est=ageGiven?aplsEst(ageM):null;if(est!=null){effW=est;estUsed=true;}else{out.innerHTML=noWeightHtml(ageGiven,ageM);return;}}
+    const wb=e.wbands.find(x=>effW<=x.maxW)||e.wbands[e.wbands.length-1];
+    const mg=Array.isArray(wb.mg)?wb.mg:[wb.mg,wb.mg];
+    doseLo=mg[0];doseHi=mg[1];freq=wb.freq;dayLo=doseLo*freq;dayHi=doseHi*freq;
+    basisTxt='حسب الوزن — '+wb.txt;
+  }
+  if(doseLo==null){out.innerHTML='';return;}
+  let h='<div class="dres"><div class="big">الجرعة: '+fmtRange(rmg(doseLo),rmg(doseHi),'مجم')+' — '+freq+' '+(freq===1?'مرة':freq===2?'مرتان':'مرات')+' يوميًا</div>';
+  h+='<div class="row">إجمالي الجرعة اليومية: '+fmtRange(rmg(dayLo),rmg(dayHi),'مجم')+'</div>';
+  h+='<div class="row note">'+esc(basisTxt)+'</div>';
+  if(estUsed)h+='<div class="row warn">⚖️ <b>وزن تقديري من العمر</b> (APLS): ≈ '+effW+' كجم — لم يُدخل وزن فعلي، والجرعة محسوبة على هذا التقدير؛ الأفضل دائمًا الوزن الفعلي.</div>';
+  else if(doseEst!=null&&W>0&&Math.abs(W-doseEst)<0.001)h+='<div class="row warn">⚖️ محسوبة على وزن تقديري ('+W+' كجم — تقدير APLS من العمر) — الأفضل دائمًا الوزن الفعلي.</div>';
+  const cs=$('dcConc');
+  if(cs&&cs.value!==''&&(e.concs||doseBrandConc)){
+    let conc=null,clbl='';
+    if(cs.value==='brand'&&doseBrandConc){conc=doseBrandConc.mg5;clbl='تركيز المنتج المختار: '+doseBrandConc.mg5+' مجم/5 مل';}
+    else if(e.concs){const ci=parseInt(cs.value);if(!isNaN(ci)&&e.concs[ci]){conc=e.concs[ci][0];clbl=e.concs[ci][1];}}
+    if(conc)h+='<div class="big" style="font-size:17px">بالملليلتر: '+fmtRange(rml(doseLo*5/conc),rml(doseHi*5/conc),'مل')+' في الجرعة الواحدة</div><div class="row note">بتركيز: '+esc(clbl)+'</div>';}
+  h+='</div>';
+  if(capped)h+='<div class="wbox">⚠️ تم تطبيق الحد الأقصى المسموح — الجرعة المحسوبة بالوزن تجاوزت السقف الآمن فخُفّضت إليه.</div>';
+  if(effW>=50)h+='<div class="wbox">ℹ️ الوزن كبير (≥50 كجم) — تأكد من عدم تجاوز جرعة البالغ المعتادة لهذا الدواء.</div>';
+  if(e.minM&&!ageGiven)h+='<div class="wbox">ℹ️ لم تُدخل العمر — تأكد أن الطفل أكبر من '+fmtMo(e.minM)+'.</div>';
+  out.innerHTML=h;}
+
+/* ---------- v1.5: brand-first dosing ---------- */
+function brandDoseKey(r){
+  const full=(r['Scientific Name']||'').trim().toUpperCase();
+  if(DOSING[full])return full;
+  const comps=(r['Scientific Name']||'').split(/[,/]/).map(x=>x.trim()).filter(Boolean);
+  for(const c of comps){const k=doseKeyFor(c);if(k)return k;}
+  return null;}
+function brandConcOf(r){
+  const form=(r['Dosage Form']||'').toLowerCase();
+  if(!/susp|syrup|solution|drops|elixir|liquid|emulsion/.test(form))return null;
+  const unit=((r['Strength Unit']||'').toLowerCase());
+  const first=parseFloat(String(r['Strength']||'').split(',')[0]);
+  if(isNaN(first))return null;
+  if(unit.includes('mg/ml'))return {mg5:first*5};
+  if(unit.includes('mg'))return {mg5:first};
+  return null;}
+function renderBrandPick(){
+  const q=norm($('bq').value);const box=$('brandpick');
+  if(!q){box.innerHTML='';return;}
+  const hits=[];
+  for(let i=0;i<DRUGS.length&&hits.length<12;i++){const r=DRUGS[i];if(!qMatch(r._hay,q))continue;const k=brandDoseKey(r);if(k)hits.push(i);}
+  box.innerHTML='<div class="pickres">'+hits.map(i=>{const r=DRUGS[i];return '<div class="card" onclick="setBrandDose('+i+')"><div class="bname" style="font-size:14.5px">'+esc(r['Drug Name'])+'</div><div class="gname">'+esc(r['Scientific Name'])+'</div><div class="meta">'+esc(strengthOf(r))+' • '+esc(r['Dosage Form']||'')+(priceOf(r)!=null?' • '+fmtP(priceOf(r))+' ر.س':'')+'</div></div>';}).join('')+(hits.length?'':'<div class="loading">لا توجد منتجات مطابقة لها بيانات جرعات</div>')+'</div>';}
+function setBrandDose(i){
+  const r=DRUGS[i];const k=brandDoseKey(r);if(!k)return;
+  doseBrand=i;doseSel=k;doseBrandConc=brandConcOf(r);
+  const e=DOSING[k];dmode=hasCalc(e)?'kid':'adult';
+  $('brandpick').innerHTML='';
+  renderCalc();
+  const el=$('dosecalc');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function clearBrandDose(){doseBrand=null;doseBrandConc=null;const bq=$('bq');if(bq)bq.value='';const bp=$('brandpick');if(bp)bp.innerHTML='';renderCalc();}
+
+/* ---------- v1.4: products inside the calculator + APLS estimated weight ---------- */
+function buildDoseProds(){
+  DOSEPRODS={};
+  DRUGS.forEach((r,i)=>{
+    const keys=new Set();
+    const full=(r['Scientific Name']||'').trim().toUpperCase();
+    if(DOSING[full])keys.add(full);
+    (r['Scientific Name']||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean).forEach(c=>{const k=doseKeyFor(c);if(k)keys.add(k);});
+    keys.forEach(k=>{(DOSEPRODS[k]=DOSEPRODS[k]||[]).push(i);});});}
+function doseProdsHtml(key){
+  const idxs=DOSEPRODS[key]||[];
+  if(!idxs.length)return '';
+  const sorted=idxs.slice().sort((a,b)=>pvOf(DRUGS[a])-pvOf(DRUGS[b]));
+  const CAP=40;
+  let h='<div class="secttl" style="margin-top:14px">💊 المنتجات المسجلة بهذه المادة ('+idxs.length+') — مرتبة بالسعر الرسمي تصاعديًا، واضغط أي منتج لعرض تفاصيله كاملة:</div>';
+  h+=sorted.slice(0,CAP).map(i=>{const r=DRUGS[i];return '<div class="altrow" onclick="openDrug('+i+')"><div><div class="an">'+esc(r['Drug Name'])+'</div><div class="am">'+esc(strengthOf(r))+' • '+esc(r['Dosage Form']||'')+(packOf(r)?' • '+esc(packOf(r)):'')+'</div></div><div class="price" style="font-size:14px">'+(priceOf(r)!=null?fmtP(priceOf(r))+' ر.س':'—')+'</div></div>';}).join('');
+  if(idxs.length>CAP)h+='<p class="note">يُعرض أول '+CAP+' منتجًا (الأرخص) من أصل '+idxs.length+' — للاطلاع على الباقي ابحث باسم المنتج في تبويب «الأدوية».</p>';
+  return h;}
+function aplsEst(ageM){
+  if(ageM==null||isNaN(ageM)||ageM<0)return null;
+  if(ageM<12)return Math.round((0.5*ageM+4)*10)/10;
+  const yrs=Math.floor(ageM/12);
+  if(yrs<=5)return 2*yrs+8;
+  if(yrs<=12)return 3*yrs+7;
+  return null;}
+function estAgeM(){
+  const yEl=$('dcY'),mEl=$('dcM');
+  const given=(yEl&&yEl.value!=='')||(mEl&&mEl.value!=='');
+  if(!given)return null;
+  return ((parseFloat(yEl&&yEl.value)||0)*12)+(parseFloat(mEl&&mEl.value)||0);}
+function showEst(){
+  const box=$('dcEst');if(!box)return;
+  const ageM=estAgeM();
+  if(ageM==null){box.innerHTML='<div class="wbox">أدخل عمر الطفل أولًا (سنوات وشهور) ثم اضغط زر التقدير.</div>';return;}
+  const est=aplsEst(ageM);
+  if(est==null){box.innerHTML='<div class="wbox">⚠️ لا يُقدَّر الوزن من العمر بعد 12 سنة — أدخل الوزن الفعلي للطفل.</div>';return;}
+  doseEst=est;
+  box.innerHTML='<div class="wbox">⚖️ <b>الوزن التقديري لعمر '+esc(fmtMo(ageM))+' ≈ '+est+' كجم</b> (تقدير APLS — الأفضل دائمًا الوزن الفعلي)<br><button class="calcbtn" onclick="useEst()">✔ استخدم التقدير ('+est+' كجم)</button></div>';}
+function useEst(){
+  if(doseEst==null)return;
+  const wEl=$('dcW');if(wEl)wEl.value=doseEst;
+  calcNow();}
+function noWeightHtml(ageGiven,ageM){
+  if(ageGiven){
+    const est=aplsEst(ageM);
+    if(est!=null){doseEst=est;return '<div class="wbox">⚖️ لم تُدخل الوزن. <b>الوزن التقديري لعمر '+esc(fmtMo(ageM))+' ≈ '+est+' كجم</b> (تقدير APLS — الأفضل دائمًا الوزن الفعلي).<br><button class="calcbtn" onclick="useEst()">✔ استخدم التقدير ('+est+' كجم)</button> أو أدخل الوزن الفعلي في خانة الوزن بالأعلى.</div>';}
+    return '<div class="wbox">⚠️ لا يُقدَّر الوزن من العمر بعد 12 سنة — أدخل الوزن الفعلي للطفل لحساب الجرعة.</div>';}
+  return '<div class="note">أدخل وزن الطفل لحساب الجرعة — أو أدخل العمر ثم اضغط «قدّر الوزن من العمر».</div>';}
+
+/* ---------- Phase 2: alternatives, interactions, photos ---------- */
+let INTER={classes:{},classNames:{},aliases:{},rules:[]}, PHOTOS={}, ALT={}, pick1=null, pick2=null;
+function baseCompJS(c){
+  let cur=c.replace(/\s*\([^)]*\)/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+  for(let i=0;i<3;i++){const p=cur.split(' ');if(p.length>1&&SUF.includes(p[p.length-1].toLowerCase()))cur=p.slice(0,-1).join(' ');else break;}
+  const p=cur.split(' ');if(p.length>1&&['SODIUM','POTASSIUM','CALCIUM','MAGNESIUM'].includes(p[0]))cur=p.slice(1).join(' ');
+  if(cur==='CLAVULANATE'||cur.endsWith(' CLAVULANATE'))cur=cur.replace(/CLAVULANATE$/,'CLAVULANIC ACID');
+  return cur;}
+function resolveIng(c){
+  let x=c.replace(/\s*\([^)]*\)/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+  if(INTER.aliases[x])return INTER.aliases[x];
+  if(x.startsWith('INSULIN'))return 'INSULIN';
+  const y=baseCompJS(x);
+  return INTER.aliases[y]||y;}
+function drugIngs(r){return (r['Scientific Name']||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean).map(resolveIng).filter((v,i,a)=>a.indexOf(v)===i);}
+function tokensFor(ing){const t=new Set([ing]);(INTER.classes[ing]||[]).forEach(c=>t.add('class:'+c));return t;}
+function specOf(rule){return (rule.a.startsWith('class:')?0:1)+(rule.b.startsWith('class:')?0:1);}
+function matchPair(ia,ib){
+  if(ia===ib)return [];
+  const ta=tokensFor(ia),tb=tokensFor(ib);
+  let hits=INTER.rules.filter(r=>(ta.has(r.a)&&tb.has(r.b))||(tb.has(r.a)&&ta.has(r.b)));
+  if(!hits.length)return [];
+  if(hits.some(r=>r.sev==='avoid'))hits=hits.filter(r=>r.sev==='avoid');
+  const mx=Math.max(...hits.map(specOf));
+  return hits.filter(r=>specOf(r)===mx).slice(0,2);}
+function ingInteractions(ing){
+  const t=tokensFor(ing);const out=[];
+  INTER.rules.forEach(r=>{
+    let partner=null,viaClass=false;
+    if(r.a===ing){partner=r.b;}
+    else if(r.b===ing){partner=r.a;}
+    else if(t.has(r.a)){partner=r.b;viaClass=r.a;}
+    else if(t.has(r.b)){partner=r.a;viaClass=r.b;}
+    if(partner)out.push({partner,viaClass,sev:r.sev,txt:r.txt,act:r.act,spec:specOf(r)});});
+  out.sort((x,y)=>((y.sev==='avoid')-(x.sev==='avoid'))||(y.spec-x.spec));
+  const seen=new Set();return out.filter(o=>{const k=o.partner+o.sev;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,10);}
+function partnerLbl(p){return p.startsWith('class:')?esc(INTER.classNames[p.slice(6)]||p):'<span dir="ltr">'+esc(p)+'</span>';}
+
+function altKeyOf(r){
+  const comps=(r['Scientific Name']||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean).map(baseCompJS);
+  const unit=((r['Strength Unit']||'').replace(/,\s*$/,'').trim().toLowerCase());
+  const rawParts=String(r['Strength']||'').split(',').map(s=>s.trim().toLowerCase());
+  if(comps.length>1&&rawParts.length===comps.length){
+    const pairs=comps.map((c,i)=>[c,rawParts[i]]).sort((a,b)=>a[0]<b[0]?-1:1);
+    return pairs.map(p=>p[0]).join('+')+'|'+pairs.map(p=>p[1]).join(',')+'|'+unit;}
+  return comps.join('+')+'|'+strengthOf(r).toLowerCase().replace(/\s+/g,'');}
+function buildAlt(){ALT={};DRUGS.forEach((r,i)=>{const k=altKeyOf(r);(ALT[k]=ALT[k]||[]).push(i);});}
+function altHtml(i){
+  const r=DRUGS[i];const group=(ALT[altKeyOf(r)]||[]).filter(j=>j!==i);
+  if(!group.length)return '';
+  const sorted=group.slice().sort((a,b)=>pvOf(DRUGS[a])-pvOf(DRUGS[b]));
+  const cheapest=sorted.find(j=>priceOf(DRUGS[j])!=null);
+  const forms={};sorted.forEach(j=>{const f=DRUGS[j]['Dosage Form']||'أخرى';(forms[f]=forms[f]||[]).push(j);});
+  const formList=Object.keys(forms).sort((a,b)=>Math.min(...forms[a].map(j=>pvOf(DRUGS[j])))-Math.min(...forms[b].map(j=>pvOf(DRUGS[j]))));
+  const CAP=40;let shownC=0,rowsHtml='';
+  formList.forEach(f=>{
+    if(shownC>=CAP)return;
+    rowsHtml+='<div class="secttl">'+esc(f)+':</div>';
+    forms[f].forEach(j=>{
+      if(shownC>=CAP)return;shownC++;
+      const a=DRUGS[j];
+      rowsHtml+='<div class="altrow" onclick="openDrug('+j+')"><div><div class="an">'+esc(a['Drug Name'])+(j===cheapest?'<span class="cheap">⭐ الأرخص رسميًا</span>':'')+'</div><div class="am">'+esc(a['Manufacturing Company']||'')+' • '+esc(packOf(a)||'')+'</div></div><div class="price" style="font-size:14px">'+(priceOf(a)!=null?fmtP(priceOf(a))+' ر.س':'—')+'</div></div>';});});
+  let h='<div class="secttl" style="margin-top:16px">🔄 بدائل مسجلة بنفس المادة الفعالة والتركيز ('+group.length+') — مرتبة بالسعر الرسمي تصاعديًا:</div>'+rowsHtml;
+  if(group.length>CAP)h+='<p class="note">يُعرض أول '+CAP+' بديلًا من أصل '+group.length+' — جميعها بنفس المادة الفعالة والتركيز.</p>';
+  return h;}
+function interDetailHtml(r){
+  const ings=drugIngs(r);if(!ings.length||!INTER.rules.length)return '';
+  let blocks='';
+  ings.forEach(ing=>{
+    const list=ingInteractions(ing);if(!list.length)return;
+    blocks+='<div class="dosebox"><h3>'+esc(ing)+'</h3>'+list.map(o=>'<p><span class="'+(o.sev==='avoid'?'sevA':'sevC')+'">'+(o.sev==='avoid'?'تجنّب':'حذر')+'</span> <b>مع:</b> '+partnerLbl(o.partner)+(o.viaClass?' <span class="note">(قاعدة فئة: '+esc(INTER.classNames[o.viaClass.slice(6)]||'')+')</span>':'')+'<br>'+esc(o.txt)+'</p>').join('')+'</div>';});
+  if(!blocks)return '';
+  return '<div class="secttl" style="margin-top:16px">🔁 تداخلات مهمة موثقة في قاعدة التطبيق (مرجع سريع — ليست قائمة شاملة):</div>'+blocks;}
+
+function buildIngList(){
+  const st=new Set();
+  Object.keys(INTER.classes||{}).forEach(k=>st.add(k));
+  (INTER.rules||[]).forEach(r=>{if(r.a&&!r.a.startsWith('class:'))st.add(r.a);if(r.b&&!r.b.startsWith('class:'))st.add(r.b);});
+  Object.values(INTER.aliases||{}).forEach(v=>st.add(v));
+  ING_LIST=[...st].sort();}
+function ingClassesLbl(ing){return (INTER.classes[ing]||[]).map(c=>INTER.classNames[c]||c).join('، ');}
+function renderPick(n){
+  const q=norm($('iq'+n).value);const box=$('ipick'+n);
+  if(!q){box.innerHTML='';return;}
+  const hits=[];for(let i=0;i<ING_LIST.length&&hits.length<12;i++){if(qMatch(norm(ING_LIST[i]),q))hits.push(i);}
+  box.innerHTML='<div class="pickres">'+hits.map(i=>{const ing=ING_LIST[i];const cl=ingClassesLbl(ing);return '<div class="card" onclick="setPick('+n+','+i+')"><div class="gname" style="font-size:15px">'+esc(ing)+'</div>'+(cl?'<div class="meta">'+esc(cl)+'</div>':'')+'</div>';}).join('')+(hits.length?'':'<div class="loading">لا توجد مادة فعالة مطابقة في قاعدة التداخلات</div>')+'</div>';}
+function setPick(n,i){
+  const ing=ING_LIST[i];if(!ing)return;
+  if(n===1)pick1=ing;else pick2=ing;
+  $('ipick'+n).innerHTML='<div class="picksel">✅ <b dir="ltr">'+esc(ing)+'</b> <button class="calcbtn" style="background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="clearPick('+n+')">تغيير</button></div>';
+  checkInter();}
+function clearPick(n){if(n===1)pick1=null;else pick2=null;$('iq'+n).value='';$('ipick'+n).innerHTML='';checkInter();}
+function checkInter(){
+  const box=$('iresult');
+  if(pick1==null||pick2==null){box.innerHTML='';return;}
+  const A=pick1,B=pick2;
+  let h='';
+  if(A===B){
+    h+='<div class="wbox">ℹ️ اخترت <b>نفس المادة الفعالة</b> مرتين (<b dir="ltr">'+esc(A)+'</b>) — لا يوجد «تداخل» بين المادة ونفسها؛ لكن تنبيه عملي: صرف منتجين يحتويان على نفس المادة الفعالة معًا قد يعني جرعة مضاعفة منها. اختر مادة فعالة ثانية مختلفة للفحص.</div>';
+    box.innerHTML=h;return;}
+  const hits=matchPair(A,B);
+  const avoid=hits.filter(r=>r.sev==='avoid'),caution=hits.filter(r=>r.sev==='caution');
+  const render=r=>'<p style="margin:7px 0"><span class="'+(r.sev==='avoid'?'sevA':'sevC')+'">'+(r.sev==='avoid'?'تجنّب تمامًا':'حذر ومراقبة')+'</span> <b dir="ltr">'+esc(A)+'</b> × <b dir="ltr">'+esc(B)+'</b><br>'+esc(r.txt)+'<br><b>الإجراء:</b> '+esc(r.act)+'</p>';
+  if(avoid.length)h+='<div class="ebox"><b>🔴 تداخلات خطيرة موثقة:</b>'+avoid.map(render).join('')+'</div>';
+  if(caution.length)h+='<div class="wbox"><b>🟠 تداخلات تستدعي الحذر والمراقبة:</b>'+caution.map(render).join('')+'</div>';
+  if(!avoid.length&&!caution.length)h+='<div class="dosebox"><p style="font-size:14.5px">لا يوجد تداخل موثّق في قاعدة بيانات التطبيق بين <b dir="ltr">'+esc(A)+'</b> و<b dir="ltr">'+esc(B)+'</b>.</p><p class="note">هذا لا يعني بالضرورة أن الجمع آمن تمامًا — القاعدة تغطي التداخلات الأشهر للمواد والفئات الشائعة فقط. راجع مصدر تداخلات متخصص أو النشرة الداخلية قبل الصرف.</p></div>';
+  box.innerHTML=h;}
+
+
+/* ---------- v3.0: pregnancy & breastfeeding reference (by active ingredient) ----------
+   PREG_BASE = bundled pregnancy.json entries; PREG_OVR = entries delivered later via the
+   online data update (Saudi updates.json "pregnancy" section / egypt.json "pregnancy"
+   section). PREG = merged view. An active with NO entry is NEVER shown as safe: the UI
+   prints the explicit no-data message instead. */
+let PREG={}, PREG_BASE={}, PREG_OVR={}, PREG_ALIAS={};
+const PREG_LBL={ok:'آمن غالبًا',caution:'يُستخدم بحذر عند الحاجة',avoid:'يُتجنب / ممنوع',nodata:'لا توجد بيانات مؤكدة'};
+const PREG_CLS={ok:'pvOk',caution:'pvCau',avoid:'pvAvoid',nodata:'pvNd'};
+function validPregMap(m){
+  if(!m||typeof m!=='object'||Array.isArray(m))return null;
+  const out={};
+  Object.keys(m).forEach(k=>{
+    const e=m[k];
+    if(!e||typeof e!=='object')return;
+    const pv=String(e.pv||''),bv=String(e.bv||'');
+    if(!PREG_LBL[pv]||!PREG_LBL[bv])return;
+    out[String(k).trim().toUpperCase()]={pv:pv,bv:bv,pn:String(e.pn||''),bn:String(e.bn||'')};});
+  return Object.keys(out).length?out:null;}
+function applyPreg(){
+  PREG={};
+  Object.keys(PREG_BASE).forEach(k=>{PREG[k]=PREG_BASE[k];});
+  Object.keys(PREG_OVR).forEach(k=>{PREG[k]=PREG_OVR[k];});}
+function pregKeyFor(comp){
+  let c=String(comp||'').replace(/\s*\([^)]*\)/g,'').trim().toUpperCase();
+  if(!c)return null;
+  if(PREG[c])return c;
+  let cur=c;
+  for(let i=0;i<3;i++){const p=cur.split(' ');if(p.length>1&&SUF.includes(p[p.length-1].toLowerCase())){cur=p.slice(0,-1).join(' ');if(PREG[cur])return cur;}else break;}
+  const p=c.split(' ');if(p.length>1&&['SODIUM','POTASSIUM','CALCIUM','MAGNESIUM'].includes(p[0])){const rest=p.slice(1).join(' ');if(PREG[rest])return rest;}
+  return null;}
+function pregCardHtml(key,brandName){
+  const e=PREG[key];if(!e)return '';
+  let h='<div class="pregcard"><div class="gname" style="font-size:16px">'+esc(key)+'</div>';
+  if(brandName)h+='<div class="meta">من المنتج: '+esc(brandName)+'</div>';
+  h+='<div class="prow">🤰 <b>الحمل:</b> <span class="'+PREG_CLS[e.pv]+'">'+PREG_LBL[e.pv]+'</span>'+(e.pn?'<br>'+esc(e.pn):'')+'</div>';
+  h+='<div class="prow">🤱 <b>الرضاعة:</b> <span class="'+PREG_CLS[e.bv]+'">'+PREG_LBL[e.bv]+'</span>'+(e.bn?'<br>'+esc(e.bn):'')+'</div>';
+  h+='<p class="note">مرجع سريع — القرار النهائي للطبيب المعالج، وراجع دائمًا نشرة المنتج.</p></div>';
+  return h;}
+function pregNoDataHtml(name){
+  return '<div class="pregcard"><div class="gname" style="font-size:16px">'+esc(name)+'</div><div class="prow"><span class="pvNd">لا توجد بيانات مؤكدة</span></div><p style="font-size:14px;line-height:1.7;margin:6px 0">لا توجد بيانات مؤكدة داخل التطبيق لهذه المادة — تحقق من مصدر موثوق (نشرة المنتج أو قاعدة LactMed) قبل الصرف للحامل أو المرضع.</p></div>';}
+function renderPreg(){
+  const q=norm($('pq').value);const box=$('pglist');const cnt=$('pcount');
+  if(!q){box.innerHTML='<div class="loading">اكتب اسم دواء أو مادة فعالة للبحث</div>';if(cnt)cnt.textContent='';return;}
+  const cards=[];const seen=new Set();const noData=[];const seenNd=new Set();
+  const addCard=(k,brand)=>{if(k&&!seen.has(k)&&seen.size<10){seen.add(k);cards.push(pregCardHtml(k,brand));}};
+  const addNd=(nm)=>{if(nm&&!seenNd.has(nm)&&noData.length<6){seenNd.add(nm);noData.push(nm);}};
+  /* 0) Arabic alias match (Arabic INN names + famous Arabic brand names) */
+  Object.keys(PREG_ALIAS).forEach(a=>{if(qMatch(norm(a),q)){(PREG_ALIAS[a]||[]).forEach(k=>addCard(k));}});
+  /* 1) product (brand) match -> resolve each active ingredient of the product */
+  let prodHits=0;
+  for(let i=0;i<DRUGS.length&&prodHits<8;i++){
+    const r=DRUGS[i];if(!r._hay||!qMatch(r._hay,q))continue;prodHits++;
+    (r['Scientific Name']||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean).forEach(c=>{
+      const k=pregKeyFor(c);
+      if(k)addCard(k,r['Drug Name']);else addNd(baseCompJS(c));});}
+  /* 2) direct active-ingredient match against the pregnancy dataset */
+  Object.keys(PREG).sort().forEach(k=>{if(qMatch(norm(k),q))addCard(k);});
+  /* 3) the query names a known active (dosing/briefs) that has no pregnancy entry */
+  if(!cards.length){
+    const cand=new Set();
+    Object.keys(DOSING||{}).forEach(k=>{if(qMatch(norm(k),q))cand.add(k);});
+    Object.keys(BRIEFS||{}).forEach(k=>{if(qMatch(norm(k),q))cand.add(k);});
+    cand.forEach(k=>{const key=pregKeyFor(k);if(key)addCard(key);else addNd(k);});}
+  let html=cards.join('');
+  noData.forEach(nm=>{html+=pregNoDataHtml(nm);});
+  if(!html)html=pregNoDataHtml(q.toUpperCase());
+  box.innerHTML=html;
+  if(cnt)cnt.textContent='النتائج: '+(seen.size+noData.length)+' مادة فعالة';}
+
+function renderCos(){
+  const q=norm($('cq').value);
+  const bsel=document.querySelector('#brandChips .chip.active');
+  const bf=bsel?bsel.dataset.brand:'';
+  const list=COS.filter(c=>(!bf||c.brand===bf)&&(!q||qMatch(norm(c.brand+' '+c.name+' '+c.nameAr+' '+c.actives+' '+c.use),q)));
+  const brands=[...new Set(list.map(c=>c.brand))];
+  $('clist').innerHTML=brands.map(b=>`<div class="brandttl">${esc(b)}</div>`+list.filter(c=>c.brand===b).map(c=>`
+    <div class="card" style="cursor:default">
+      ${c.photo?`<img class="packimg" style="max-height:190px" loading="lazy" src="${esc(c.photo)}" alt="">`:''}
+      <div class="rowflex"><div class="bname" style="font-size:15px">${esc(c.name)} <span style="color:var(--muted);font-size:12.5px">(${esc(c.size)})</span></div>
+      ${c.price?`<div class="cprice">${c.price.toFixed(2)} ر.س</div>`:''}</div>
+      <div class="cact">المادة الفعالة: ${esc(c.actives)}</div>
+      <div class="meta" style="color:var(--ink)">${esc(c.use)}</div>
+      ${c.price?`<div class="meta">سعر مرجعي — ${esc(c.src)} (قد يتغير مع العروض)</div>`:`<div class="meta">السعر: غير موثّق حاليًا — تحقق من الصيدلية</div>`}
+    </div>`).join('')).join('')||'<div class="loading">لا توجد نتائج مطابقة</div>';
+  $('ccount').textContent='المنتجات: '+list.length;}
+
+async function init(){
+  try{
+    const [d,b,c,ds]=await Promise.all([fetch('drugs_full.json').then(r=>r.json()),fetch('briefs.json').then(r=>r.json()),fetch('cosmetics.json').then(r=>r.json()),fetch('dosing.json').then(r=>r.json())]);
+    DRUGS=d.records;DRUGS.forEach(r=>{r._hay=norm((r['Drug Name']||'')+' '+(r['Scientific Name']||'')+' '+(r['Manufacturing Company']||''));});
+    BRIEFS=b;COS=c;DOSING=ds;
+    try{INTER=await fetch('interactions.json').then(r=>r.json());}catch(e){}
+    try{PHOTOS=await fetch('photos.json').then(r=>r.json());}catch(e){}
+    try{const pj=await fetch('pregnancy.json').then(r=>r.json());PREG_BASE=validPregMap(pj&&pj.entries)||{};if(pj&&pj.aliases&&typeof pj.aliases==='object'){PREG_ALIAS={};Object.keys(pj.aliases).forEach(a=>{const v=pj.aliases[a];PREG_ALIAS[a]=Array.isArray(v)?v:[v];});}}catch(e){}
+    applyPreg();
+    applyDataOverlay();
+    buildAlt();buildDoseProds();buildIngList();refreshPriceLabels();refreshDataLabels();
+    checkPriceUpdate(false);
+    $('aboutCount').textContent=DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());
+    // ATC chips
+    const atcs=[...new Set(DRUGS.map(r=>(r['ATC Code 1']||'').charAt(0)).filter(x=>ATCN[x]))].sort();
+    $('atcChips').innerHTML='<button class="chip active" onclick="setFilter(\'all\',\'\',this)">الكل</button>'+atcs.map(a=>`<button class="chip" onclick="setFilter('atc','${a}',this)">${a} — ${ATCN[a]}</button>`).join('');
+    // letter chips
+    const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    $('letterChips').innerHTML=letters.map(l=>`<button class="chip letter" onclick="setFilter('letter','${l}',this)">${l}</button>`).join('')+'<button class="chip" onclick="setFilter(\'letter\',\'ع\',this)">عربي</button>';
+    // brand chips
+    buildBrandChips();
+    applyFilter();renderCos();renderDoseList();
+  }catch(e){$('dlist').innerHTML='<div class="loading">حدث خطأ أثناء تحميل البيانات</div>';}
+}
+function selBrand(el){document.querySelectorAll('#brandChips .chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderCos();updateCosUI();closeDrawers();}
+init();
+</script>
+<script>
+// v1.7: gentle rotating dhikr reminder line in the header (read-only, no interaction).
+(function(){
+  var phrases=[
+    'اللهم صلِّ وسلِّم على نبينا محمد ﷺ',
+    'أستغفر الله العظيم وأتوب إليه',
+    'سبحان الله وبحمده'
+  ];
+  var el=document.getElementById('dhikrLine');
+  if(!el)return;
+  var i=0;
+  setInterval(function(){
+    el.style.opacity='0';
+    setTimeout(function(){
+      i=(i+1)%phrases.length;
+      el.textContent=phrases[i];
+      el.style.opacity='1';
+    },800);
+  },7000);
+})();
+</script>
+
+<!-- v2.5: switch-country control lives in the header as a globe-only button (see .globebtn). -->
+<script>
+function switchCountry(){try{localStorage.removeItem('pa_country');}catch(e){}location.replace('index.html');}
+</script>
+<script>
+/* v2.9: dark/light theme toggle — choice persisted in localStorage 'pa_theme',
+   applied pre-paint by the head script on every page (chooser + partitions). */
+function themeIsLight(){return document.documentElement.classList.contains('light');}
+function syncThemeBtn(){var b=document.getElementById('themeBtn');if(b)b.textContent=themeIsLight()?'\u2600\uFE0F':'\uD83C\uDF19';}
+function toggleTheme(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('pa_theme',l?'light':'dark');}catch(e){}syncThemeBtn();}
+syncThemeBtn();
+</script>
+<script>function paGoCountry(c){try{localStorage.setItem('pa_country',c);}catch(e){}location.replace(c==='EG'?'eg.html':'sa.html');}</script>
+
+<script>
+/* v3.1 TEST BUILD (Mohamed preview before testers): font size, favourites,
+   recent searches, WhatsApp share, cheaper-alternative shortcut, barcode UI.
+   Barcode data note: bundled datasets carry NO GTIN/barcode field (verified
+   2026-12-13), so scanning matches the Saudi registration number when the
+   printed code contains it, otherwise a graceful not-found message. */
+(function(){
+var COUNTRY='SA', CUR='ر.س';
+try{localStorage.setItem('pa_country',COUNTRY);}catch(e){}
+/* ---- font size ---- */
+function applyFont(s){s=Math.min(1.4,Math.max(0.85,s));try{localStorage.setItem('pa_fontscale',String(s));}catch(e){}
+  document.documentElement.style.setProperty('--pa-fs',s);if(document.body)document.body.style.fontSize=(16*s)+'px';}
+window.fontStep=function(d){var s=parseFloat(localStorage.getItem('pa_fontscale')||'1')||1;applyFont(Math.round((s+d)*100)/100);};
+applyFont(parseFloat(localStorage.getItem('pa_fontscale')||'1')||1);
+/* ---- toast ---- */
+window.paToast=function(msg){var t=document.getElementById('paToast');if(!t){t=document.createElement('div');t.id='paToast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},3400);};
+/* ---- storage helpers ---- */
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var FAVK='pa_fav_'+COUNTRY, RECK='pa_recent_'+COUNTRY;
+/* v3.1.3: history + favourites in EVERY tab (drugs/cos/dose/inter/preg), per tab + country */
+function favKeyT(tab){return tab==='drugs'?FAVK:'pa_fav_'+COUNTRY+'_'+tab;}
+function recKeyT(tab){return tab==='drugs'?RECK:'pa_recent_'+COUNTRY+'_'+tab;}
+function qAttr(x){return String(x).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+/* v3.2.1: remove ANY favourite (incl. old active-ingredient ones) via X on chip */
+window.paRemoveFav=function(tab,val){var k=favKeyT(tab);var favs=load(k).filter(function(x){return x!==val;});save(k,favs);renderFavRecent();paToast('اتشال من المفضلة');};
+window.paToggleFavTab=function(tab,label,btn){label=String(label||'').trim();if(!label)return;var k=favKeyT(tab);var favs=load(k);
+  var ix=favs.indexOf(label);if(ix>=0){favs.splice(ix,1);paToast('اتشال من المفضلة');}else{favs.unshift(label);paToast('⭐ اتضاف للمفضلة');}
+  save(k,favs.slice(0,60));renderFavRecent();if(btn)syncFavTabBtn(btn,tab,label);};
+function syncFavTabBtn(btn,tab,label){var on=load(favKeyT(tab)).indexOf(label)>=0;btn.textContent=on?'⭐ في المفضلة':'☆ أضف للمفضلة';btn.classList.toggle('favon',on);}
+window.paFavTabGo=function(tab,label){
+  if(tab==='cos'){var e=document.getElementById('cq');if(e){e.value=label;renderCos();}}
+  else if(tab==='dose'){if(label.indexOf('BRAND|')===0){var bi=findDrugByKey(label.slice(6));if(bi>=0){setBrandDose(bi);}else paToast('الصنف ده مش موجود في البيانات الحالية');}else if(typeof DOSING!=='undefined'&&DOSING[label]){openCalc(label);}else{var d=document.getElementById('dq');if(d){d.value=label;renderDoseList();}var b=document.getElementById('bq');if(b){b.value=label;renderBrandPick();}}}
+  else if(tab==='inter'){var ix=(typeof ING_LIST!=='undefined')?ING_LIST.indexOf(label):-1;if(ix>=0){setPick(1,ix);}else{var i1=document.getElementById('iq1');if(i1){i1.value=label;renderPick(1);}}}
+  else if(tab==='preg'){var pq=document.getElementById('pq');if(pq){pq.value=label;renderPreg();}}
+  window.scrollTo(0,0);};
+function drugKey(r){return (r['Registration Number']||'')+'|'+(r['Drug Name']||'')+'|'+(r['Scientific Name']||'')+'|'+(r['Strength']||'');}
+function findDrugByKey(k){for(var i=0;i<DRUGS.length;i++)if(drugKey(DRUGS[i])===k)return i;return -1;}
+/* v3.2.0: favourites are BRAND + strength (Mohamed), never the active alone.
+   Dose favourites store BRAND|<drugKey> so tapping reopens that exact product. */
+function favBrandLabel(r){var nm=(r&&r['Drug Name'])||'';var st='';try{st=(typeof strengthOf==='function')?strengthOf(r):(r['Strength']||'');}catch(e){}st=String(st||'').trim().replace(/,$/,'');
+  return (st&&nm.toUpperCase().indexOf(st.toUpperCase())<0)?nm+' \u2014 '+st:nm;}
+function favDisplay(tab,t){if(tab==='dose'&&String(t).indexOf('BRAND|')===0){var i=findDrugByKey(String(t).slice(6));return i>=0?favBrandLabel(DRUGS[i]):(String(t).split('|')[2]||t);}return t;}
+window.paToggleFav=function(i,btn){var r=DRUGS[i];if(!r)return;var k=drugKey(r);var favs=load(FAVK);
+  var ix=favs.indexOf(k);if(ix>=0){favs.splice(ix,1);paToast('اتشال من المفضلة');}else{favs.unshift(k);paToast('⭐ اتضاف للمفضلة');}
+  save(FAVK,favs.slice(0,60));renderFavRecent();if(btn)syncFavBtn(btn,k);};
+function syncFavBtn(btn,k){var on=load(FAVK).indexOf(k)>=0;btn.textContent=on?'⭐ في المفضلة':'☆ أضف للمفضلة';btn.classList.toggle('favon',on);}
+function pushRecent(term,tab){term=String(term||'').trim();if(term.length<2)return;tab=tab||'drugs';var rk=recKeyT(tab);var rec=load(rk).filter(function(x){return x!==term;});rec.unshift(term);save(rk,rec.slice(0,15));renderFavRecent();}
+/* v3.2.2: history stays as-is (active/search term); X per item + Clear history (Mohamed) */
+window.paRemoveRecent=function(tab,val){var k=recKeyT(tab);save(k,load(k).filter(function(x){return x!==val;}));renderFavRecent();paToast('اتشال من الهيستوري');};
+window.paHistoryRemove=function(val){var m=document.getElementById('paHistModal');var tab=m?m._tab:'drugs';save(recKeyT(tab),load(recKeyT(tab)).filter(function(x){return x!==val;}));renderFavRecent();paHistoryOpen(tab);};
+window.paRecentGo=function(term,tab){tab=tab||'drugs';
+  function setv(id,fn){var e=document.getElementById(id);if(e){e.value=term;if(fn&&window[fn])window[fn]();}}
+  if(tab==='drugs')setv('q','onSearch');
+  else if(tab==='cos')setv('cq','renderCos');
+  else if(tab==='dose'){setv('dq','renderDoseList');setv('bq','renderBrandPick');}
+  else if(tab==='inter'){var e=document.getElementById('iq1');if(e){e.value=term;renderPick(1);}}
+  else if(tab==='preg')setv('pq','renderPreg');
+  window.scrollTo(0,0);};
+window.paFavGo=function(k){var i=findDrugByKey(k);if(i>=0)openDrug(i);else paToast('الصنف ده مش موجود في البيانات الحالية');};
+/* v3.1.9: recent searches capped at 5 chips + full history list (Mohamed) */
+function recentHtml(rec,tab){
+  var h='<div class="secttl">🕘 آخر بحث:</div><div class="chips">'+rec.slice(0,5).map(function(t){return '<span class="favchip"><button class="chip" onclick="paRecentGo(\''+qAttr(t)+'\',\''+tab+'\')">'+esc(t)+'</button><button class="favx" title="شيل من الهيستوري" onclick="paRemoveRecent(\''+tab+'\',\''+qAttr(t)+'\')">✕</button></span>';}).join('');
+  if(rec.length>5)h+='<button class="chip" style="background:var(--teal);color:#fff" onclick="paHistoryOpen(\''+tab+'\')">📜 قائمة التاريخ ('+Math.min(rec.length,15)+')</button>';
+  else if(rec.length)h+='<button class="chip" onclick="paHistoryOpen(\''+tab+'\')">📜 قائمة التاريخ</button>';
+  return h+'</div>';}
+window.paHistoryOpen=function(tab){tab=tab||'drugs';var rec=load(recKeyT(tab));
+  var m=document.getElementById('paHistModal');
+  if(!m){m=document.createElement('div');m.id='paHistModal';m.className='modal';
+    m.innerHTML='<div style="background:var(--card);color:var(--ink,#111);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px" dir="rtl"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">📜 قائمة التاريخ — آخر 15 بحث</b><button class="chip" onclick="paHistoryClose()">✕ إغلاق</button></div><button class="chip" style="display:block;width:100%;margin-top:12px;padding:11px;color:#c0392b;border-color:#c0392b;font-weight:800" onclick="paHistoryClear()">🗑️ Clear history — مسح الهيستوري كله</button><div id="paHistList" style="margin-top:10px"></div></div>';
+    m.addEventListener('click',function(e){if(e.target===m)paHistoryClose();});
+    document.body.appendChild(m);}
+  m._tab=tab;
+  var list=document.getElementById('paHistList');
+  list.innerHTML=rec.length?rec.slice(0,15).map(function(t){return '<div style="display:flex;gap:6px;margin:6px 0"><button class="chip" style="flex:1;text-align:right;border-radius:10px;padding:10px 12px" onclick="paHistoryGo(\''+qAttr(t)+'\')">🕘 '+esc(t)+'</button><button class="chip" title="شيل من الهيستوري" style="color:#e0655a;font-weight:800;border-radius:10px;padding:10px 13px" onclick="paHistoryRemove(\''+qAttr(t)+'\')">✕</button></div>';}).join(''):'<p>السجل فاضي</p>';
+  m.classList.add('open');};
+window.paHistoryClose=function(){var m=document.getElementById('paHistModal');if(m)m.classList.remove('open');};
+window.paHistoryGo=function(term){var m=document.getElementById('paHistModal');var tab=m?m._tab:'drugs';paHistoryClose();paRecentGo(term,tab);};
+window.paHistoryClear=function(){var m=document.getElementById('paHistModal');var tab=m?m._tab:'drugs';save(recKeyT(tab),[]);paHistoryClose();renderFavRecent();paToast('اتمسح سجل البحث');};
+function renderFavRecent(){
+  var box=document.getElementById('favRecent');
+  if(box){var favs=load(FAVK),rec=load(RECK);var h='';
+    h+='<div class="secttl">⭐ المفضلة:</div>';if(!favs.length)h+='<div class="favempty">لا توجد مفضلة بعد</div>';if(favs.length){h+='<div><div class="chips">'+favs.slice(0,12).map(function(k){var i=findDrugByKey(k);var nm=i>=0?favBrandLabel(DRUGS[i]):k.split('|')[1];return '<span class="favchip"><button class="chip" onclick="paFavGo(\''+qAttr(k)+'\')">'+esc(nm)+'</button><button class="favx" title="شيل من المفضلة" onclick="paRemoveFav(\'drugs\',\''+qAttr(k)+'\')">✕</button></span>';}).join('')+'</div></div>';}
+    if(rec.length){h+=recentHtml(rec,'drugs');}else{h+='<div class="secttl">🕘 آخر بحث:</div><div class="favempty">لا يوجد سجل بحث بعد</div>';}
+    box.innerHTML=h;box.classList.remove('hidden');}
+  ['cos','dose','inter','preg'].forEach(function(tab){
+    var b=document.getElementById('favRecent_'+tab);if(!b)return;
+    var fv=load(favKeyT(tab)),rc=load(recKeyT(tab));var hh='';
+    hh+='<div class="secttl">⭐ المفضلة:</div>';if(!fv.length)hh+='<div class="favempty">لا توجد مفضلة بعد</div>';if(fv.length){hh+='<div><div class="chips">'+fv.slice(0,12).map(function(t){return '<span class="favchip"><button class="chip" onclick="paFavTabGo(\''+tab+'\',\''+qAttr(t)+'\')">'+esc(favDisplay(tab,t))+'</button><button class="favx" title="شيل من المفضلة" onclick="paRemoveFav(\''+tab+'\',\''+qAttr(t)+'\')">✕</button></span>';}).join('')+'</div></div>';}
+    if(rc.length){hh+=recentHtml(rc,tab);}else{hh+='<div class="secttl">🕘 آخر بحث:</div><div class="favempty">لا يوجد سجل بحث بعد</div>';}
+    b.innerHTML=hh;b.classList.remove('hidden');});}
+window.renderFavRecent=renderFavRecent;
+/* insert favourites/recent box at top of drugs view */
+[['viewDrugs','favRecent'],['viewCos','favRecent_cos'],['viewDose','favRecent_dose'],['viewInter','favRecent_inter'],['viewPreg','favRecent_preg']].forEach(function(pair){
+  var v=document.getElementById(pair[0]);if(v&&!document.getElementById(pair[1])){var fb=document.createElement('div');fb.id=pair[1];fb.className='favbox hidden';v.insertBefore(fb,v.firstChild);}});
+/* record search terms on change (Enter/blur) for every search input */
+var _tabOf={q:'drugs',cq:'cos',bq:'dose',dq:'dose',iq1:'inter',iq2:'inter',pq:'preg'};Object.keys(_tabOf).forEach(function(id){var tab=_tabOf[id];var el=document.getElementById(id);if(el)el.addEventListener('change',function(){pushRecent(el.value,tab);});});
+/* ---- share + cheaper alternative + favourite in drug sheet ---- */
+function shareText(r){var p=(typeof priceOf==='function')?priceOf(r):null;
+  var lines=['💊 '+r['Drug Name']];
+  if(r['Scientific Name'])lines.push('المادة الفعالة: '+r['Scientific Name']);
+  var st=(typeof strengthOf==='function')?strengthOf(r):'';if(st)lines.push('التركيز: '+st);
+  if(r['Dosage Form'])lines.push('الشكل: '+r['Dosage Form']);
+  lines.push(p!=null?('السعر: '+fmtP(p)+' '+CUR):'السعر: غير متوفر حاليًا');
+  lines.push('— من تطبيق Pharmacy Assistant');lines.push('https://mohamedsaad225.github.io/pharmacy-assistant-prices/');
+  return lines.join('\n');}
+window.paShareDrug=function(i){var r=DRUGS[i];if(!r)return;var txt=shareText(r);
+  var photo='';try{if(typeof PHOTOS!=='undefined'&&PHOTOS[r['Registration Number']])photo=PHOTOS[r['Registration Number']];}catch(e){}
+  if(window.AndroidShare&&AndroidShare.shareProduct){AndroidShare.shareProduct(txt,photo);return;}
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');};
+window.paShareCos=function(name,actives,price,photo){var lines=['💄 '+name];if(actives)lines.push('المادة الفعالة: '+actives);
+  lines.push(price?('السعر: '+price+' '+CUR):'السعر: غير متوفر حاليًا');lines.push('— من تطبيق Pharmacy Assistant');lines.push('https://mohamedsaad225.github.io/pharmacy-assistant-prices/');
+  var txt=lines.join('\n');
+  if(window.AndroidShare&&AndroidShare.shareProduct){AndroidShare.shareProduct(txt,photo||'');return;}
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');};
+window.paCheaper=function(i){var r=DRUGS[i];if(!r||typeof altKeyOf!=='function')return;
+  var group=(ALT[altKeyOf(r)]||[]).filter(function(j){return j!==i;});
+  var priced=group.filter(function(j){return priceOf(DRUGS[j])!=null;}).sort(function(a,b){return pvOf(DRUGS[a])-pvOf(DRUGS[b]);});
+  if(priced.length){openDrug(priced[0]);paToast('💰 ده أرخص بديل بنفس المادة والتركيز');}
+  else if(group.length){openDrug(group[0]);paToast('فيه بدائل بس من غير سعر موثّق');}
+  else paToast('لا يوجد بديل مسجل بنفس المادة والتركيز');};
+var _openDrug=window.openDrug;
+window.openDrug=function(i){_openDrug(i);var r=DRUGS[i];if(!r)return;pushRecent(r['Drug Name'],'drugs');
+  var sheet=document.getElementById('sheet');if(!sheet)return;
+  var bar=document.createElement('div');bar.className='actionbar';
+  var favBtn=document.createElement('button');syncFavBtn(favBtn,drugKey(r));
+  favBtn.onclick=function(){paToggleFav(i,favBtn);};
+  var shBtn=document.createElement('button');shBtn.textContent='📲 مشاركة واتساب';
+  shBtn.onclick=function(){paShareDrug(i);};
+  var chBtn=document.createElement('button');chBtn.className='cheapbtn';chBtn.textContent='💰 بديل أرخص';
+  chBtn.onclick=function(){paCheaper(i);};
+  bar.appendChild(chBtn);bar.appendChild(shBtn);bar.appendChild(favBtn);
+  var sub=sheet.querySelector('.sub');var anchor=sub?sub.nextSibling:sheet.children[2];
+  sheet.insertBefore(bar,anchor||null);
+  applyFont(parseFloat(localStorage.getItem('pa_fontscale')||'1')||1);};
+/* cosmetics share buttons after each render */
+var _renderCos=window.renderCos;
+if(typeof _renderCos==='function'){window.renderCos=function(){_renderCos();
+  document.querySelectorAll('#clist .card').forEach(function(card){
+    if(card.querySelector('.actionbar'))return;
+    var gn=card.querySelector('.gname');if(!gn)return;var nm=gn.textContent.trim();
+    var c=null;for(var i=0;i<COS.length;i++)if(COS[i].name===nm){c=COS[i];break;}
+    if(!c)return;var bar=document.createElement('div');bar.className='actionbar';
+    var b=document.createElement('button');b.textContent='📲 مشاركة واتساب';
+    b.onclick=function(){paShareCos(c.name+' — '+c.brand,c.actives,c.price?fmtP(c.price):'',c.photo||'');};
+    var fb2=document.createElement('button');syncFavTabBtn(fb2,'cos',c.name);
+    fb2.onclick=function(){paToggleFavTab('cos',c.name,fb2);};
+    bar.appendChild(b);bar.appendChild(fb2);card.appendChild(bar);});};}
+/* v3.1.3 hooks: dose / interactions / pregnancy history + favourites */
+(function(){
+  function favBtn(tab,label){var b=document.createElement('button');syncFavTabBtn(b,tab,label);b.onclick=function(){paToggleFavTab(tab,label,b);};return b;}
+  if(typeof window.openCalc==='function'){var _oc=window.openCalc;window.openCalc=function(key){_oc(key);pushRecent(key,'dose');};}
+  if(typeof window.gotoCalc==='function'){var _gc=window.gotoCalc;window.gotoCalc=function(key){_gc(key);pushRecent(key,'dose');};}
+  if(typeof window.setBrandDose==='function'){var _sb=window.setBrandDose;window.setBrandDose=function(i){_sb(i);try{if(DRUGS[i])pushRecent(DRUGS[i]['Drug Name'],'dose');}catch(e){}};}
+  if(typeof window.renderCalc==='function'){var _rc=window.renderCalc;window.renderCalc=function(){_rc();
+    try{var box=document.getElementById('dosecalc');if(box&&typeof doseSel!=='undefined'&&doseSel&&!box.querySelector('.paFavBar')){
+      var bar=document.createElement('div');bar.className='actionbar paFavBar';
+      if(typeof doseBrand!=='undefined'&&doseBrand!=null&&DRUGS[doseBrand]){bar.appendChild(favBtn('dose','BRAND|'+drugKey(DRUGS[doseBrand])));}
+      else{var nb=document.createElement('button');nb.textContent='\u2606 \u0623\u0636\u0641 \u0627\u0644\u0628\u0631\u0627\u0646\u062f \u0644\u0644\u0645\u0641\u0636\u0644\u0629';nb.onclick=function(){paToast('\u0627\u062e\u062a\u0627\u0631 \u0627\u0644\u0628\u0631\u0627\u0646\u062f \u0628\u062a\u0631\u0643\u064a\u0632\u0647 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u0628\u062d\u062b \u0627\u0644\u0628\u0631\u0627\u0646\u062f \u0641\u0648\u0642\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u0636\u064a\u0641\u0647 \u0644\u0644\u0645\u0641\u0636\u0644\u0629');};bar.appendChild(nb);}
+      var res=box.querySelector('.dres');if(res)res.appendChild(bar);else box.appendChild(bar);}}catch(e){}};}
+  if(typeof window.setPick==='function'){var _sp=window.setPick;window.setPick=function(n,i){_sp(n,i);
+    try{var ing=ING_LIST[i];if(ing){pushRecent(ing,'inter');
+      var sel=document.querySelector('#ipick'+n+' .picksel');if(sel&&!sel.querySelector('.paFavBar')){
+        var bar=document.createElement('div');bar.className='actionbar paFavBar';bar.appendChild(favBtn('inter',ing));sel.appendChild(bar);}}}catch(e){}};}
+  if(typeof window.renderPreg==='function'){var _rp=window.renderPreg;window.renderPreg=function(){_rp();
+    try{document.querySelectorAll('#pglist .pregcard').forEach(function(card){
+      if(card.querySelector('.paFavBar'))return;var gn=card.querySelector('.gname');if(!gn)return;var nm=gn.textContent.trim();if(!nm)return;
+      var bar=document.createElement('div');bar.className='actionbar paFavBar';bar.appendChild(favBtn('preg',nm));card.appendChild(bar);});}catch(e){}};}
+})();
+/* ---- barcode camera in every search bar ---- */
+var scanTarget=null,scanStream=null,scanTimer=null;
+function wrapSearch(id){var el=document.getElementById(id);if(!el||el.parentNode.classList.contains('searchwrap'))return;
+  var wrap=document.createElement('span');wrap.className='searchwrap';
+  el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
+  var btn=document.createElement('button');btn.type='button';btn.className='cambtn';btn.textContent='📷';
+  btn.setAttribute('aria-label','بحث بالباركود');btn.title='بحث بالباركود';
+  btn.onclick=function(){openScanner(id);};wrap.appendChild(btn);}
+['q','cq','bq','dq','iq1','iq2','pq'].forEach(wrapSearch);
+function scannerEls(){var ov=document.getElementById('scanOv');if(ov)return ov;
+  ov=document.createElement('div');ov.id='scanOv';ov.className='scanov';
+  ov.innerHTML='<div style="font-size:18px;font-weight:800;margin-bottom:10px">📷 صوّر باركود العلبة</div>'
+    +'<div class="scanwrap"><video id="scanVideo" autoplay playsinline muted></video><div class="scanguide"></div></div>'
+    +'<div id="scanMsg" style="margin-top:10px;font-size:14px;line-height:1.7">وجّه الكاميرا للباركود…</div>'
+    +'<input id="scanManual" placeholder="أو اكتب رقم الباركود (GTIN) / رقم التسجيل يدويًا">'
+    +'<div class="row"><button onclick="paScanManual()">🔎 بحث بالرقم</button><button class="alt" id="scanTorch" onclick="paToggleTorch()">🔦 فلاش</button><button class="alt" onclick="paCloseScanner()">إغلاق</button></div>';
+  document.body.appendChild(ov);return ov;}
+var scanTorchOn=false,scanBusy=false,scanFrame=0;
+window.paToggleTorch=function(){if(!scanStream)return;var t=scanStream.getVideoTracks()[0];if(!t)return;
+  scanTorchOn=!scanTorchOn;try{t.applyConstraints({advanced:[{torch:scanTorchOn}]}).catch(function(){});}catch(e){}
+  var b=document.getElementById('scanTorch');if(b)b.textContent=scanTorchOn?'🔦 إطفاء':'🔦 فلاش';};
+window.openScanner=function(targetId){scanTarget=targetId;var ov=scannerEls();ov.classList.add('open');scanTorchOn=false;
+  var msg=document.getElementById('scanMsg');msg.textContent='حطّ المربع (DataMatrix) أو الباركود جوه الإطار الأصفر وقرّب العلبة لحد ما يملاه…';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='الكاميرا غير متاحة هنا — اكتب الرقم يدويًا تحت.';return;}
+  var cons={video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}};
+  navigator.mediaDevices.getUserMedia(cons).then(function(stream){
+    scanStream=stream;var v=document.getElementById('scanVideo');v.srcObject=stream;
+    var track=stream.getVideoTracks()[0];
+    if(track){try{var caps=track.getCapabilities?track.getCapabilities():{};var adv=[];
+      if(caps.focusMode&&caps.focusMode.indexOf('continuous')>=0)adv.push({focusMode:'continuous'});
+      if(caps.zoom&&caps.zoom.max>1)adv.push({zoom:Math.min(2.5,caps.zoom.max)});
+      if(adv.length)track.applyConstraints({advanced:adv}).catch(function(){});}catch(e){}}
+    /* v3.1.6: ZXing (bundled offline zxing.min.js) is the PRIMARY decoder —
+       WebView BarcodeDetector DataMatrix support is weak/absent on small
+       Saudi pack codes. BarcodeDetector runs as fallback every 5th frame
+       (and alone if ZXing fails to load). Center-crop+zoom pipeline kept. */
+    var canvas=document.createElement('canvas');canvas.width=960;canvas.height=960;
+    var ctx=canvas.getContext('2d',{willReadFrequently:true});
+    var cropSrc=function(invert){var vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
+      var side=Math.floor(Math.min(vw,vh)*0.62),sx=Math.floor((vw-side)/2),sy=Math.floor((vh-side)/2);
+      ctx.filter='none';ctx.globalCompositeOperation='source-over';
+      ctx.drawImage(v,sx,sy,side,side,0,0,960,960);
+      if(invert){ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,960,960);ctx.globalCompositeOperation='source-over';}
+      return canvas;};
+    var fullSrc=function(){var vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
+      ctx.filter='none';ctx.globalCompositeOperation='source-over';
+      ctx.drawImage(v,0,0,vw,vh,0,0,960,960);return canvas;};
+    var zxReader=null,zxReady=false;
+    var zxInit=function(){if(zxReady)return true;
+      if(typeof ZXing==='undefined')return false;
+      try{var hints=new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.DATA_MATRIX,ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.PDF_417,ZXing.BarcodeFormat.AZTEC]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+        zxReader=new ZXing.MultiFormatReader();zxReader.setHints(hints);zxReady=true;return true;
+      }catch(e){return false;}};
+    var zxDecode=function(cnv){if(!zxInit())return null;
+      try{var img=ctx.getImageData(0,0,960,960),d=img.data;
+        var lum=new Uint8ClampedArray(960*960);
+        for(var i=0,j=0;i<d.length;i+=4,j++)lum[j]=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;
+        var src=new ZXing.RGBLuminanceSource(lum,960,960);
+        var bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src));
+        var res=zxReader.decodeWithState(bmp);
+        return res?res.getText():null;
+      }catch(e){return null;}};
+    var det=null;
+    if('BarcodeDetector' in window){
+      var want=['data_matrix','qr_code','ean_13','ean_8','upc_a','upc_e','code_128','code_39','pdf417','aztec'];
+      var mkDet=function(fmts){try{det=new BarcodeDetector({formats:fmts});}catch(e){try{det=new BarcodeDetector();}catch(e2){det=null;}}};
+      if(BarcodeDetector.getSupportedFormats){BarcodeDetector.getSupportedFormats().then(function(sup){
+        var fmts=want.filter(function(f){return sup.indexOf(f)>=0;});mkDet(fmts.length?fmts:undefined);
+      }).catch(function(){mkDet(want);});}else mkDet(want);
+    }
+    var loadZx=function(){return new Promise(function(res){
+      if(typeof ZXing!=='undefined'){res(true);return;}
+      var s=document.createElement('script');s.src='zxing.min.js';
+      s.onload=function(){res(zxInit());};s.onerror=function(){res(false);};
+      document.head.appendChild(s);});};
+    loadZx().then(function(ok){
+      if(!ok&&!det){msg.textContent='تعذّر تحميل قارئ الباركود — اكتب الرقم يدويًا تحت.';return;}
+      var loop=function(){if(!scanStream)return;
+        if(scanBusy||v.readyState<2){scanTimer=setTimeout(loop,120);return;}
+        scanBusy=true;scanFrame++;
+        var mode=scanFrame%5;
+        var src=(mode===4)?fullSrc():cropSrc(mode===3);
+        if(!src){scanBusy=false;scanTimer=setTimeout(loop,120);return;}
+        /* fallback frame: native BarcodeDetector (good on linear codes) */
+        if(mode===4&&det){
+          det.detect(src).then(function(codes){scanBusy=false;
+            if(codes&&codes.length&&codes[0].rawValue){var code=codes[0].rawValue;paCloseScanner();handleCode(code);return;}
+            scanTimer=setTimeout(loop,60);
+          }).catch(function(){scanBusy=false;scanTimer=setTimeout(loop,60);});
+          return;}
+        /* primary: ZXing synchronous decode of the cropped/zoomed frame */
+        var text=zxDecode(src);scanBusy=false;
+        if(text){paCloseScanner();handleCode(text);return;}
+        scanTimer=setTimeout(loop,40);};
+      loop();});
+  }).catch(function(){msg.textContent='تعذّر فتح الكاميرا (إذن الكاميرا؟) — اكتب الرقم يدويًا تحت.';});};
+window.paCloseScanner=function(){var ov=document.getElementById('scanOv');if(ov)ov.classList.remove('open');
+  if(scanTimer){clearTimeout(scanTimer);clearInterval(scanTimer);scanTimer=null;}scanBusy=false;scanTorchOn=false;
+  if(scanStream){scanStream.getTracks().forEach(function(t){t.stop();});scanStream=null;}};
+window.paScanManual=function(){var el=document.getElementById('scanManual');var code=el?el.value.trim():'';if(!code)return;paCloseScanner();handleCode(code);};
+function paParseGS1(raw){
+  /* Saudi packs: GS1 DataMatrix payload, e.g. (01)GTIN14(17)YYMMDD(10)batch(21)serial,
+     or FNC1-separated without parentheses, or a GS1 Digital Link URL. */
+  var s=String(raw||'').trim();var out={gtin:'',expiry:'',batch:'',serial:'',raw:s};
+  var m=s.match(/\(01\)(\d{14})/)||s.match(/\/01\/(\d{14})/)||s.match(/^(?:\]d2|\]Q3)?[\x1d]?01(\d{14})/);
+  if(m)out.gtin=m[1];
+  var e=s.match(/\(17\)(\d{6})/)||s.match(/[\x1d]17(\d{6})/)||s.match(/^(?:\]d2|\]Q3)?[\x1d]?01\d{14}17(\d{6})/);
+  if(e)out.expiry=e[1];
+  var b=s.match(/\(10\)([^\x1d()]+)/);if(b)out.batch=b[1];
+  var sn=s.match(/\(21\)([^\x1d()]+)/);if(sn)out.serial=sn[1];
+  if(!out.gtin){var d=s.replace(/[^0-9]/g,'');
+    if(/^\d{8}$|^\d{12,14}$/.test(d))out.gtin=d;}
+  return out;}
+function paCodeCandidates(p){
+  var set={};function add(x){if(x)set[String(x)]=1;}
+  add(p.gtin);
+  if(p.gtin){add(p.gtin.replace(/^0+/,''));
+    if(p.gtin.length===13)add('0'+p.gtin);
+    if(p.gtin.length===12)add('00'+p.gtin);
+    if(p.gtin.length===14)add(p.gtin.slice(1));}
+  add(String(p.raw||'').replace(/[^0-9A-Za-z-]/g,''));
+  return Object.keys(set);}
+function paRecordCodes(r){
+  var vals=[];['GTIN','Gtin','gtin','Barcode','barcode','EAN','EAN-13','UPC'].forEach(function(k){
+    if(r&&r[k]!=null&&r[k]!=='')vals.push(String(r[k]).replace(/[^0-9]/g,''));});
+  return vals;}
+function paExpiryLbl(yymmdd){
+  if(!/^\d{6}$/.test(yymmdd||''))return '';
+  return ' • الصلاحية: '+yymmdd.slice(2,4)+'/20'+yymmdd.slice(0,2);}
+/* ---- v3.1.4: GTIN map (embedded gtin.json fallback + downloaded updates.json
+   "gtin" section). Reverse index: every GTIN variant -> {t:'drug'|'cos',k:key}.
+   Saudi drug key = Registration Number; Egypt drug key = "Drug Name|Package Size";
+   cosmetics key = "brand|name|size". ---- */
+var GTIN_IDX=null,GTIN_PROMISE=null;
+function paGtinVariants(x){var d=String(x||'').replace(/[^0-9]/g,'');if(!d)return[];
+  var set={};function add(v){if(v)set[v]=1;}
+  add(d);add(d.replace(/^0+/,''));
+  if(d.length<14)add(('00000000000000'+d).slice(-14));
+  if(d.length===14)add(d.slice(1));
+  if(d.length===13)add('0'+d);
+  if(d.length===12)add('00'+d);
+  return Object.keys(set);}
+function paIndexGtin(g){try{
+  if(!g||typeof g!=='object')return;
+  var sec=(COUNTRY==='SA')?g.saudi:g.egypt;if(!sec)return;
+  if(!GTIN_IDX)GTIN_IDX={};
+  [['drug',sec.drugs],['cos',sec.cosmetics]].forEach(function(pair){
+    var map=pair[1];if(!map||typeof map!=='object')return;
+    Object.keys(map).forEach(function(k){
+      var list=Array.isArray(map[k])?map[k]:[map[k]];
+      list.forEach(function(gt){paGtinVariants(gt).forEach(function(v){
+        if(!GTIN_IDX[v])GTIN_IDX[v]={t:pair[0],k:k};});});});});
+}catch(e){}}
+window.paSetGtin=function(g){paIndexGtin(g);
+  try{localStorage.setItem('pa_gtin_update_v1',JSON.stringify(g));}catch(e){}};
+function paEnsureGtin(){
+  if(GTIN_PROMISE)return GTIN_PROMISE;
+  GTIN_PROMISE=(async function(){
+    try{var r=await fetch('gtin.json');if(r&&r.ok)paIndexGtin(await r.json());}catch(e){}
+    try{var s=JSON.parse(localStorage.getItem('pa_gtin_update_v1')||'null');if(s)paIndexGtin(s);}catch(e){}
+    try{if(typeof DATA_OVR!=='undefined'&&DATA_OVR&&DATA_OVR.gtin)paIndexGtin(DATA_OVR.gtin);}catch(e){}
+    return GTIN_IDX;})();
+  return GTIN_PROMISE;}
+paEnsureGtin();
+function paFindDrugByGtinKey(k){
+  if(COUNTRY==='SA'){for(var i=0;i<DRUGS.length;i++)if(String(DRUGS[i]['Registration Number']||'')===k)return i;return -1;}
+  var parts=k.split('|'),nm=parts[0],pk=parts.slice(1).join('|');
+  var nameOnly=-1;
+  for(var i=0;i<DRUGS.length;i++){var r=DRUGS[i];
+    if(r['Drug Name']===nm){if(nameOnly<0)nameOnly=i;
+      var rp=r['Package Size']||r['Pack Description']||'';
+      if(!pk||rp===pk)return i;}}
+  if(nameOnly>=0)return nameOnly;
+  var nn=(typeof norm==='function')?norm(nm):nm.toLowerCase();
+  for(var i=0;i<DRUGS.length;i++)if(((typeof norm==='function')?norm(DRUGS[i]['Drug Name']||''):String(DRUGS[i]['Drug Name']||'').toLowerCase())===nn)return i;
+  return -1;}
+function paFindCosByGtinKey(k){
+  if(typeof COS==='undefined'||!COS.length)return -1;
+  var parts=k.split('|'),brand=parts[0],size=parts.length>2?parts[parts.length-1]:'',nm=parts.slice(1,parts.length>2?parts.length-1:undefined).join('|');
+  var brandName=-1,nameOnly=-1;
+  for(var i=0;i<COS.length;i++){var c=COS[i];
+    if(c.name===nm){if(nameOnly<0)nameOnly=i;
+      if(c.brand===brand){if(brandName<0)brandName=i;
+        if(!size||String(c.size||'')===size)return i;}}}
+  return brandName>=0?brandName:nameOnly;}
+function paFirstActive(s){return String(s||'').split(/[,+\/\n]/)[0].replace(/\d+(\.\d+)?\s*%/g,'').trim();}
+function paRouteDrug(found,parsed){
+  var r=DRUGS[found],target=document.getElementById(scanTarget||'q');
+  if(scanTarget==='pq'&&target){target.value=r['Drug Name'];renderPreg();}
+  else if((scanTarget==='iq1'||scanTarget==='iq2')&&target){target.value=paFirstActive(r['Scientific Name'])||r['Drug Name'];renderPick(scanTarget==='iq1'?1:2);}
+  else if(scanTarget==='bq'&&target){target.value=r['Drug Name'];if(typeof renderBrandPick==='function')renderBrandPick();}
+  else if(scanTarget==='dq'&&target){target.value=r['Drug Name'];if(typeof renderDoseList==='function')renderDoseList();}
+  else{openDrug(found);}
+  paToast('✅ لقينا الصنف: '+r['Drug Name']+paExpiryLbl(parsed.expiry));}
+function paRouteCos(ci,parsed){
+  var c=COS[ci],target=document.getElementById(scanTarget||'cq');
+  if(scanTarget==='pq'&&target){target.value=paFirstActive(c.actives)||c.name;renderPreg();}
+  else if((scanTarget==='iq1'||scanTarget==='iq2')&&target){target.value=paFirstActive(c.actives)||c.name;renderPick(scanTarget==='iq1'?1:2);}
+  else{if(typeof showTab==='function')showTab('cos');
+    var ct=document.getElementById('cq');if(ct){ct.value=c.name;renderCos();}}
+  paToast('✅ لقينا الصنف: '+c.name+paExpiryLbl(parsed.expiry));}
+async function handleCode(rawCode){var parsed=paParseGS1(rawCode);
+  var cands=paCodeCandidates(parsed);if(!cands.length)return;
+  var code=parsed.gtin||cands[0];
+  await paEnsureGtin();
+  for(var w=0;w<25&&(!DRUGS||!DRUGS.length);w++)await new Promise(function(res){setTimeout(res,200);});
+  /* 1) GTIN map: embedded gtin.json + downloaded updates.json "gtin" section */
+  if(GTIN_IDX){
+    var entry=null;
+    for(var ci2=0;ci2<cands.length&&!entry;ci2++)entry=GTIN_IDX[cands[ci2]]||null;
+    if(entry){
+      if(entry.t==='drug'){var di=paFindDrugByGtinKey(entry.k);if(di>=0){paRouteDrug(di,parsed);return;}}
+      else{var coi=paFindCosByGtinKey(entry.k);if(coi>=0){paRouteCos(coi,parsed);return;}}}}
+  /* 2) per-record GTIN/barcode fields (overlay products & cosmetics) */
+  var found=-1;
+  for(var i=0;i<DRUGS.length&&found<0;i++){var codes=paRecordCodes(DRUGS[i]);
+    for(var j=0;j<codes.length;j++){var rc=codes[j];
+      if(cands.indexOf(rc)>=0||cands.indexOf(rc.replace(/^0+/,''))>=0||cands.indexOf(('00000000000000'+rc).slice(-14))>=0){found=i;break;}}}
+  if(found>=0){paRouteDrug(found,parsed);return;}
+  if(typeof COS!=='undefined'&&COS.length){
+    for(var ci=0;ci<COS.length;ci++){var cc=paRecordCodes(COS[ci]);var hit=false;
+      for(var cj=0;cj<cc.length;cj++){if(cands.indexOf(cc[cj])>=0||cands.indexOf(cc[cj].replace(/^0+/,''))>=0||cands.indexOf(('00000000000000'+cc[cj]).slice(-14))>=0){hit=true;break;}}
+      if(hit){paRouteCos(ci,parsed);return;}}}
+  /* 3) registration number contained in the code */
+  for(var i=0;i<DRUGS.length;i++){var reg=String(DRUGS[i]['Registration Number']||'');
+    if(reg&&cands.some(function(c){return c===reg||(c.length>reg.length&&c.indexOf(reg)>=0);})){paRouteDrug(i,parsed);return;}}
+  var target=document.getElementById(scanTarget||'q');
+  if(target){target.value=code;target.dispatchEvent(new Event('input',{bubbles:true}));}
+  paToast('الباركود ده ('+code+') مش موجود في قاعدة بيانات التطبيق لسه'+paExpiryLbl(parsed.expiry)+' — جرّب البحث بالاسم');}
+/* country tabs inside About are plain links handled inline; refresh fav box once data loads */
+var tries=0;var iv=setInterval(function(){tries++;if(DRUGS&&DRUGS.length){renderFavRecent();clearInterval(iv);}if(tries>40)clearInterval(iv);},500);
+})();
+</script>
+
+<script>
+/* v3.1: opt-in new-price/data notifications, no server. Native side schedules
+   an inexact 12h alarm that fetches the public data files and notifies only
+   when a newer date than the in-app baseline appears. */
+(function(){
+function curDates(){var sa='',eg='';
+  try{if(typeof DATA_DATE!=='undefined')sa=DATA_DATE||'';}catch(e){}
+  try{if(typeof PRICE_DATE!=='undefined'&&PRICE_DATE>sa)sa=PRICE_DATE;}catch(e){}
+  try{if(typeof EG_DATA_DATE!=='undefined')eg=EG_DATA_DATE||'';}catch(e){}
+  return {sa:sa,eg:eg};}
+function syncBtn(){var b=document.getElementById('notifyBtn');if(!b)return;
+  var on=false;try{on=!!(window.AndroidNotify&&AndroidNotify.isEnabled());}catch(e){}
+  b.textContent=on?'🔔 تنبيهات الأسعار الجديدة: مفعّلة (اضغط للإيقاف)':'🔕 تنبيهات الأسعار الجديدة: غير مفعّلة (اضغط للتفعيل)';}
+window.paToggleNotify=function(){
+  if(!window.AndroidNotify){if(window.paToast)paToast('التنبيهات تعمل داخل التطبيق على الموبايل');return;}
+  var on=!AndroidNotify.isEnabled();var d=curDates();
+  AndroidNotify.setEnabled(on,d.sa,d.eg);syncBtn();
+  if(window.paToast)paToast(on?'🔔 اتفعّلت تنبيهات الأسعار الجديدة':'اتوقفت التنبيهات');};
+try{if(window.AndroidNotify&&AndroidNotify.isEnabled()){var d=curDates();AndroidNotify.syncDates(d.sa,d.eg);}}catch(e){}
+syncBtn();
+})();
+</script>
+
+<script>
+/* v3.1.7: website deep-link button on product detail. Opens the public
+   catalog page for this exact product in the external browser
+   (MainActivity shouldOverrideUrlLoading / onCreateWindow handle _blank). */
+(function(){
+var PART='sa';
+var WEB_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/catalog.html?p=';
+function webBtn(url){
+  var b=document.createElement('button');
+  b.className='paWebBtn';
+  b.textContent='🌐 معلومات أكتر على الموقع';
+  b.onclick=function(){window.open(url,'_blank');};
+  return b;}
+function drugUrl(r){
+  if(!r)return null;
+  if(PART==='sa'){var reg=r['Registration Number'];return reg?WEB_BASE+'sa:drug:'+reg:null;}
+  var nm=r['Drug Name'];return nm?WEB_BASE+'eg:drug:'+encodeURIComponent(nm):null;}
+function cosUrl(c){
+  if(!c||!c.brand||!c.name)return null;
+  return WEB_BASE+PART+':cos:'+encodeURIComponent(c.brand+'|'+c.name);}
+/* drug detail modal (openDrug) */
+if(typeof window.openDrug==='function'){
+  var _od=window.openDrug;
+  window.openDrug=function(i){_od(i);
+    try{var r=(typeof DRUGS!=='undefined')?DRUGS[i]:null;var url=drugUrl(r);if(!url)return;
+      var sheet=document.getElementById('sheet');if(!sheet||sheet.querySelector('.paWebBtn'))return;
+      var bar=sheet.querySelector('.actionbar');
+      if(!bar){bar=document.createElement('div');bar.className='actionbar';
+        var sub=sheet.querySelector('.sub');
+        if(sub&&sub.nextSibling)sheet.insertBefore(bar,sub.nextSibling);else sheet.appendChild(bar);}
+      bar.appendChild(webBtn(url));}catch(e){}};}
+/* cosmetics cards (the card itself is the detail view) */
+function decorateCos(){
+  document.querySelectorAll('#clist .card').forEach(function(card){
+    if(card.querySelector('.paWebBtn'))return;
+    var gn=card.querySelector('.gname');if(!gn)return;var nm=gn.textContent.trim();
+    var brand='',el=card.previousElementSibling;
+    while(el){if(el.classList&&el.classList.contains('brandttl')){brand=el.textContent.trim();break;}el=el.previousElementSibling;}
+    var c=null;
+    if(typeof COS!=='undefined'){
+      for(var i=0;i<COS.length;i++){if(COS[i].name===nm&&(!brand||COS[i].brand===brand)){c=COS[i];break;}}
+      if(!c)for(var j=0;j<COS.length;j++)if(COS[j].name===nm){c=COS[j];break;}}
+    var url=cosUrl(c);if(!url)return;
+    var bar=card.querySelector('.actionbar');
+    if(!bar){bar=document.createElement('div');bar.className='actionbar';card.appendChild(bar);}
+    bar.appendChild(webBtn(url));});}
+if(typeof window.renderCos==='function'){
+  var _rc=window.renderCos;
+  window.renderCos=function(){_rc();try{decorateCos();}catch(e){}};}
+try{decorateCos();}catch(e){}
+})();
+</script>
+
+<script>
+/* v3.3.0-test: language (ar/en) + theme settings inside About; drug names,
+   actives and medical concepts stay English in both languages. */
+var PA_PART='SA';
+function paLang(){try{return localStorage.getItem('pa_lang')||'ar';}catch(e){return 'ar';}}
+function paSetLang(l){try{localStorage.setItem('pa_lang',l);}catch(e){}location.reload();}
+function paSetTheme(light){document.documentElement.classList.toggle('light',!!light);try{localStorage.setItem('pa_theme',light?'light':'dark');}catch(e){}if(typeof syncThemeBtn==='function')syncThemeBtn();paSyncSettings();}
+function paSyncSettings(){
+  var l=paLang(),light=document.documentElement.classList.contains('light');
+  var a=document.getElementById('paLangAr'),e=document.getElementById('paLangEn');
+  if(a)a.classList.toggle('active',l!=='en'); if(e)e.classList.toggle('active',l==='en');
+  var d=document.getElementById('paThemeDay'),n=document.getElementById('paThemeDark');
+  if(d)d.classList.toggle('active',light); if(n)n.classList.toggle('active',!light);
+}
+var PA_EN=[
+['حول التطبيق','About'],['رابط التطبيق','App link'],['حول قسم مصر','About Egypt'],['الإعدادات','Settings'],['إغلاق','Close'],
+['لغة التطبيق','App language'],['الدولة','Country'],['حجم الخط','Font size'],['التنبيهات','Notifications'],['العربية','Arabic'],['الوضع الفاتح','Day mode'],['الوضع الداكن','Dark mode'],
+['الأدوية','Drugs'],['الجرعات','Dosing'],['التداخلات','Interactions'],['الحمل والرضاعة','Pregnancy & Breastfeeding'],['التجميل','Cosmetics'],
+['مصر','Egypt'],['السعودية','Saudi Arabia'],['ابحث باسم الدواء أو المادة الفعالة… (عربي أو إنجليزي)','Search by drug name or active ingredient…'],
+['ابحث في التجميل: براند أو منتج أو مادة فعالة…','Search cosmetics: brand, product or active ingredient…'],
+['ابحث باسم البراند / المنتج التجاري… (بانادول، أوجمنتين)','Search by brand / trade product… (Panadol, Augmentin)'],
+['ابحث باسم البراند / المنتج التجاري… (بروفين، أوجمنتين)','Search by brand / trade product… (Brufen, Augmentin)'],
+['ابحث عن مادة فعالة… (paracetamol، amoxicillin)','Search an active ingredient… (paracetamol, amoxicillin)'],
+['ابحث باسم المادة الفعالة… (warfarin، ibuprofen)','Search by active ingredient… (warfarin, ibuprofen)'],
+['ابحث باسم البراند أو المادة الفعالة… (بانادول، paracetamol)','Search by brand or active ingredient… (Panadol, paracetamol)'],
+['عرض المزيد','Show more'],['جارٍ تحميل قاعدة الأدوية…','Loading drug database…'],['جارٍ تحميل قاعدة الأدوية المصرية…','Loading Egyptian drug database…'],
+['جارٍ التحميل…','Loading…'],['النتائج:','Results:'],['منتجًا','products'],['منتج','product'],['المواد الفعالة:','Active ingredients:'],
+['المادة الفعالة الأولى:','First active ingredient:'],['المادة الفعالة الثانية:','Second active ingredient:'],
+['تنبيهات الأسعار والبيانات الجديدة','New price & data alerts'],['تحديث البيانات والأسعار','Update data & prices'],
+['تصفية وتصفح الأدوية','Filter & browse drugs'],['تصفية حسب البراند','Filter by brand'],['عرض الكل — مسح التصفية','Show all — clear filter'],
+['كل البراندات — مسح التصفية','All brands — clear filter'],['الحالة القانونية:','Legal status:'],['الكل','All'],
+['بدون وصفة (OTC)','OTC'],['بوصفة طبية','Prescription'],['تصفح حسب المجموعة العلاجية (ATC):','Browse by therapeutic group (ATC):'],
+['تصفح حسب الحرف الأول من الاسم التجاري:','Browse by first letter of trade name:'],['اختر البراند:','Choose brand:'],
+['لا توجد نتائج مطابقة','No matching results'],['لا توجد منتجات مطابقة لها بيانات جرعات','No products with dosing data match'],
+['لا توجد مادة فعالة مطابقة في قاعدة التداخلات','No active ingredient in the interactions database matches'],
+['اكتب اسم دواء أو مادة فعالة للبحث','Type a drug or active ingredient to search'],
+['لا توجد بيانات مؤكدة','No confirmed data'],['تجنّب تمامًا','Avoid completely'],['حذر ومراقبة','Caution & monitor'],
+['الإجراء:','Action:'],['تغيير','Change'],['إلغاء البراند','Clear brand'],['المنتج المختار:','Selected product:'],
+['تركيز هذا المنتج:','This product concentration:'],['سيُستخدم لحساب الملليلتر.','will be used to calculate millilitres.'],
+['اعرض الوزن التقديري من العمر (APLS)','Show estimated weight from age (APLS)'],
+['حاسبة جرعات','Dosing calculator'],['تخصصي','Specialist'],['مرجع سريع','Quick reference'],
+['الاسم التجاري','Trade name'],['المادة الفعالة (الاسم العلمي)','Active ingredient (scientific name)'],['التركيز','Strength'],
+['وحدة التركيز','Strength unit'],['الشكل الصيدلاني','Dosage form'],['السعر الرسمي (ر.س)','Official price (SAR)'],['السعر (ج.م)','Price (EGP)'],
+['نوع العبوة','Package type'],['حجم العبوة','Package size'],['الحجم','Volume / size'],['وحدة الحجم','Size unit'],
+['طريقة الإعطاء','Administration route'],['الشركة المصنّعة','Manufacturer'],['بلد التصنيع','Country of manufacture'],
+['الشركة المسوّقة / الوكيل السعودي','Marketing company / Saudi agent'],['اسم الشركة','Company name'],['بلد الشركة','Company country'],
+['رقم التسجيل','Registration number'],['سنة التسجيل','Registration year'],['نوع الدواء','Drug type'],['المجال','Domain'],
+['حالة التسويق','Marketing status'],['حالة الترخيص','Authorization status'],['الرقابة','Control'],['منطقة التوزيع','Distribution area'],
+['ظروف التخزين (حسب التسجيل)','Storage conditions (as registered)'],['مدة الصلاحية (شهر)','Shelf life (months)'],
+['كود ATC الرئيسي','Main ATC code'],['كود ATC الفرعي','Sub ATC code'],['الباركود (GTIN)','Barcode (GTIN)'],['الباركود','Barcode'],
+['مصدر السعر','Price source'],['تاريخ التحقق من السعر','Price checked date'],['وصف العبوة','Pack description'],
+['السعر غير متوفر','Price unavailable'],['ر.س','SAR'],['ج.م','EGP'],['الأرخص','Cheapest'],
+['قسم الأدوية:','Drugs section:'],['قسم التجميل:','Cosmetics section:'],['قسم الجرعات:','Dosing section:'],
+['قسم التداخلات:','Interactions section:'],['البدائل:','Alternatives:'],['صور العبوات:','Pack photos:'],
+['آخر تحديث للأسعار:','Last price update:'],['آخر تحديث للبيانات:','Last data update:'],
+['الأسعار الرسمية للأدوية: هيئة الغذاء والدواء السعودية (SFDA)','Official drug prices: Saudi Food & Drug Authority (SFDA)'],
+['النشرة الداخلية هي المرجع','The package leaflet is the reference'],
+['قسم مصر — الأسعار بالجنيه المصري حيثما توفرت موثقة','Egypt section — prices in EGP where verified'],
+['حاسبة مرجعية سريعة:','Quick reference calculator:'],['فاحص تداخلات مرجعي:','Reference interaction checker:'],
+['مرجع سريع للحمل والرضاعة:','Quick pregnancy & breastfeeding reference:']
+];
+var PA_FORM_AR=[['Solution for injection','حقن'],['Powder for solution for injection','بودرة للحقن'],['Effervescent tablet','أقراص فوارة'],
+['Film-coated tablet','أقراص مغلفة'],['Chewable tablet','أقراص مضغ'],['Tablet','أقراص'],['Capsule','كبسولات'],['Soft gelatin capsule','كبسولات جيلاتينية'],
+['Syrup','شراب'],['Suspension','معلق'],['Cream','كريم'],['Ointment','مرهم'],['Gel','جل'],['Drops','نقط'],['Eye drops','قطرة عين'],
+['Nasal spray','بخاخ أنف'],['Inhaler','بخاخ'],['Spray','بخاخ'],['Suppository','__SUPP__'],['Sachet','أكياس'],['Powder','بودرة'],
+['Ampoule','أمبول'],['Vial','فيال'],['Patch','لصقة'],['Lotion','لوشن'],['Shampoo','شامبو'],['Solution','محلول'],['Emulsion','مستحلب']];
+var PA_DIALECT_SA=[['زرار','زر'],['كمان','بعد'],['دلوقتي','الحين'],['مش فاكره','مو متذكره'],['تنفع','تصلح'],['تقدر','تقدر']];
+var PA_DIALECT_EG=[['يمكنك','تقدر'],['يُقدَّر','بيتقدّر']];
+
+var PA_EN2=[
+['تعذّر إكمال التحديث (انقطع الاتصال أو طال التنزيل) — التطبيق شغال بالبيانات المحفوظة، دوس «إعادة المحاولة».','Could not complete the update (connection lost or download too slow) — the app is running on saved data. Tap "Retry".'],
+['حصل خطأ أثناء التحديث — البيانات المحفوظة زي ما هي، دوس «إعادة المحاولة».','An error occurred during the update — your saved data is unchanged. Tap "Retry".'],
+['اتحدّثت بيانات مصر — آخر تحديث:','Egypt data updated — last update:'],
+['اتحدّثت البيانات — آخر تحديث:','Data updated — last update:'],
+['انت على آخر تحديث','You are up to date'],
+['أعدت تحميل البيانات وتطبيقها','data reloaded and applied'],
+['جاري فحص التحديثات…','Checking for updates…'],['جاري التحديث…','Updating…'],
+['جاري تطبيق البيانات…','Applying data…'],['جاري تنزيل','Downloading'],
+['إعادة المحاولة','Retry'],['البيانات المدمجة في التطبيق','data bundled in the app'],
+['الأدوية:','Drugs:'],['التجميل:','Cosmetics:'],['في المفضلة','In favourites'],
+['الباركودات','barcodes'],['تجميل مصر','Egypt cosmetics'],['أدوية مصر','Egypt drugs'],
+['بيانات السعودية','Saudi data'],['فحص التحديثات','update check'],['الأسعار','prices'],
+['ميجا','MB'],[' من ',' of '],['صباحًا','AM'],['مساءً','PM'],
+['النتائج:','Results:'],['المنتجات:','Products:'],['آخر بحث:','Recent searches:'],['قائمة التاريخ','History'],
+['لا توجد مفضلة بعد','No favourites yet'],['لا يوجد سجل بحث بعد','No search history yet'],['المفضلة:','Favourites:'],['المفضلة','Favourites'],['أضف للمفضلة','Add to favourites'],
+['مشاركة واتساب','Share on WhatsApp'],['سعر مرجعي','Reference price'],['سعر موثّق','Verified price'],
+['قد يتغير مع العروض','may change with offers'],['المادة الفعالة:','Active ingredient:'],
+['السعر: غير موثّق حاليًا — تحقق من الصيدلية','Price not verified — check at the pharmacy'],
+['لم يتوفر سعر موثّق من مصدر مصري؛ تحقق من الصيدلية','no verified price from an Egyptian source; check at the pharmacy'],
+['مادة فعالة','active ingredients'],['تصغير الخط','Decrease font size'],['تكبير الخط','Increase font size'],
+['حول التطبيق','About'],['تصفية وتصفح','Filter & browse'],['تصفية حسب البراند','Filter by brand'],
+['الوضع الفاتح / الداكن','Day / Dark mode'],['عدد المنتجات:','Product count:'],['بيانات أبريل 2026','April 2026 data'],
+['أبريل 2026','April 2026'],['ديسمبر','December'],['يناير','January'],['فبراير','February'],['مارس','March'],
+['مايو','May'],['يونيو','June'],['يوليو','July'],['أغسطس','August'],['سبتمبر','September'],['أكتوبر','October'],['نوفمبر','November'],
+['عربي','Arabic'],['الكل','All'],['تغيير','Change'],['إلغاء','Cancel'],['حذف','Delete'],['مسح الكل','Clear all'],
+['مسح الهيستوري كله','Clear all history'],
+['البالغون:','Adults:'],['الأطفال:','Children:'],['الحمل:','Pregnancy:'],['الرضاعة:','Breastfeeding:'],
+['الاستخدام:','Use:'],['نصيحة صرف:','Dispensing tip:'],['الحد الأقصى','maximum'],['مجم/يوم','mg/day'],['مجم','mg'],['كجم','kg'],
+['ملليلتر','millilitres'],['مع:','with:'],['تجنّب','Avoid'],['حذر','Caution'],['آمن','Safe'],['لا توجد بيانات مؤكدة','No confirmed data'],
+['حدث خطأ أثناء تحميل البيانات','Error loading data'],['جارٍ التحميل','Loading'],['عرض المزيد','Show more'],
+['لا توجد نتائج مطابقة','No matching results'],['البدائل الأرخص','Cheaper alternatives'],['بديل أرخص','Cheaper alternative'],
+['معلومات أكتر على الموقع','More info on the website'],['معلومات أكثر على الموقع','More info on the website'],
+['تنبيهات الأسعار الجديدة: مفعّلة (اضغط للإيقاف)','New price alerts: on (tap to turn off)'],
+['تنبيهات الأسعار الجديدة: غير مفعّلة (اضغط للتفعيل)','New price alerts: off (tap to turn on)'],
+['اتفعّلت تنبيهات الأسعار الجديدة','New price alerts turned on'],['اتوقفت التنبيهات','Alerts turned off'],
+['التنبيهات تعمل داخل التطبيق على الموبايل','Alerts work inside the mobile app'],
+['أدخل العمر لحساب الجرعة','Enter age to calculate the dose'],['أدخل عمر الطفل لحساب الجرعة.','Enter the child age to calculate the dose.'],
+['أدخل وزن الطفل لحساب الجرعة','Enter the child weight to calculate the dose'],
+['وزن تقديري من العمر','Estimated weight from age'],['محسوبة على وزن تقديري','Calculated on an estimated weight'],
+['تقدير APLS من العمر','APLS age estimate'],['الأفضل دائمًا الوزن الفعلي','actual weight is always better'],
+['لم يُدخل وزن فعلي، والجرعة محسوبة على هذا التقدير؛','no actual weight entered; dose calculated on this estimate;'],
+['لحساب جرعة طفل بالوزن والعمر اختر','For a child dose by weight and age choose'],
+['يُعرض أول','Showing first'],['بديلًا من أصل','alternatives of'],['جميعها بنفس المادة الفعالة والتركيز','all with the same active ingredient and strength'],
+['منتجًا (الأرخص) من أصل','products (cheapest) of'],['لا يوجد تداخل موثّق في قاعدة بيانات التطبيق بين','No documented interaction in the app database between'],
+['اخترت','You chose'],['نفس المادة الفعالة','the same active ingredient'],['مرتين','twice'],
+['قاعدة فئة:','class rule:'],['تداخلات مهمة موثقة في قاعدة التطبيق','Important documented interactions in the app database'],
+['ملخص سريع للمادة الفعالة','Quick active-ingredient summary'],['الجرعات المرجعية','Reference doses'],
+['صورة العبوة لأشهر المنتجات','Pack photo for popular products'],['قد يختلف شكل العبوة أو حجمها حسب الدفعة والسوق','pack appearance or size may vary by batch and market'],
+['البيانات من قاعدة الأدوية المسجلة لدى هيئة الغذاء والدواء السعودية (SFDA)، أبريل 2026. السعر هو السعر الرسمي المسجل.','Data from the SFDA registered-drugs database, April 2026. Price is the official registered price.'],
+['بيانات السوق المصري','Egyptian market data'],['الأسعار بالجنيه المصري','prices in EGP'],
+['الهيئة العامة للغذاء والدواء السعودية','Saudi Food & Drug Authority'],['هيئة الغذاء والدواء السعودية','Saudi Food & Drug Authority'],
+['النشرة الداخلية هي المرجع','The package leaflet is the reference'],['النشرة الداخلية للمنتج هي المرجع الأساسي','The package leaflet is the main reference'],
+['النشرة الداخلية هي المرجع الأساسي','The package leaflet is the main reference'],
+['مرجع سريع — القرار النهائي للطبيب المعالج، وراجع دائمًا نشرة المنتج.','Quick reference — final decision is the treating doctor; always check the leaflet.'],
+['هذا التطبيق مرجع معلوماتي سريع ولا يغني عن النشرة الداخلية للمنتج ولا عن قرار الطبيب أو الصيدلي المختص.','This app is a quick information reference and does not replace the package leaflet or a doctor/pharmacist decision.'],
+['اختياري: التطبيق يفحص دوريًا (كل 12 ساعة تقريبًا) ملفات الأسعار والبيانات المنشورة، ولو نزل تحديث أحدث يبعت لك إشعار. من غير سيرفر ومن غير حساب.','Optional: the app periodically checks published price/data files (about every 12 hours) and notifies you if a newer update is available. No server, no account.'],
+['صور العبوات:','Pack photos:'],['البدائل:','Alternatives:'],['قسم الأدوية:','Drugs section:'],['قسم التجميل:','Cosmetics section:'],
+['قسم الجرعات:','Dosing section:'],['قسم التداخلات:','Interactions section:'],['قسم الحمل والرضاعة (جديد):','Pregnancy & breastfeeding section:'],
+['الملخصات السريعة للمواد الفعالة:','Quick active-ingredient summaries:'],['تحديث البيانات والأسعار أونلاين:','Online data & price update:'],
+['آخر تحديث للأسعار:','Last price update:'],['آخر تحديث للبيانات:','Last data update:'],
+['النهدي أونلاين','Nahdi Online'],['وايتس','Whites'],['إنوفا','Innove'],['دوا دوز','Dawa Dose'],['النهدي','Nahdi'],
+['السعودية','Saudi Arabia'],['مصر','Egypt'],['المصري','Egyptian'],['السعودي','Saudi'],['السعودية','Saudi Arabia'],
+['ر.س','SAR'],['ج.م','EGP'],['منتجًا','products'],['منتج','product'],['صنف','item'],['أصناف','items']
+];
+var PA_AR_UI=[['Designed by Dr. Mohamed Saad','تصميم د. محمد سعد'],['History','قائمة التاريخ'],['Recent searches','آخر بحث']];
+
+function paTranslateText(t){
+  if(paLang()==='en'){var all=PA_EN.concat(PA_EN2).sort(function(a,b){return b[0].length-a[0].length;});
+    for(var i=0;i<all.length;i++){if(t.indexOf(all[i][0])>=0)t=t.split(all[i][0]).join(all[i][1]);}
+    t=t.replace(/[\u0660-\u0669]/g,function(d){return '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)];}).replace(/\u066c/g,',').replace(/\u066b/g,'.');
+    t=t.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g,'');
+    t=t.replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/\s+([.,:;%)])/g,'$1').replace(/([(])\s+/g,'$1');
+    return t;}
+  for(var q=0;q<PA_AR_UI.length;q++){if(t.indexOf(PA_AR_UI[q][0])>=0)t=t.split(PA_AR_UI[q][0]).join(PA_AR_UI[q][1]);}
+  for(var j=0;j<PA_FORM_AR.length;j++){var f=PA_FORM_AR[j][1].replace('__SUPP__',PA_PART==='EG'?'لبوس':'تحاميل');
+    t=t.replace(new RegExp('\\b'+PA_FORM_AR[j][0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),f);}
+  var d=PA_PART==='EG'?PA_DIALECT_EG:PA_DIALECT_SA;
+  for(var k=0;k<d.length;k++){if(t.indexOf(d[k][0])>=0)t=t.split(d[k][0]).join(d[k][1]);}
+  return t;
+}
+function paTranslateNode(root){
+  if(!root)return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
+  while(n=w.nextNode()){var p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;if(p&&p.closest&&p.closest('#dhikrLine,#paSettingsDrawer,#paGearFab'))continue;
+    var v=paTranslateText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+  if(root.querySelectorAll){root.querySelectorAll('input[placeholder]').forEach(function(el){
+    var v=paTranslateText(el.getAttribute('placeholder'));el.setAttribute('placeholder',v);});
+    root.querySelectorAll('[title],[aria-label]').forEach(function(el){if(el.closest&&el.closest('#paSettingsDrawer,#paGearFab'))return;['title','aria-label'].forEach(function(a){
+      if(el.getAttribute(a))el.setAttribute(a,paTranslateText(el.getAttribute(a)));});});}
+}
+
+function paAboutEn(){
+  if(paLang()!=='en')return;
+  var box=document.querySelector('#viewAbout .about');if(!box||box.dataset.paEn==='1')return;box.dataset.paEn='1';
+  box.innerHTML='<h3 style="margin-top:0">About the app</h3>'
+  +'<p><b>App link:</b> <a href="https://mohamedsaad225.github.io/pharmacy-assistant-prices/" target="_blank" dir="ltr">https://mohamedsaad225.github.io/pharmacy-assistant-prices/</a></p>'
+  +'<p><b>Drugs section:</b> Human medicines registered with the Saudi Food &amp; Drug Authority (SFDA), as published in the Authority database — including trade name, active ingredient, strength, dosage form, manufacturer and marketing company, and the official price in Saudi riyals. Product count: <b id="aboutCount">—</b> products (April 2026 data).</p>'
+  +'<p><b>Quick active-ingredient summaries:</b> Short explanations (use, children, pregnancy, dispensing tip) prepared as a quick counter reference for the most common active ingredients. <b>The package leaflet is always the main reference</b>, especially for doses and exact age limits for each product.</p>'
+  +'<p><b>Online data &amp; price update:</b> Last price update: <b id="priceUpdLbl">—</b> • Last data update: <b id="dataUpdLbl">—</b>. The prices and data bundled in the app are the official Authority data (April 2026 snapshot) and remain the basis when there is no connection; with internet you can fetch the latest prices and any newly published products or interaction rules from the data repository — any connection failure changes nothing on screen.</p>'
+  +'<p><button class="calcbtn" id="updBtn" onclick="checkPriceUpdate(true)">🔄 Update data &amp; prices</button></p>'
+  +'<div class="note" id="updStatus"></div>'
+  +'<p><b>Cosmetics section:</b> Popular products from international pharmacy brands with their active ingredient and use. There are no official cosmetics prices; shown prices are reference prices from Saudi pharmacy stores (Nahdi Online, Whites, Innove, Dawa Dose) at preparation time and may change with offers — a product without a price had no verified price available.</p>'
+  +'<p><b>Dosing section:</b> A paediatric weight- and age-based dosing calculator by indication — you can start from the trade brand itself and the calculator uses its active ingredient and product concentration to work out millilitres; you can also enter age only and weight is estimated automatically with APLS equations, labelled "Estimated weight from age" on the result (each indication has its own dose), with millilitres calculated from syrup concentration, safe maximum limits applied, and reference adult doses with their maxima — standard doses from approved references (BNF/BNFc) and product leaflets. Specialist, narrow-therapeutic-index, or titration/lab-monitoring drugs show a "Specialist dose — set by the doctor" note without numbers. The calculator also shows registered products for each active ingredient with official prices and can open any product details, and can estimate a child weight from age with standard APLS equations when actual weight is unknown — clearly stated in the result when the dose is calculated on an estimated weight. <b>The product leaflet and the treating doctor are always the reference.</b></p>'
+  +'<p><b>Alternatives:</b> On each product page, all other registered products with the same active ingredient and strength are listed in ascending official-price order with the cheapest highlighted — calculated directly from the registration data itself.</p>'
+  +'<p><b>Interactions section:</b> An interaction checker by active ingredient (you choose the active ingredient itself, not the brand name) based on a documented rule base inside the app (direct interactions between active ingredients and whole drug-class rules) covering the most common and most serious counter interactions. <b>No interaction shown between two drugs does not mean combining them is safe</b> — it only means it is not documented in this app database; always check a specialised interaction source and the package leaflet.</p>'
+  +'<p><b>Pregnancy &amp; breastfeeding section:</b> A quick reference by active ingredient — type a brand or active ingredient to see the verdict for use in pregnancy and during breastfeeding, documented from approved drug leaflets (FDA) and the LactMed database. An unlisted ingredient shows a "No confirmed data" alert and is never shown as safe. <b>This is a quick reference only; the final decision is the treating doctor.</b> This section data can be expanded through the update button without a new app release.</p>'
+  +'<p><b>Pack photos:</b> Pack photos are available for the best-selling products (taken from public pharmacy and online-store product pages) and appear on the product page; pack appearance may vary by batch and market, and the registered table data is the reference.</p>'
+  +'<p class="note">This app is a quick information reference and does not replace the package leaflet or a doctor/pharmacist decision.</p>'
+  +'<p class="sig" dir="ltr">Designed by Dr. Mohamed Saad</p>';
+  try{if(typeof refreshPriceLabels==='function')refreshPriceLabels();}catch(e){}
+  try{if(typeof refreshDataLabels==='function')refreshDataLabels();}catch(e){}
+  try{var ac=document.getElementById('aboutCount');if(ac&&typeof DRUGS!=='undefined'&&DRUGS.length)ac.textContent=DRUGS.length.toLocaleString('en-US');}catch(e){}
+}
+
+function paInitLang(){
+  paAboutEn();
+  if(paLang()==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}
+  paSyncSettings();paTranslateNode(document.body);
+  var busy=false;
+  var paObs=new MutationObserver(function(ms){if(busy)return;busy=true;
+    ms.forEach(function(m){
+      if(m.type==='characterData'){var tn=m.target,p=tn.parentNode;
+        if(p&&!(p.closest&&p.closest('#dhikrLine,#paSettingsDrawer,#paGearFab'))){var v=paTranslateText(tn.nodeValue);if(v!==tn.nodeValue)tn.nodeValue=v;}}
+      else if(m.type==='attributes'){var el=m.target,a=m.attributeName;if(el.closest&&el.closest('#paSettingsDrawer,#paGearFab'))return;
+        if(el.getAttribute&&el.getAttribute(a))el.setAttribute(a,paTranslateText(el.getAttribute(a)));}
+      else{m.addedNodes.forEach(function(nd){
+        if(nd.nodeType===1){if(!(nd.closest&&nd.closest('#paSettingsDrawer,#paGearFab')))paTranslateNode(nd);}
+        else if(nd.nodeType===3){var pp=nd.parentNode;
+          if(pp&&!(pp.closest&&pp.closest('#dhikrLine,#paSettingsDrawer,#paGearFab'))){var vv=paTranslateText(nd.nodeValue);if(vv!==nd.nodeValue)nd.nodeValue=vv;}}});}});
+    paObs.takeRecords();busy=false;});
+  paObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+}
+paInitLang();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){paAboutEn();paSyncSettings();});
+if(typeof showTab==='function'){var _paShowTab=showTab;showTab=function(t){_paShowTab(t);if(t==='about'){paAboutEn();paTranslateNode(document.getElementById('viewAbout'));try{paSyncSettingsPanel();}catch(e){}}};}
+</script>
+
+<script>
+/* v3.3.9: gear settings menu - robust binding (Mohamed: menu not opening on device).
+   Inline handlers removed; explicit listeners + same-tap close guard + panel
+   moved to end of body with top z-index so nothing can cover or instantly
+   close it. All controls bound by delegation. */
+function paSetFontScaleLate(v){var s=Math.min(1.4,Math.max(0.85,parseFloat(v)||1));
+  try{localStorage.setItem('pa_fontscale',String(s));}catch(e){}
+  document.documentElement.style.setProperty('--pa-fs',s);
+  ['header','main','footer'].forEach(function(q){var e=document.querySelector(q);if(e)e.style.zoom='';});
+  var sh=document.getElementById('sheet');if(sh)sh.style.zoom='';
+  document.body.style.fontSize=(16*s)+'px';
+  var sl=document.getElementById('paFontSlider');if(sl&&parseFloat(sl.value)!==s)sl.value=s;
+  var pc=document.getElementById('paFontPct');if(pc)pc.textContent=Math.round(s*100)+'%';
+  var pv=document.getElementById('paFontPreview');if(pv){pv.style.fontSize=(20*s)+'px';pv.textContent=(typeof paIsEn==='function'&&paIsEn())?'Font size':'حجم الخط';}}
+function paFontStepLate(d){var s=1;try{s=parseFloat(localStorage.getItem('pa_fontscale')||'1')||1;}catch(e){}window.paSetFontScale(Math.round((s+d)*100)/100);}
+function paSyncSettingsPanel(){
+  try{var sl=document.getElementById('paFontSlider');
+    if(sl){var v=1;try{v=parseFloat(localStorage.getItem('pa_fontscale')||'1')||1;}catch(e){}window.paSetFontScale(v);}}catch(e){}
+  try{var sw=document.getElementById('paNotifySwitch');
+    if(sw){try{sw.checked=!!(window.AndroidNotify&&AndroidNotify.isEnabled());}catch(e){sw.checked=false;}}}catch(e){}
+  try{if(typeof paSyncSettings==='function')paSyncSettings();}catch(e){}}
+/* v3.4.1: gear opens the About/settings tab via showTab; no popup. */
+function paNotifySwitchChange(sw){
+  if(!window.AndroidNotify){sw.checked=false;
+    if(window.paToast)paToast('التنبيهات تعمل داخل التطبيق على الموبايل');return;}
+  var on=!!sw.checked,sa='',eg='';
+  try{if(typeof DATA_DATE!=='undefined')sa=DATA_DATE||'';}catch(e){}
+  try{if(typeof PRICE_DATE!=='undefined'&&PRICE_DATE>sa)sa=PRICE_DATE;}catch(e){}
+  try{if(typeof EG_DATA_DATE!=='undefined')eg=EG_DATA_DATE||'';}catch(e){}
+  AndroidNotify.setEnabled(on,sa,eg);
+  if(window.paToast)paToast(on?'🔔 اتفعّلت تنبيهات الأسعار الجديدة':'اتوقفت التنبيهات');}
+function paBindSettings(){
+  var p=document.getElementById('paSettingsBox');
+  if(p&&!p.dataset.paBound){p.dataset.paBound='1';
+    p.addEventListener('click',function(e){
+      e.stopPropagation();
+      var t=e.target;
+      var c=t.closest?t.closest('[data-pa-country]'):null;
+      if(c){if(typeof paGoCountry==='function')paGoCountry(c.getAttribute('data-pa-country'));return;}
+      var l=t.closest?t.closest('[data-pa-lang]'):null;
+      if(l){if(typeof paSetLang==='function')paSetLang(l.getAttribute('data-pa-lang'));return;}
+      var th=t.closest?t.closest('[data-pa-theme]'):null;
+      if(th){if(typeof paSetTheme==='function')paSetTheme(th.getAttribute('data-pa-theme')==='light');return;}
+    },false);
+    var sl=document.getElementById('paFontSlider');
+    if(sl){sl.addEventListener('input',function(){window.paSetFontScale(sl.value);},false);
+           sl.addEventListener('change',function(){window.paSetFontScale(sl.value);},false);}
+    var sw=document.getElementById('paNotifySwitch');
+    if(sw)sw.addEventListener('change',function(){paNotifySwitchChange(sw);},false);}
+  paSyncSettingsPanel();
+  try{var fs=parseFloat(localStorage.getItem('pa_fontscale')||'1')||1;if(fs!==1)window.paSetFontScale(fs);}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paBindSettings);
+else paBindSettings();
+
+/* v3.4.4: gear opens settings as SIDE DRAWER, identical mechanism to
+   openDrawer() filter drawer that works on Mohamed's phone. */
+/* v3.4.5: paOpenSettings/paCloseSettings defined early in <head> (see above) */
+</script>
+<aside class="drawer" id="paSettingsDrawer" aria-label="الإعدادات">
+<div class="settingsbox" id="paSettingsBox">
+      <div class="dhead"><span id="paSetTitle">⚙️ الإعدادات</span><button class="x" aria-label="إغلاق" title="إغلاق" onclick="closeDrawers()">✕</button></div>
+      <div class="setrow"><div class="secttl" id="paSetCountry">الدولة</div>
+        <div class="seg"><button id="paCountryEG" data-pa-country="EG" onclick="paGoCountry('EG')">🇪🇬 مصر</button><button id="paCountrySA" class="active" data-pa-country="SA" onclick="paGoCountry('SA')">🇸🇦 السعودية</button></div></div>
+      <div class="setrow"><div class="secttl" id="paSetLang">🌐 لغة التطبيق</div>
+        <div class="seg"><button id="paLangAr" data-pa-lang="ar" onclick="paSetLang('ar')">العربية</button><button id="paLangEn" dir="ltr" data-pa-lang="en" onclick="paSetLang('en')">English</button></div></div>
+      <div class="setrow"><div class="secttl" id="paSetTheme">الوضع الفاتح / الداكن</div>
+        <div class="seg"><button id="paThemeDay" data-pa-theme="light" onclick="paSetTheme(true)">☀️ الوضع الفاتح</button><button id="paThemeDark" data-pa-theme="dark" onclick="paSetTheme(false)">🌙 الوضع الداكن</button></div></div>
+      <div class="setrow"><div class="secttl" id="paSetFont">حجم الخط</div>
+        <div dir="ltr" style="display:flex;align-items:center;gap:8px"><button type="button" class="fontbtn" aria-label="A-" onclick="paFontStep(-0.1)">A-</button><input class="fontslider" id="paFontSlider" type="range" dir="ltr" min="0.85" max="1.4" step="0.05" value="1" aria-label="حجم الخط" style="flex:1" oninput="window.paSetFontScale(this.value)" onchange="window.paSetFontScale(this.value)"><button type="button" class="fontbtn" aria-label="A+" onclick="paFontStep(0.1)">A+</button></div>
+        <div class="fontends" style="justify-content:center"><span class="fontpct" id="paFontPct" dir="ltr">100%</span></div><div class="fontpreview" id="paFontPreview">حجم الخط</div></div>
+      <div class="setrow switchrow"><div class="secttl" id="paSetNotify" style="margin:0">🔔 التنبيهات</div>
+        <label class="switch"><input type="checkbox" id="paNotifySwitch" onchange="paNotifySwitchChange(this)"><span class="track"></span></label></div>
+    </div>
+</aside>
+<button type="button" id="paGearFab" aria-label="الإعدادات" title="الإعدادات" onclick="paOpenSettings()">⚙️</button>
+</body>
+</html>

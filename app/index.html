@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pharmacy Assistant</title>
+<script>
+  /* v2.9: apply the saved theme before first paint (no flash of the wrong theme) */
+  (function(){try{if(localStorage.getItem('pa_theme')==='light')document.documentElement.classList.add('light');}catch(e){}})();
+</script>
+<style>
+  :root{--teal:#14b8ae;--teal-dark:#63d6cf;--bg:#000;--card:#15181a;--ink:#edf4f4;--muted:#9db2ba;--line:#2b3236}
+  html.light{--teal:#0d948c;--teal-dark:#0b7c74;--bg:#f2f6f6;--card:#ffffff;--ink:#132a30;--muted:#5b7076;--line:#d3dedf}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* v2.7 overflow guard (parity with partitions); v2.8: clip instead of hidden
+     so position:sticky is never broken by a scroll container on html/body */
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+  img{max-width:100%}
+  .sub,.country .ds,.country .nm{overflow-wrap:anywhere;word-break:break-word}
+  body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px}
+  .logo{width:96px;height:96px;border-radius:50%;background:#fff;object-fit:cover;border:3px solid rgba(255,255,255,.7)}
+  h1{font-size:24px;margin:16px 0 2px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 30px;text-align:center;line-height:1.7}
+  .ask{font-size:17px;font-weight:800;color:var(--teal-dark);margin:0 0 14px}
+  .country{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;background:var(--card);border:2px solid var(--teal);border-radius:16px;padding:18px 20px;margin:8px 0;cursor:pointer;color:var(--ink);text-align:right;font-family:inherit}
+  .country:active{transform:scale(.99)}
+  .country .flag{font-size:42px;line-height:1}
+  .country .nm{font-size:21px;font-weight:800}
+  .country .ds{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.6}
+  .sig{margin-top:34px;font-weight:700;color:var(--teal-dark);font-size:13.5px}
+  .themebtn{position:fixed;top:14px;inset-inline-end:14px;z-index:5;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--teal);background:var(--card);font-size:20px;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .country{transition:transform .15s ease,box-shadow .2s ease}body{animation:paIn .35s ease both}@keyframes paIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+<script>
+  // v2.0: country partitions. If a country was chosen before, go straight to it.
+  (function(){
+    try{
+      var c=localStorage.getItem('pa_country');
+      if(c==='EG'){location.replace('eg.html');}
+      else if(c==='SA'){location.replace('sa.html');}
+    }catch(e){}
+  })();
+  function pick(c){
+    try{localStorage.setItem('pa_country',c);}catch(e){}
+    location.replace(c==='EG'?'eg.html':'sa.html');
+  }
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d948c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مساعد الصيدلي">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</head>
+<body>
+  <img class="logo" src="icon.png" alt="">
+  <h1>Pharmacy Assistant</h1>
+  <p class="sub">مساعد الصيدلي — دليل الأدوية في السعودية ومصر</p>
+  <p class="ask">اختر الدولة:</p>
+  <button class="country" onclick="pick('SA')">
+    <span class="flag">🇸🇦</span>
+    <span><span class="nm">السعودية</span><div class="ds">أدوية مسجلة لدى هيئة الغذاء والدواء (SFDA) بالأسعار الرسمية — ريال سعودي</div></span>
+  </button>
+  <button class="country" onclick="pick('EG')">
+    <span class="flag">🇪🇬</span>
+    <span><span class="nm">مصر</span><div class="ds">براندات السوق المصري وبدائلها — الأسعار بالجنيه المصري حيثما توفرت موثقة</div></span>
+  </button>
+  <p class="sig" dir="ltr">Designed by Dr. Mohamed Saad</p>
+<script>
+/* v2.9: dark/light theme toggle — choice persisted in localStorage 'pa_theme',
+   applied pre-paint by the head script on every page (chooser + partitions). */
+function themeIsLight(){return document.documentElement.classList.contains('light');}
+function syncThemeBtn(){var b=document.getElementById('themeBtn');if(b)b.textContent=themeIsLight()?'\u2600\uFE0F':'\uD83C\uDF19';}
+function toggleTheme(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('pa_theme',l?'light':'dark');}catch(e){}syncThemeBtn();}
+syncThemeBtn();
+</script>
+<script>
+if((function(){try{return localStorage.getItem('pa_lang');}catch(e){return null;}})()==='en'){
+ document.documentElement.lang='en';document.documentElement.dir='ltr';
+ var m={'مساعد الصيدلي — دليل الأدوية في السعودية ومصر':'Pharmacy Assistant — drug guide for Saudi Arabia & Egypt','اختر الدولة:':'Choose country:','السعودية':'Saudi Arabia','مصر':'Egypt',
+ 'أدوية مسجلة لدى هيئة الغذاء والدواء (SFDA) بالأسعار الرسمية — ريال سعودي':'SFDA-registered drugs at official prices — Saudi Riyal',
+ 'براندات السوق المصري وبدائلها — الأسعار بالجنيه المصري حيثما توفرت موثقة':'Egyptian market brands & alternatives — EGP prices where verified'};
+ document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&m[el.textContent.trim()])el.textContent=m[el.textContent.trim()];});
+}
+</script>
+</body>
+</html>
