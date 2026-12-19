@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pharmacy Assistant — مصر</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مساعد الصيدلي — مصر</title>
 <script>
   /* v2.9: apply the saved theme before first paint (no flash of the wrong theme) */
   (function(){try{if(localStorage.getItem('pa_theme')==='light')document.documentElement.classList.add('light');}catch(e){}})();
@@ -301,13 +301,6 @@ document.addEventListener('DOMContentLoaded',function(){window.paSyncDrawerLabel
 .fontslider{touch-action:pan-x!important;height:44px!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d948c">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="مساعد الصيدلي">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </head>
 <body>
 <header>
@@ -788,7 +781,7 @@ function openDrug(i){
   if(DOSING[fullKey]){doseHtml=doseSummaryHtml(r['Scientific Name'],fullKey);}
   else{const seen=new Set();comps.forEach(c=>{const k=doseKeyFor(c);if(k&&!seen.has(k)){seen.add(k);doseHtml+=doseSummaryHtml(c,k);}});}
   if(doseHtml)doseHtml=`<div class="secttl" style="margin-top:16px">الجرعات المرجعية (مرجع سريع — النشرة الداخلية هي المرجع الأساسي):</div>`+doseHtml;
-  $('sheet').innerHTML=`<button class="close" onclick="closeModal()">✕</button>
+  $('sheet').innerHTML=`<button class="close" onclick="closeModal()">✕</button><button type="button" onclick="closeModal()" style="position:sticky;top:0;float:right;margin-inline-end:8px;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;z-index:2">رجوع للقائمة ←</button>
     <h2>${esc(r['Drug Name'])}</h2><div class="sub">${esc(r['Scientific Name']||'')}</div>
     <table class="fields">${rows}</table>${briefsHtml}${doseHtml}${altHtml(i)}${interDetailHtml(r)}
     <p class="note" style="margin-top:12px">بيانات السوق المصري — الأسعار بالجنيه المصري ولا تظهر إلا حيثما توفّرت موثّقة من مصادر صيدليات مصرية (مع ذكر المصدر وتاريخ التحقق)؛ الأسعار في مصر تتغير بقرارات التسعير الرسمية فراجع السعر الحالي دائمًا.</p>`;
@@ -2058,5 +2051,52 @@ else paBindSettings();
     </div>
 </aside>
 <button type="button" id="paGearFab" aria-label="الإعدادات" title="الإعدادات" onclick="paOpenSettings()">⚙️</button>
+<script>
+/* Back navigation v2 (Mohamed 2026-12-19): phone back steps back one layer:
+   drug detail sheet FIRST -> scanner/owner/history -> drawer/settings ->
+   dose detail -> any tab -> main drug list -> clear search/filter.
+   Only VISIBLE layers consume a back press (an invisible leftover overlay
+   must never swallow it). MainActivity calls window.__paBack(). */
+window.__paBack=function(){
+  function vis(el){try{return !!el&&el.classList.contains('open')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';}catch(e){return !!el&&el.classList.contains('open');}}
+  try{
+    var modal=document.getElementById('modal');
+    if(vis(modal)){modal.classList.remove('open');return true;}
+    var hist=document.getElementById('paHistModal');
+    if(vis(hist)){hist.classList.remove('open');return true;}
+    var own=document.querySelector('.ownerov.open');
+    if(vis(own)){own.classList.remove('open');return true;}
+    var scan=document.getElementById('scanOv');
+    if(vis(scan)){if(typeof paCloseScanner==='function')paCloseScanner();scan.classList.remove('open');return true;}
+    var dr=document.querySelector('.drawer.open');
+    if(dr){if(typeof closeDrawers==='function')closeDrawers();else dr.classList.remove('open');return true;}
+    var dc=document.getElementById('dosecalc');
+    if(dc&&dc.innerHTML.trim()&&typeof doseSel!=='undefined'&&doseSel){
+      doseSel=null;doseBrand=null;doseBrandConc=null;
+      if(typeof renderCalc==='function')renderCalc();
+      window.scrollTo(0,0);return true;}
+    var tabs=['drugs','dose','inter','preg','cos','about'],cur=null;
+    for(var i=0;i<tabs.length;i++){
+      var v=document.getElementById('view'+tabs[i].charAt(0).toUpperCase()+tabs[i].slice(1));
+      if(v&&!v.classList.contains('hidden')){cur=tabs[i];break;}}
+    if(cur&&cur!=='drugs'){if(typeof showTab==='function')showTab('drugs');return true;}
+    var q=document.getElementById('q');
+    if(q&&q.value){q.value='';if(typeof applyFilter==='function')applyFilter();return true;}
+    if(typeof curFilter!=='undefined'&&curFilter&&(curFilter.type!=='all'||(typeof legalFilter!=='undefined'&&legalFilter))){
+      if(typeof clearDrugFilters==='function')clearDrugFilters();return true;}
+    return false;
+  }catch(e){
+    try{var m=document.getElementById('modal');if(m&&m.classList.contains('open')){m.classList.remove('open');return true;}}catch(_){}
+    return false;}
+};
+</script>
+<script>
+/* Web back navigation (2026-12-19): browser/phone back steps back one layer
+   (detail -> sub-list -> main drug list) and never leaves the app. */
+(function(){try{history.pushState({pa:1},'',location.href);}catch(e){}
+window.addEventListener('popstate',function(){try{if(window.__paBack)window.__paBack();}catch(e){}
+try{history.pushState({pa:1},'',location.href);}catch(e){}});})();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
 </body>
 </html>
