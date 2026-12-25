@@ -432,16 +432,18 @@ document.addEventListener('DOMContentLoaded',function(){window.paSyncDrawerLabel
         <div class="about">
       <h3 style="margin-top:0">حول قسم مصر</h3>
       <p><b>رابط التطبيق:</b> <a href="https://mohamedsaad225.github.io/pharmacy-assistant-prices/" target="_blank" dir="ltr">https://mohamedsaad225.github.io/pharmacy-assistant-prices/</a></p>
-      <p><b>قسم الأدوية:</b> براندات الأدوية المتداولة في السوق المصري مع مادتها الفعالة والشركة المصنعة والشكل الصيدلاني والتركيز وحجم العبوة. عدد المنتجات: <b id="aboutCount">—</b> منتجًا. <b>الأسعار بالجنيه المصري</b> ولا تظهر إلا للأصناف التي جرى التحقق من سعرها فرديًا من مصادر موثوقة؛ والصنف دون سعر موثّق يظهر «السعر غير متوفر» — لا تُعرض أسعار تقديرية أبدًا. الأسعار في مصر تتغير بقرارات التسعير الرسمية، فراجع السعر الحالي دائمًا.</p>
+      <p><b>قسم الأدوية:</b> براندات الأدوية المتداولة في السوق المصري مع مادتها الفعالة والشركة المصنعة والشكل الصيدلاني والتركيز وحجم العبوة. عدد المنتجات: <b id="aboutCount">—</b> منتجًا. <b>الأسعار بالجنيه المصري</b> ولا تظهر إلا للأصناف التي جرى التحقق من سعرها فرديًا من مصادر موثوقة؛ والصنف دون سعر موثّق يظهر «السعر غير معروف» — لا تُعرض أسعار تقديرية أبدًا. الأسعار في مصر تتغير بقرارات التسعير الرسمية، فراجع السعر الحالي دائمًا.</p>
       <p><b>البدائل:</b> في صفحة كل صنف تظهر البراندات الأخرى بنفس المادة الفعالة والتركيز مرتبة بالسعر تصاعديًا (الأصناف ذات السعر الموثق أولًا) مع تمييز الأرخص.</p>
       <p><b>قسم الجرعات:</b> نفس حاسبة جرعات الأطفال بالوزن والعمر الخاصة بقسم السعودية (القواعد بالمادة الفعالة)، لكن اختيار البراند هنا من البراندات المصرية المسجلة في هذا القسم، وتستخدم الحاسبة تركيز المنتج المصري نفسه لحساب الملليلتر للشراب والمعلق، مع تطبيق الحدود القصوى الآمنة وحظر الحساب دون الحد الأدنى للعمر، وتقدير الوزن من العمر بمعادلات APLS مع كتابة «وزن تقديري من العمر» على النتيجة عند استخدامه. <b>نشرة المنتج والطبيب المعالج هما المرجع دائمًا.</b></p>
       <p><b>قسم التداخلات:</b> نفس فاحص التداخلات بقاعدة القواعد الموثقة داخل التطبيق (القواعد بالمادة الفعالة والفئات الدوائية) — وتظهر التداخلات المهمة أيضًا داخل صفحة كل دواء مصري. <b>عدم ظهور تداخل بين دواءين لا يعني أن الجمع بينهما آمن</b> — يعني فقط أنه غير موثّق في قاعدة هذا التطبيق؛ راجع دائمًا مصدر تداخلات متخصصًا والنشرة الداخلية.</p>
       <p><b>قسم الحمل والرضاعة (جديد):</b> مرجع سريع بالمادة الفعالة — اكتب اسم البراند أو المادة الفعالة فيظهر حكم الاستخدام في الحمل وحكم الاستخدام أثناء الرضاعة، موثقًا من نشرات الأدوية المعتمدة (FDA) وقاعدة LactMed. المادة غير المدرجة تظهر بتنبيه «لا توجد بيانات مؤكدة» ولا تُعرض أبدًا كآمنة. <b>هذا مرجع سريع فقط والقرار النهائي للطبيب المعالج.</b> ويمكن توسيع بيانات هذا القسم عبر زر تحديث بيانات مصر (قسم «pregnancy» داخل ملف egypt.json) دون إصدار نسخة جديدة.</p>
-      <p><b>قسم التجميل:</b> منتجات عناية بالبشرة من براندات عالمية ومحلية تباع في الصيدليات المصرية (<b id="aboutCosCount">—</b> منتجًا) مع مادتها الفعالة واستخدامها؛ الأسعار بالجنيه المصري موثّقة من مصادر صيدليات مصرية حيثما توفرت، والمنتج دون سعر موثّق يظهر «السعر غير متوفر».</p>
+      <p><b>قسم التجميل:</b> منتجات عناية بالبشرة من براندات عالمية ومحلية تباع في الصيدليات المصرية (<b id="aboutCosCount">—</b> منتجًا) مع مادتها الفعالة واستخدامها؛ الأسعار بالجنيه المصري موثّقة من مصادر موثوقة حيثما توفرت، والمنتج دون سعر موثّق يظهر «السعر غير معروف».</p>
       <p><b>تحديث البيانات والأسعار أونلاين:</b> آخر تحديث لبيانات الأدوية: <b id="egDataUpdLbl">—</b> • آخر تحديث لبيانات التجميل: <b id="egCosUpdLbl">—</b>. البيانات المدمجة في التطبيق تبقى هي الأساس عند عدم توفر اتصال؛ وعند توفر إنترنت يمكنك جلب أحدث الأسعار والأصناف المنشورة لقسم مصر من مستودع البيانات — أي فشل في الاتصال لا يغيّر أي شيء معروض.</p>
       <p><button class="calcbtn" id="egUpdBtn" onclick="checkEgyptUpdate(true)">🔄 تحديث البيانات والأسعار</button></p>
       <p><button class="calcbtn" style="background:var(--input);color:#c0392b;border:1.5px solid #c0392b" onclick="paResetLocalData()">↺ إعادة تعيين البيانات المنزلة (الرجوع للمدمجة)</button></p>
       <div class="note" id="egUpdStatus"></div>
+      <p><b>التراخيص والمصادر:</b> جزء من بيانات أدوية مصر مأخوذ من مجموعة بيانات eg-drugs بواسطة Mahmoud Mohamed، المرخصة بموجب <span dir="ltr">Creative Commons Attribution 4.0 International (CC BY 4.0)</span> — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" dir="ltr">creativecommons.org/licenses/by/4.0</a> — وقد جرى تنقيحها وفلترتها ودمجها مع بيانات التطبيق، ولا تُعرض أسعارها غير المؤكدة.</p>
+      <p dir="ltr" style="text-align:left"><b>Licences &amp; sources:</b> Part of the Egypt medicines data is taken from the eg-drugs dataset by Mahmoud Mohamed, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ — filtered and merged into the app data; its unconfirmed prices are not shown.</p>
       <p class="note">هذا التطبيق مرجع معلوماتي سريع ولا يغني عن النشرة الداخلية للمنتج ولا عن قرار الطبيب أو الصيدلي المختص.</p>
       <p class="sig" dir="ltr">Designed by Dr. Mohamed Saad</p>
     </div>
@@ -496,7 +498,7 @@ const PAGE=40;
    fetch changes NOTHING, and this mechanism never touches the Saudi partition. */
 const EG_DATA_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/egypt.json';
 const EG_COS_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/egypt-cosmetics.json';
-const BUNDLED_EG_DATE='2026-12-23';
+const BUNDLED_EG_DATE='2026-12-25';
 let EG_DATA_DATE=BUNDLED_EG_DATE, EG_STORED_RECORDS=null;
 try{const _eu=JSON.parse(localStorage.getItem('egypt_data_update_v1')||'null');if(_eu&&paValidUpdDate(_eu.date)&&Array.isArray(_eu.records)&&_eu.records.length>=645&&String(_eu.date)>EG_DATA_DATE){EG_DATA_DATE=String(_eu.date);EG_STORED_RECORDS=_eu.records;}}catch(e){}
 let EG_COS_DATE=BUNDLED_EG_DATE, EG_STORED_COS=null;
@@ -515,7 +517,7 @@ function paIsEn(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){re
    dates/sizes; the app-update dialog reads app.version/app.versionCode
    (or latestVersion/latestVersionCode) from that same manifest when the
    publisher adds them, and stays silent otherwise/offline. */
-const PA_APP_VERSION='3.5.7',PA_APP_VERSION_CODE=93;
+const PA_APP_VERSION='3.6.0',PA_APP_VERSION_CODE=94;
 function paValidUpdDate(s){
   if(!s)return null;
   const t=Date.parse(String(s).trim().replace(' ','T'));
@@ -531,8 +533,8 @@ function paVerCmp(a,b){
   const pb=String(b).split(/[^0-9]+/).filter(Boolean).map(Number);
   for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}
   return 0;}
-let _paUpdShown=false;
-window.paCloseAppUpdate=function(){const o=document.getElementById('paAppUpd');if(o)o.remove();};
+let _paUpdShown=false,_paUpdForced=false;
+window.paCloseAppUpdate=function(){if(_paUpdForced)return;const o=document.getElementById('paAppUpd');if(o)o.remove();};
 window.paOpenPlayUpdate=function(){window.open('https://play.google.com/store/apps/details?id=com.saudidrugindex.app','_blank');};
 function paMaybeAppUpdate(man){
   try{
@@ -540,23 +542,27 @@ function paMaybeAppUpdate(man){
     const app=(man.app&&typeof man.app==='object')?man.app:{};
     const rv=app.version||app.versionName||man.latestVersion||man.appVersion||null;
     const rc=parseInt(app.versionCode||man.latestVersionCode||man.appVersionCode||'',10);
+    const diff=(!isNaN(rc)&&rc>0)?(rc-PA_APP_VERSION_CODE):null;
     let newer=false;
-    if(!isNaN(rc)&&rc>0)newer=rc>PA_APP_VERSION_CODE;
+    if(diff!==null)newer=diff>0;
     else if(rv)newer=paVerCmp(rv,PA_APP_VERSION)>0;
     if(!newer)return;
+    /* Mohamed 2026-12-25: >3 versions behind = forced update, no Later. */
+    _paUpdForced=(diff!==null&&diff>3);
     _paUpdShown=true;
     const en=paIsEn();
     const ov=document.createElement('div');ov.id='paAppUpd';ov.className='modal open';
-    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');if(_paUpdForced)ov.dataset.forced='1';
     ov.innerHTML='<div class="sheet" style="max-width:480px;margin:auto;border-radius:16px">'
       +'<h3 style="margin-top:0">'+(en?'⬆️ A new app version is available':'⬆️ فيه نسخة أحدث من التطبيق')+'</h3>'
       +'<p>'+(en?('Version <b dir="ltr">'+String(rv||rc)+'</b> is available on Google Play. You are on <b dir="ltr">'+PA_APP_VERSION+'</b>.')
                 :('النسخة <b dir="ltr">'+String(rv||rc)+'</b> متاحة على Google Play، وانت على <b dir="ltr">'+PA_APP_VERSION+'</b>.'))+'</p>'
+      +(_paUpdForced?('<p>'+(en?'This update is required to continue using the app.':'التحديث ده إجباري عشان تكمل استخدام التطبيق.')+'</p>'):'')
       +'<div style="display:flex;gap:10px;margin-top:14px">'
       +'<button class="calcbtn" style="flex:1" onclick="paOpenPlayUpdate()">'+(en?'Update':'تحديث')+'</button>'
-      +'<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseAppUpdate()">'+(en?'Later':'لاحقًا')+'</button>'
+      +(_paUpdForced?'':('<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseAppUpdate()">'+(en?'Later':'لاحقًا')+'</button>'))
       +'</div></div>';
-    ov.addEventListener('click',function(e){if(e.target===ov)paCloseAppUpdate();});
+    ov.addEventListener('click',function(e){if(e.target===ov&&!_paUpdForced)paCloseAppUpdate();});
     document.body.appendChild(ov);
   }catch(e){}}
 /* Reset downloaded data overlays (both partitions) back to the bundled
@@ -634,7 +640,7 @@ function fmtUpdDate(s){
   return out;}
 
 try{const _ep=JSON.parse(localStorage.getItem('egypt_preg_update_v1')||'null');if(_ep&&paValidUpdDate(_ep.date)&&validPregMap(_ep.entries)){EG_PREG_DATE=String(_ep.date);EG_STORED_PREG=_ep.entries;}}catch(e){}
-function egDateLbl(d){var en=false;try{en=localStorage.getItem('pa_lang')==='en';}catch(e){}return d===BUNDLED_EG_DATE?(en?'23 December 2026 (data bundled in the app)':'23 ديسمبر 2026 (البيانات المدمجة في التطبيق)'):fmtUpdDate(d);}
+function egDateLbl(d){var en=false;try{en=localStorage.getItem('pa_lang')==='en';}catch(e){}return d===BUNDLED_EG_DATE?(en?'25 December 2026 (data bundled in the app)':'25 ديسمبر 2026 (البيانات المدمجة في التطبيق)'):fmtUpdDate(d);}
 function refreshEgLabels(){const a=$('egDataUpdLbl');if(a)a.textContent=egDateLbl(EG_DATA_DATE);const b=$('egCosUpdLbl');if(b)b.textContent=egDateLbl(EG_COS_DATE);}
 /* Strict shape validation for downloaded Egypt files: a file that fails validation is
    rejected wholesale and the current data stays untouched. */
@@ -790,7 +796,7 @@ function pvOf(r){const p=priceOf(r);return p==null?1e12:p;}
 function fmtP(x){return (Math.round(x*100)/100).toString();}
 function priceHtml(r){
   const p=priceOf(r);
-  if(p===null)return '<span class="noprice">السعر غير متوفر</span>';
+  if(p===null)return '<span class="noprice">السعر غير معروف</span>';
   return '<span class="price">'+esc(fmtP(p))+' ج.م</span>';
 }
 function packOf(r){const p=[];if(r['Package Size'])p.push(r['Package Size']);else if(r['Pack Description'])p.push(r['Pack Description']);return p.join(' · ');}
@@ -902,7 +908,7 @@ function openDrug(i){
   ORDER.forEach(k=>{
     if(k==='Price (EGP)'){
       const p=priceOf(r);
-      rows+=`<tr><td class="k">${FLBL[k]}</td><td>${p!=null?'<b>'+esc(fmtP(p))+' ج.م</b>':'<span class="noprice">السعر غير متوفر</span>'}</td></tr>`;
+      rows+=`<tr><td class="k">${FLBL[k]}</td><td>${p!=null?'<b>'+esc(fmtP(p))+' ج.م</b>':'<span class="noprice">السعر غير معروف</span>'}</td></tr>`;
       return;}
     if(k==='Price Source'||k==='Price Date Checked'){if(priceOf(r)==null)return;}
     if(r[k])rows+=`<tr><td class="k">${FLBL[k]||k}</td><td>${esc(r[k])}</td></tr>`;});
@@ -1035,7 +1041,7 @@ function renderCos(more){
       ${c.price?`<div class="cprice">${fmtP(c.price)} ج.م</div>`:''}</div>
       ${c.actives&&String(c.actives).trim()?`<div class="cact">المادة الفعالة: ${esc(c.actives)}</div>`:''}
       ${c.use&&String(c.use).trim()?`<div class="meta" style="color:var(--ink)">${esc(c.use)}</div>`:''}
-      ${c.price?'':`<div class="meta"><span class="noprice">السعر غير متوفر</span> — تحقق من الصيدلية</div>`}
+      ${c.price?'':`<div class="meta"><span class="noprice">السعر غير معروف</span> — تحقق من الصيدلية</div>`}
     </div>`;});
   $('clist').insertAdjacentHTML('beforeend',html||(cosShownN===0?'<div class="loading">لا توجد نتائج مطابقة</div>':''));
   const mb=$('cmore');if(mb)mb.classList.toggle('hidden',cosShownN>=cosShown.length);}
@@ -1317,7 +1323,7 @@ function doseProdsHtml(key){
   const sorted=idxs.slice().sort((a,b)=>pvOf(DRUGS[a])-pvOf(DRUGS[b]));
   const CAP=40;
   let h='<div class="secttl" style="margin-top:14px">💊 المنتجات المسجلة بهذه المادة ('+idxs.length+') — مرتبة بالسعر تصاعديًا (الأصناف ذات السعر الموثّق أولًا)، واضغط أي منتج لعرض تفاصيله كاملة:</div>';
-  h+=sorted.slice(0,CAP).map(i=>{const r=DRUGS[i];return '<div class="altrow" onclick="openDrug('+i+')"><div><div class="an">'+esc(r['Drug Name'])+'</div><div class="am">'+esc(strengthOf(r))+' • '+esc(r['Dosage Form']||'')+(packOf(r)?' • '+esc(packOf(r)):'')+'</div></div><div class="price" style="font-size:14px">'+(priceOf(r)!=null?fmtP(priceOf(r))+' ج.م':'السعر غير متوفر')+'</div></div>';}).join('');
+  h+=sorted.slice(0,CAP).map(i=>{const r=DRUGS[i];return '<div class="altrow" onclick="openDrug('+i+')"><div><div class="an">'+esc(r['Drug Name'])+'</div><div class="am">'+esc(strengthOf(r))+' • '+esc(r['Dosage Form']||'')+(packOf(r)?' • '+esc(packOf(r)):'')+'</div></div><div class="price" style="font-size:14px">'+(priceOf(r)!=null?fmtP(priceOf(r))+' ج.م':'السعر غير معروف')+'</div></div>';}).join('');
   if(idxs.length>CAP)h+='<p class="note">يُعرض أول '+CAP+' منتجًا (الأرخص) من أصل '+idxs.length+' — للاطلاع على الباقي ابحث باسم المنتج في تبويب «الأدوية».</p>';
   return h;}
 function aplsEst(ageM){
@@ -1411,7 +1417,7 @@ function altHtml(i){
     forms[f].forEach(j=>{
       if(shownC>=CAP)return;shownC++;
       const a=DRUGS[j];
-      rowsHtml+='<div class="altrow" onclick="openDrug('+j+')"><div><div class="an">'+esc(a['Drug Name'])+(j===cheapest?'<span class="cheap">⭐ الأرخص</span>':'')+'</div><div class="am">'+esc(a['Manufacturing Company']||'')+' • '+esc(packOf(a)||'')+'</div></div><div class="price" style="font-size:14px">'+(priceOf(a)!=null?fmtP(priceOf(a))+' ج.م':'السعر غير متوفر')+'</div></div>';});});
+      rowsHtml+='<div class="altrow" onclick="openDrug('+j+')"><div><div class="an">'+esc(a['Drug Name'])+(j===cheapest?'<span class="cheap">⭐ الأرخص</span>':'')+'</div><div class="am">'+esc(a['Manufacturing Company']||'')+' • '+esc(packOf(a)||'')+'</div></div><div class="price" style="font-size:14px">'+(priceOf(a)!=null?fmtP(priceOf(a))+' ج.م':'السعر غير معروف')+'</div></div>';});});
   let h='<div class="secttl" style="margin-top:16px">🔄 بدائل بنفس المادة الفعالة والتركيز ('+group.length+') — مرتبة بالسعر تصاعديًا (ذات السعر الموثّق أولًا):</div>'+rowsHtml;
   if(group.length>CAP)h+='<p class="note">يُعرض أول '+CAP+' بديلًا من أصل '+group.length+' — جميعها بنفس المادة الفعالة والتركيز.</p>';
   return h;}
@@ -2094,7 +2100,7 @@ var PA_EN=[
 ['ظروف التخزين (حسب التسجيل)','Storage conditions (as registered)'],['مدة الصلاحية (شهر)','Shelf life (months)'],
 ['كود ATC الرئيسي','Main ATC code'],['كود ATC الفرعي','Sub ATC code'],['الباركود (GTIN)','Barcode (GTIN)'],['الباركود','Barcode'],
 ['مصدر السعر','Price source'],['تاريخ التحقق من السعر','Price checked date'],['وصف العبوة','Pack description'],
-['السعر غير متوفر','Price unavailable'],['ر.س','SAR'],['ج.م','EGP'],['الأرخص','Cheapest'],
+['السعر غير معروف','Price unavailable'],['ر.س','SAR'],['ج.م','EGP'],['الأرخص','Cheapest'],
 ['قسم الأدوية:','Drugs section:'],['قسم التجميل:','Cosmetics section:'],['قسم الجرعات:','Dosing section:'],
 ['قسم التداخلات:','Interactions section:'],['البدائل:','Alternatives:'],['صور العبوات:','Pack photos:'],
 ['آخر تحديث للأسعار:','Last price update:'],['آخر تحديث للبيانات:','Last data update:'],
@@ -2359,7 +2365,7 @@ window.__paBack=function(){
   function vis(el){try{return !!el&&el.classList.contains('open')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';}catch(e){return !!el&&el.classList.contains('open');}}
   try{
     var upd=document.getElementById('paAppUpd');
-    if(upd){upd.remove();return true;}
+    if(upd){if(upd.dataset&&upd.dataset.forced==='1')return true;upd.remove();return true;}
     var modal=document.getElementById('modal');
     if(vis(modal)){modal.classList.remove('open');return true;}
     var hist=document.getElementById('paHistModal');
@@ -2450,7 +2456,7 @@ if(typeof _paOpenDrug==='function'){
 function openCos(idx){
   var c=(typeof cosShown!=='undefined')?cosShown[idx]:null;if(!c)return;
   var eg=/eg\.html/.test(location.pathname);
-  var price=c.price?(eg?fmtP(c.price)+' ج.م':Number(c.price).toFixed(2)+' ر.س'):'السعر غير متوفر';
+  var price=c.price?(eg?fmtP(c.price)+' ج.م':Number(c.price).toFixed(2)+' ر.س'):'السعر غير معروف';
   var rows='';
   function row(k,v){if(v)rows+='<tr><td class="k">'+k+'</td><td>'+esc(v)+'</td></tr>';}
   row('البراند',c.brand);row('الحجم',c.size);row('السعر',price);

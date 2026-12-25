@@ -441,6 +441,8 @@ document.addEventListener('DOMContentLoaded',function(){window.paSyncDrawerLabel
       <p><b>قسم التداخلات:</b> فاحص تداخلات بالمواد الفعالة (تختار المادة الفعالة نفسها لا اسم البراند) يعتمد على قاعدة قواعد موثقة داخل التطبيق (تداخلات مباشرة بين المواد الفعالة وقواعد على مستوى الفئات الدوائية كاملة) تغطي التداخلات الأشهر والأخطر عند الكاونتر. <b>عدم ظهور تداخل بين دواءين لا يعني أن الجمع بينهما آمن</b> — يعني فقط أنه غير موثّق في قاعدة هذا التطبيق؛ راجع دائمًا مصدر تداخلات متخصصًا والنشرة الداخلية.</p>
       <p><b>قسم الحمل والرضاعة (جديد):</b> مرجع سريع بالمادة الفعالة — اكتب اسم البراند أو المادة الفعالة فيظهر حكم الاستخدام في الحمل وحكم الاستخدام أثناء الرضاعة، موثقًا من نشرات الأدوية المعتمدة (FDA) وقاعدة LactMed. المادة غير المدرجة تظهر بتنبيه «لا توجد بيانات مؤكدة» ولا تُعرض أبدًا كآمنة. <b>هذا مرجع سريع فقط والقرار النهائي للطبيب المعالج.</b> ويمكن توسيع بيانات هذا القسم عبر زر التحديث دون إصدار نسخة جديدة من التطبيق.</p>
       <p><b>صور العبوات:</b> تتوفر صور عبوات لأشهر المنتجات مبيعًا  وتظهر في صفحة المنتج؛ قد يختلف شكل العبوة حسب الدفعة والسوق، والبيانات المسجلة في الجدول هي المرجع.</p>
+      <p><b>التراخيص والمصادر:</b> جزء من بيانات أدوية مصر مأخوذ من مجموعة بيانات eg-drugs بواسطة Mahmoud Mohamed، المرخصة بموجب <span dir="ltr">Creative Commons Attribution 4.0 International (CC BY 4.0)</span> — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" dir="ltr">creativecommons.org/licenses/by/4.0</a> — وقد جرى تنقيحها وفلترتها ودمجها مع بيانات التطبيق، ولا تُعرض أسعارها غير المؤكدة.</p>
+      <p dir="ltr" style="text-align:left"><b>Licences &amp; sources:</b> Part of the Egypt medicines data is taken from the eg-drugs dataset by Mahmoud Mohamed, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ — filtered and merged into the app data; its unconfirmed prices are not shown.</p>
       <p class="note">هذا التطبيق مرجع معلوماتي سريع ولا يغني عن النشرة الداخلية للمنتج ولا عن قرار الطبيب أو الصيدلي المختص.</p>
       <p class="sig" dir="ltr">Designed by Dr. Mohamed Saad</p>
     </div>
@@ -510,7 +512,7 @@ function paIsEn(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){re
    dates/sizes; the app-update dialog reads app.version/app.versionCode
    (or latestVersion/latestVersionCode) from that same manifest when the
    publisher adds them, and stays silent otherwise/offline. */
-const PA_APP_VERSION='3.5.7',PA_APP_VERSION_CODE=93;
+const PA_APP_VERSION='3.6.0',PA_APP_VERSION_CODE=94;
 function paValidUpdDate(s){
   if(!s)return null;
   const t=Date.parse(String(s).trim().replace(' ','T'));
@@ -526,8 +528,8 @@ function paVerCmp(a,b){
   const pb=String(b).split(/[^0-9]+/).filter(Boolean).map(Number);
   for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}
   return 0;}
-let _paUpdShown=false;
-window.paCloseAppUpdate=function(){const o=document.getElementById('paAppUpd');if(o)o.remove();};
+let _paUpdShown=false,_paUpdForced=false;
+window.paCloseAppUpdate=function(){if(_paUpdForced)return;const o=document.getElementById('paAppUpd');if(o)o.remove();};
 window.paOpenPlayUpdate=function(){window.open('https://play.google.com/store/apps/details?id=com.saudidrugindex.app','_blank');};
 function paMaybeAppUpdate(man){
   try{
@@ -535,23 +537,27 @@ function paMaybeAppUpdate(man){
     const app=(man.app&&typeof man.app==='object')?man.app:{};
     const rv=app.version||app.versionName||man.latestVersion||man.appVersion||null;
     const rc=parseInt(app.versionCode||man.latestVersionCode||man.appVersionCode||'',10);
+    const diff=(!isNaN(rc)&&rc>0)?(rc-PA_APP_VERSION_CODE):null;
     let newer=false;
-    if(!isNaN(rc)&&rc>0)newer=rc>PA_APP_VERSION_CODE;
+    if(diff!==null)newer=diff>0;
     else if(rv)newer=paVerCmp(rv,PA_APP_VERSION)>0;
     if(!newer)return;
+    /* Mohamed 2026-12-25: >3 versions behind = forced update, no Later. */
+    _paUpdForced=(diff!==null&&diff>3);
     _paUpdShown=true;
     const en=paIsEn();
     const ov=document.createElement('div');ov.id='paAppUpd';ov.className='modal open';
-    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');if(_paUpdForced)ov.dataset.forced='1';
     ov.innerHTML='<div class="sheet" style="max-width:480px;margin:auto;border-radius:16px">'
       +'<h3 style="margin-top:0">'+(en?'⬆️ A new app version is available':'⬆️ فيه نسخة أحدث من التطبيق')+'</h3>'
       +'<p>'+(en?('Version <b dir="ltr">'+String(rv||rc)+'</b> is available on Google Play. You are on <b dir="ltr">'+PA_APP_VERSION+'</b>.')
                 :('النسخة <b dir="ltr">'+String(rv||rc)+'</b> متاحة على Google Play، وانت على <b dir="ltr">'+PA_APP_VERSION+'</b>.'))+'</p>'
+      +(_paUpdForced?('<p>'+(en?'This update is required to continue using the app.':'التحديث ده إجباري عشان تكمل استخدام التطبيق.')+'</p>'):'')
       +'<div style="display:flex;gap:10px;margin-top:14px">'
       +'<button class="calcbtn" style="flex:1" onclick="paOpenPlayUpdate()">'+(en?'Update':'تحديث')+'</button>'
-      +'<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseAppUpdate()">'+(en?'Later':'لاحقًا')+'</button>'
+      +(_paUpdForced?'':('<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseAppUpdate()">'+(en?'Later':'لاحقًا')+'</button>'))
       +'</div></div>';
-    ov.addEventListener('click',function(e){if(e.target===ov)paCloseAppUpdate();});
+    ov.addEventListener('click',function(e){if(e.target===ov&&!_paUpdForced)paCloseAppUpdate();});
     document.body.appendChild(ov);
   }catch(e){}}
 /* Reset downloaded data overlays (both partitions) back to the bundled
@@ -2392,7 +2398,7 @@ window.__paBack=function(){
   function vis(el){try{return !!el&&el.classList.contains('open')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';}catch(e){return !!el&&el.classList.contains('open');}}
   try{
     var upd=document.getElementById('paAppUpd');
-    if(upd){upd.remove();return true;}
+    if(upd){if(upd.dataset&&upd.dataset.forced==='1')return true;upd.remove();return true;}
     var modal=document.getElementById('modal');
     if(vis(modal)){modal.classList.remove('open');return true;}
     var hist=document.getElementById('paHistModal');

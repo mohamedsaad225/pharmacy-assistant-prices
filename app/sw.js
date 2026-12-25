@@ -1,4 +1,4 @@
-const C='pa-web-v3.5.7';
+const C='pa-web-v3.6.0';
 const CORE=['./','index.html','sa.html','eg.html','manifest.webmanifest','icon.png','zxing.min.js','drugs_full.json','briefs.json','cosmetics.json','dosing.json','egypt.json','egypt-cosmetics.json','gtin.json','interactions.json','monographs.json','photos.json','pregnancy.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
