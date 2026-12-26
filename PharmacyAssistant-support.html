@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ادعم تطوير مساعد الصيدلي</title>
+<style>*{box-sizing:border-box;margin:0}body{font-family:system-ui,Tahoma,Arial,sans-serif;background:#eef5f2;color:#123b33;padding:18px 14px 36px}.wrap{max-width:520px;margin:auto}.hero{background:linear-gradient(160deg,#0b5d4e,#08483c);color:#fff;border-radius:22px;padding:28px 20px;text-align:center}.hero .logo{font-size:52px}.hero h1{font-size:26px;margin:10px 0}.hero p{line-height:1.9;color:#d9f0e8}.card{background:#fff;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 4px 16px rgba(8,72,60,.08)}.niya{background:#e7f4ef;border:1px solid #bfe3d5;color:#0b5d4e;font-weight:700;text-align:center;font-size:18px;padding:14px;border-radius:14px}.label{font-weight:700;margin-bottom:8px}.num{direction:ltr;text-align:center;font-size:21px;font-weight:800;background:#f4faf7;border:2px dashed #9fd0bf;border-radius:14px;padding:14px 8px;word-break:break-all}button{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit}.copy{background:#0b5d4e;color:#fff}.share{background:#f2b705;color:#3a2c00;margin-top:0}.note{text-align:center;color:#5b7a71;line-height:1.9;margin-top:18px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:#123b33;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;transition:.25s}.toast.show{transform:translate(-50%,0)}</style></head>
+<body><div class="wrap">
+<div class="hero"><div class="logo">💊</div><h1>ادعم تطوير مساعد الصيدلي 🤲</h1><p>التطبيق مجاني وبدون إعلانات. دعم تطوير التطبيق بيساعدنا نطوّره ونحدّث بياناته ونخليه يوصل لصيادلة أكتر.</p></div>
+<div class="card"><div class="niya">وجزء منه بيطلع لوجه الله تعالى.</div></div>
+<div class="card"><div class="label">🇸🇦 دعم تطوير التطبيق — حساب سعودي (آيبان)</div><div class="num">SA0330100991104329695832</div><button class="copy" onclick="copyText('SA0330100991104329695832')">📋 نسخ رقم الحساب</button></div>
+<div class="card"><div class="label">🇪🇬 دعم تطوير التطبيق — مصر (فودافون كاش أو إنستا باي)</div><div class="num">01010222663</div><button class="copy" onclick="copyText('01010222663')">📋 نسخ الرقم</button></div>
+<div class="card"><button class="share" onclick="shareApp()">📤 الدعم بالمشاركة</button></div>
+<p class="note">جزاك الله خيرًا على دعمك 🤲<br>مساعد الصيدلي — مجاني وبدون إعلانات</p></div>
+<div class="toast" id="toast">اتنسخ ✅</div>
+<script>
+var PLAY='https://play.google.com/store/apps/details?id=com.saudidrugindex.app';
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
+function copyText(x){function d(){toast('اتنسخ ✅')}if(navigator.clipboard){navigator.clipboard.writeText(x).then(d).catch(f)}else f();function f(){var a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();try{document.execCommand('copy');d()}catch(e){toast(x)}a.remove()}}
+function shareApp(){var t='🚀 مساعد الصيدلي — أكتر من 39,000 منتج من السعودية ومصر، ابحث بالاسم أو امسح الباركود، جرعات الأطفال والحمل والرضاعة والتفاعلات، وبيشتغل حتى من غير نت. مجاني وبدون إعلانات.\n📱 حمّله من Google Play:\n'+PLAY;if(navigator.share){navigator.share({title:'مساعد الصيدلي',text:t,url:PLAY}).catch(function(){})}else{copyText(t)}}
+</script></body></html>
