@@ -35,7 +35,7 @@
   nav.tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-size:calc(15px * var(--pa-fs,1));font-weight:700;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
   nav.tabs button.active{background:#fff;color:#06302e}
   main{padding:12px 12px 90px;max-width:760px;margin:0 auto}
-  .searchbox{position:sticky;top:156px;z-index:20;background:var(--bg);padding:6px 0 8px}
+  .searchbox{position:sticky;top:var(--pa-hdr-h,156px);z-index:20;background:var(--bg);padding:6px 0 8px}
   .searchbox input{width:100%;padding:13px 14px;font-size:calc(16px * var(--pa-fs,1));border:2px solid var(--teal);border-radius:12px;background:var(--input);color:var(--ink);outline:none}
   .hint{font-size:calc(12px * var(--pa-fs,1));color:var(--muted);margin:6px 2px 0}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -334,7 +334,6 @@ document.addEventListener('DOMContentLoaded',function(){window.paSyncDrawerLabel
 #paSettingsDrawer.open{transform:translateX(0)!important}
 .fontslider{touch-action:pan-x!important;height:44px!important}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <header>
@@ -427,6 +426,13 @@ document.addEventListener('DOMContentLoaded',function(){window.paSyncDrawerLabel
     </div>
     <div id="ipick2"></div>
     <div id="iresult" style="margin-top:14px"></div>
+    <div class="secttl" style="margin-top:22px">🍽️ تداخل الدواء مع الأكل:</div>
+    <div class="searchbox" style="position:static">
+      <input id="fq" type="search" placeholder="ابحث بمادة فعالة أو أكل… (warfarin، جريب فروت، ألبان)" oninput="paDeb('fq',function(){renderFood();})">
+      <div class="hint">قواعد موثقة لأشهر تداخلات الدواء مع الأكل والمشروبات. عدم ظهور قاعدة لا يعني أن الجمع آمن — راجع نشرة المنتج.</div>
+    </div>
+    <div class="count" id="fcount"></div>
+    <div id="fresult"></div>
   </section>
 
 
@@ -456,7 +462,7 @@ document.addEventListener('DOMContentLoaded',function(){window.paSyncDrawerLabel
     
         <div class="about">
       <h3 style="margin-top:0">حول قسم مصر</h3>
-      <p><b>الإصدار:</b> <span dir="ltr">v3.6.3 (97)</span></p>
+      <p><b>الإصدار:</b> <span dir="ltr">v3.6.10 (104)</span></p>
       <p><b>رابط التطبيق:</b> <a href="https://mohamedsaad225.github.io/pharmacy-assistant-prices/" target="_blank" dir="ltr">https://mohamedsaad225.github.io/pharmacy-assistant-prices/</a></p>
       <p><b>قسم الأدوية:</b> براندات الأدوية المتداولة في السوق المصري مع مادتها الفعالة والشركة المصنعة والشكل الصيدلاني والتركيز وحجم العبوة. عدد المنتجات: <b id="aboutCount">—</b> منتجًا. <b>الأسعار بالجنيه المصري</b> ولا تظهر إلا للأصناف التي جرى التحقق من سعرها فرديًا من مصادر موثوقة؛ والصنف دون سعر موثّق يظهر «السعر غير معروف» — لا تُعرض أسعار تقديرية أبدًا. الأسعار في مصر تتغير بقرارات التسعير الرسمية، فراجع السعر الحالي دائمًا.</p>
       <p><b>البدائل:</b> في صفحة كل صنف تظهر البراندات الأخرى بنفس المادة الفعالة والتركيز مرتبة بالسعر تصاعديًا (الأصناف ذات السعر الموثق أولًا) مع تمييز الأرخص.</p>
@@ -556,7 +562,7 @@ function paIsEn(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){re
    dates/sizes; the app-update dialog reads app.version/app.versionCode
    (or latestVersion/latestVersionCode) from that same manifest when the
    publisher adds them, and stays silent otherwise/offline. */
-const PA_APP_VERSION='3.6.3',PA_APP_VERSION_CODE=97;
+const PA_APP_VERSION='3.6.10',PA_APP_VERSION_CODE=104;
 function paValidUpdDate(s){
   if(!s)return null;
   const t=Date.parse(String(s).trim().replace(' ','T'));
@@ -1102,7 +1108,7 @@ async function init(){
   try{
     const [d,b,c,ds]=await Promise.all([fetch('egypt.json').then(r=>r.json()),fetch('briefs.json').then(r=>r.json()),fetch('egypt-cosmetics.json').then(r=>r.json()),fetch('dosing.json').then(r=>r.json())]);
     BRIEFS=b;DOSING=ds;
-    try{INTER=await fetch('interactions.json').then(r=>r.json());}catch(e){}
+    try{INTER=await fetch('interactions.json').then(r=>r.json());}catch(e){} try{renderFood();}catch(e){}
     try{const pj=await fetch('pregnancy.json').then(r=>r.json());PREG_BASE=validPregMap(pj&&pj.entries)||{};if(pj&&pj.aliases&&typeof pj.aliases==='object'){PREG_ALIAS={};Object.keys(pj.aliases).forEach(a=>{const v=pj.aliases[a];PREG_ALIAS[a]=Array.isArray(v)?v:[v];});}}catch(e){}
     PREG_OVR=validPregMap(EG_STORED_PREG)||{};
     applyPreg();
@@ -1532,8 +1538,38 @@ function interDetailHtml(r){
   ings.forEach(ing=>{
     const list=ingInteractions(ing);if(!list.length)return;
     blocks+='<div class="dosebox"><h3>'+esc(ing)+'</h3>'+list.map(o=>'<p><span class="'+(o.sev==='avoid'?'sevA':'sevC')+'">'+(o.sev==='avoid'?'تجنّب':'حذر')+'</span> <b>مع:</b> '+partnerLbl(o.partner)+(o.viaClass?' <span class="note">(قاعدة فئة: '+esc(INTER.classNames[o.viaClass.slice(6)]||'')+')</span>':'')+'<br>'+esc(o.txt)+'</p>').join('')+'</div>';});
+  const food=foodHtmlForIngs(ings);
+  if(!blocks)return food;
+  return '<div class="secttl" style="margin-top:16px">🔁 تداخلات مهمة موثقة في قاعدة التطبيق (مرجع سريع — ليست قائمة شاملة):</div>'+blocks+food;}
+
+/* ---------- drug-food interactions (v3.6.10) ---------- */
+function foodRulesFor(ing){
+  const toks=tokensFor(ing);
+  const list=(INTER.food||[]).filter(r=>toks.has(r.a));
+  /* exact-active rule wins over a class rule about the same food */
+  return list.filter(r=>r.a===ing||!list.some(x=>x.a===ing&&
+    x.foodEn.split(' ').some(w=>w.length>3&&r.foodEn.split(' ').includes(w))));}
+function foodRuleHtml(r,ing){
+  const sev=r.sev==='avoid'?['sevA','تجنّب']:r.sev==='info'?['sevC','معلومة مهمة']:['sevC','حذر ومراقبة'];
+  const who=ing?('<b dir="ltr">'+esc(ing)+'</b>'):('<b>'+esc(r.a.startsWith('class:')?(INTER.classNames[r.a.slice(6)]||r.a):r.a)+'</b>');
+  return '<p style="margin:7px 0"><span class="'+sev[0]+'">'+sev[1]+'</span> '+who+' × <b>'+esc(r.food)+'</b><br>'+esc(r.txt)+'<br><b>الإجراء:</b> '+esc(r.act)+(r.src?'<br><span class="note">المصدر: '+esc(r.src)+'</span>':'')+'</p>';}
+function foodHtmlForIngs(ings){
+  let blocks='';
+  (ings||[]).forEach(ing=>{
+    const list=foodRulesFor(ing);if(!list.length)return;
+    blocks+='<div class="dosebox"><h3>'+esc(ing)+'</h3>'+list.map(r=>foodRuleHtml(r,ing)).join('')+'</div>';});
   if(!blocks)return '';
-  return '<div class="secttl" style="margin-top:16px">🔁 تداخلات مهمة موثقة في قاعدة التطبيق (مرجع سريع — ليست قائمة شاملة):</div>'+blocks;}
+  return '<div class="secttl" style="margin-top:16px">🍽️ تداخل مع الأكل موثّق في قاعدة التطبيق (مرجع سريع — ليست قائمة شاملة):</div>'+blocks;}
+function renderFood(){
+  const box=$('fresult');if(!box)return;
+  const q=norm(($('fq')||{}).value||'');
+  let list=(INTER.food||[]).slice();
+  if(q)list=list.filter(r=>qMatch(norm(r.a+' '+r.food+' '+r.foodEn+' '+r.txt),q)||
+    Object.keys(INTER.classes||{}).some(k=>qMatch(norm(k),q)&&foodRulesFor(k).includes(r)));
+  const c=$('fcount');if(c)c.textContent=list.length?('القواعد: '+list.length):'';
+  box.innerHTML=list.length?list.map(r=>'<div class="dosebox">'+foodRuleHtml(r,null)+'</div>').join('')
+    :'<div class="loading">لا توجد قاعدة تداخل مع الأكل مطابقة في قاعدة التطبيق — هذا لا يعني أن الجمع آمن، راجع نشرة المنتج.</div>';}
+
 function buildIngList(){
   const st=new Set();
   Object.keys(INTER.classes||{}).forEach(k=>st.add(k));
@@ -1623,7 +1659,8 @@ function checkInter(){
   if(avoid.length)h+='<div class="ebox"><b>🔴 تداخلات خطيرة موثقة:</b>'+avoid.map(render).join('')+'</div>';
   if(caution.length)h+='<div class="wbox"><b>🟠 تداخلات تستدعي الحذر والمراقبة:</b>'+caution.map(render).join('')+'</div>';
   if(!avoid.length&&!caution.length&&!dups.length)h+='<div class="dosebox"><p style="font-size:14.5px">لا يوجد تداخل موثّق في قاعدة بيانات التطبيق بين <b dir="ltr">'+esc(A)+'</b> و<b dir="ltr">'+esc(B)+'</b>.</p><p class="note">هذا لا يعني بالضرورة أن الجمع آمن تمامًا — القاعدة تغطي التداخلات الأشهر للمواد والفئات الشائعة فقط. راجع مصدر تداخلات متخصص أو النشرة الداخلية قبل الصرف.</p></div>';
-  box.innerHTML='<button class="favtoggle" onclick="this.parentNode.classList.toggle(\'open\')"><span>⭐ المفضلة والتاريخ</span><span class="arr">▾</span></button><div class="favbody">'+h+'</div>';}
+  h+=foodHtmlForIngs([A,B]);
+    box.innerHTML='<button class="favtoggle" onclick="this.parentNode.classList.toggle(\'open\')"><span>⭐ المفضلة والتاريخ</span><span class="arr">▾</span></button><div class="favbody">'+h+'</div>';}
 function updateCosUI(){
   const bsel=document.querySelector('#brandChips .chip.active');
   const bf=bsel?bsel.dataset.brand:'';
@@ -2448,19 +2485,20 @@ else paBindSettings();
       <div class="dhead"><span id="paSetTitle">⚙️ الإعدادات</span><button class="x" aria-label="إغلاق" title="إغلاق" onclick="closeDrawers()">✕</button></div>
       <div class="setrow"><div class="secttl" id="paSetCountry">الدولة</div>
         <div class="seg"><button id="paCountryEG" class="active" data-pa-country="EG" onclick="paGoCountry('EG')">🇪🇬 مصر</button><button id="paCountrySA" data-pa-country="SA" onclick="paGoCountry('SA')">🇸🇦 السعودية</button></div></div>
-      <div class="setrow"><div class="secttl" id="paSetLang">🌐 لغة التطبيق</div>
+      <div class="setrow btnrow"><div class="secttl" id="paSetLang">🌐 لغة التطبيق</div>
         <div class="seg"><button id="paLangAr" data-pa-lang="ar" onclick="paSetLang('ar')">العربية</button><button id="paLangEn" dir="ltr" data-pa-lang="en" onclick="paSetLang('en')">English</button></div></div>
-      <div class="setrow"><div class="secttl" id="paSetTheme">الوضع الفاتح / الداكن</div>
+      <div class="setrow btnrow"><div class="secttl" id="paSetTheme">الوضع الفاتح / الداكن</div>
         <div class="seg"><button id="paThemeDay" data-pa-theme="light" onclick="paSetTheme(true)">☀️ الوضع الفاتح</button><button id="paThemeDark" data-pa-theme="dark" onclick="paSetTheme(false)">🌙 الوضع الداكن</button></div></div>
-      <div class="setrow"><div class="secttl" id="paSetFont">حجم الخط</div>
+      <div class="setrow btnrow"><div class="secttl" id="paSetFont">حجم الخط</div>
         <div dir="ltr" style="display:flex;align-items:center;gap:8px"><button type="button" class="fontbtn" aria-label="A-" onclick="paFontStep(-0.1)">A-</button><input class="fontslider" id="paFontSlider" type="range" dir="ltr" min="0.85" max="1.4" step="0.05" value="1" aria-label="حجم الخط" style="flex:1" oninput="window.paSetFontScale(this.value)" onchange="window.paSetFontScale(this.value)"><button type="button" class="fontbtn" aria-label="A+" onclick="paFontStep(0.1)">A+</button></div>
         <div class="fontends" style="justify-content:center"><span class="fontpct" id="paFontPct" dir="ltr">100%</span></div><div class="fontpreview" id="paFontPreview">حجم الخط</div></div>
-      <div class="setrow switchrow"><div class="secttl" id="paSetNotify" style="margin:0">🔔 التنبيهات</div>
+      <div class="setrow switchrow btnrow" onclick="if(!event.target.closest('.switch')){var c=document.getElementById('paNotifySwitch');c.checked=!c.checked;paNotifySwitchChange(c)}"><div class="secttl" id="paSetNotify" style="margin:0">🔔 التنبيهات</div>
         <label class="switch"><input type="checkbox" id="paNotifySwitch" onchange="paNotifySwitchChange(this)"><span class="track"></span></label></div>
           <div class="setrow"><div class="secttl">🤲 ادعم تطوير مساعد الصيدلي</div>
         <p class="note" style="margin:0 0 8px">التطبيق مجاني وبدون إعلانات، وجزء منه بيطلع لوجه الله تعالى.</p>
         <button type="button" class="supportbtn" onclick="paOpenSupport()">🤲 دعم تطوير التطبيق</button></div>
-      <div class="setrow"><div class="secttl">الإصدار</div><div dir="ltr" style="font-weight:800">v3.6.3 (97)</div></div>
+      <div class="setrow btnrow hidden" id="paWebVisitsRow"><div class="secttl">🌐 زيارات نسخة الويب</div><div class="verval" id="paWebVisits">…</div></div>
+      <div class="setrow btnrow"><div class="secttl">الإصدار</div><div class="verval" dir="ltr">v3.6.10 (104)</div></div>
 </div>
 </aside>
 <button type="button" id="paGearFab" aria-label="الإعدادات" title="الإعدادات" onclick="paOpenSettings()">⚙️</button>
@@ -2606,9 +2644,21 @@ header{position:sticky!important;top:0;z-index:40}
 .card .gname{margin-top:4px!important}
 .card .meta{margin-top:5px!important;line-height:1.65!important}
 .card .price,.card .cprice{background:var(--chip);border:1px solid var(--teal);border-radius:999px;padding:3px 11px;white-space:nowrap}
-#paTopBtn{position:fixed;bottom:76px;inset-inline-end:10px;z-index:82;background:transparent;border:0;color:#16a34a;font-size:56px;font-weight:900;line-height:1;padding:4px;cursor:pointer;display:none;text-shadow:0 2px 8px rgba(0,0,0,.35)}
-#paTopBtn.show{display:block}
+#paTopBtn{position:fixed;bottom:76px;inset-inline-end:12px;z-index:82;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--hdr1),var(--hdr2));border:5px solid var(--teal);padding:0;cursor:pointer;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35);align-items:center;justify-content:center}
+#paTopBtn svg{width:40px;height:40px;display:block;margin:auto}
+#paTopBtn.show{display:flex}
 .supportbtn{width:100%;border:0;background:var(--teal);color:#03211f;border-radius:12px;padding:13px;font:inherit;font-size:calc(15px * var(--pa-fs,1));font-weight:900;cursor:pointer}
+/* v3.6.4: all settings controls like the support button, except country */
+#paSettingsDrawer .btnrow .seg button{background:var(--teal);color:#03211f;border:0;border-radius:12px;padding:13px;font-weight:900}
+#paSettingsDrawer .btnrow .seg button.active{box-shadow:inset 0 0 0 3px #03211f}
+#paSettingsDrawer .btnrow .seg button.active::after{content:' \2713'}
+#paSettingsDrawer .btnrow .fontbtn{background:var(--teal);color:#03211f;border:0;border-radius:12px;width:52px;height:48px;font-weight:900}
+#paSettingsDrawer .btnrow .fontslider{accent-color:var(--teal)}
+#paSettingsDrawer .switchrow.btnrow{background:var(--teal);border:0;border-radius:12px;padding:13px 14px;cursor:pointer}
+#paSettingsDrawer .switchrow.btnrow .secttl{color:#03211f;font-size:calc(15px * var(--pa-fs,1));font-weight:900}
+#paSettingsDrawer .switchrow.btnrow .switch .track{background:rgba(3,33,31,.35)}
+#paSettingsDrawer .switchrow.btnrow .switch input:checked + .track{background:#03211f}
+#paSettingsDrawer .btnrow .verval{background:var(--teal);color:#03211f;border-radius:12px;padding:13px;text-align:center;font-weight:900}
 </style>
 <script>
 window.paCatFilter='';
@@ -2651,7 +2701,7 @@ window.addEventListener('scroll',function(){var b=document.getElementById('paTop
  if(b)b.classList.toggle('show',window.scrollY>600);},{passive:true});
 document.addEventListener('DOMContentLoaded',paSyncClear);
 </script>
-<button type="button" id="paTopBtn" aria-label="الرجوع لفوق" title="الرجوع لفوق" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button type="button" id="paTopBtn" aria-label="الرجوع لفوق" title="الرجوع لفوق" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffffff" d="M50 4 L92 48 L68 48 L68 96 L32 96 L32 48 L8 48 Z"/></svg></button>
 
 <style>
 /* 2026-12-26 Mohamed: lists bleed to screen edge, rest scrolls; no clipped margin */
@@ -2661,6 +2711,69 @@ header nav.tabs button:first-child,header .formchips .fchip:first-child{margin-i
 .drawer .catbtn{border-radius:0!important;border-left:0!important;border-right:0!important;border-top:0!important;padding:14px 16px!important}
 .drawer .chips{margin-left:-14px!important;margin-right:-14px!important;padding:0 14px}
 </style>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+
+<style>
+/* 2026-12-26 Mohamed: while scrolling down, only the search header + dhikr stay */
+header.pa-compact{padding-top:8px!important;padding-bottom:8px!important}
+header.pa-compact .brand,header.pa-compact nav.tabs,header.pa-compact .formchips{display:none!important}
+header.pa-compact .dhikr{margin-top:0!important;padding-top:0!important;border-top:0!important;margin-bottom:6px}
+</style>
+<script>
+/* 2026-12-26 Mohamed: with the keyboard open the compact header
+   (dhikr + search only) stays while scrolling; back hides keyboard first
+   (native side + blur here). Full header returns at the top once the
+   keyboard is closed. */
+(function(){var compact=false,kb=false;
+function editable(el){return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable);}
+function syncHdrH(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--pa-hdr-h',h.offsetHeight+'px');}
+function setCompact(on,compensate){var h=document.querySelector('header');if(!h||compact===on){syncHdrH();return;}
+ var y=window.scrollY||0,before=h.offsetHeight;
+ h.classList.toggle('pa-compact',on);compact=on;
+ if(compensate&&on){var d=before-h.offsetHeight;if(d>0)window.scrollTo(0,Math.max(0,y-d));}syncHdrH();}
+function paCompactHeader(){var y=window.scrollY||0;
+ if(kb){setCompact(true,false);return;}
+ if(y>260)setCompact(true,true);
+ else if(y<40)setCompact(false,false);}
+window.__paSetKeyboard=function(v){kb=!!v;
+ document.body.classList.toggle('pa-kb',kb);paCompactHeader();};
+document.addEventListener('focusin',function(e){
+ if(editable(e.target)){window.__paSetKeyboard(true);
+  setTimeout(paCompactHeader,60);setTimeout(paCompactHeader,320);}},true);
+document.addEventListener('focusout',function(){
+ setTimeout(function(){if(!editable(document.activeElement))window.__paSetKeyboard(false);},60);},true);
+window.addEventListener('scroll',paCompactHeader,{passive:true});
+document.addEventListener('click',function(){setTimeout(syncHdrH,30);setTimeout(syncHdrH,200);},true);
+setInterval(syncHdrH,400);syncHdrH();
+window.addEventListener('resize',function(){setTimeout(paCompactHeader,60);},{passive:true});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){setTimeout(paCompactHeader,60);});}
+})();
+</script>
+
+<script>
+/* Web usage counter (v3.6.10): web version only, never the Android app.
+   Free Abacus counter, no signup/cookies/personal data; one count per
+   browser session. Anyone who knows the namespace could inflate it,
+   so it is an approximate visit count, not exact analytics. */
+(function(){
+  try{
+    if(location.protocol!=='https:'||!/\.github\.io$/.test(location.hostname))return;
+    var part=/eg\.html$/.test(location.pathname)?'web-eg':'web-sa';
+    var NS='mohamedsaad225-pharmacy-assistant';
+    var counted=false;
+    try{counted=sessionStorage.getItem('pa_web_counted_v1')==='1';}catch(e){}
+    function call(action,key){
+      return fetch('https://abacus.jasoncameron.dev/'+action+'/'+NS+'/'+key,{cache:'no-store'})
+        .then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+    var jobs=counted?[call('get','web-total')]
+      :[call('hit','web-total'),call('hit',part)];
+    if(!counted){try{sessionStorage.setItem('pa_web_counted_v1','1');}catch(e){}}
+    Promise.all(jobs).then(function(res){
+      var v=res&&res[0]&&typeof res[0].value==='number'?res[0].value:null;
+      var row=document.getElementById('paWebVisitsRow'),el=document.getElementById('paWebVisits');
+      if(v!=null&&row&&el){el.textContent=v.toLocaleString('ar-EG');row.classList.remove('hidden');}
+    });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
