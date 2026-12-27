@@ -161,9 +161,10 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
 <div id="pageCredit">
 <section class="card" id="viewInvoice">
 <div class="row invHead">
-<input id="invCustomerName" list="custNames" placeholder="اكتب اسم العميل أو اختاره من القائمة..." autocomplete="off">
+<input id="invCustomerName" list="custNames" placeholder="اكتب اسم العميل أو اختاره من القائمة..." autocomplete="off" oninput="syncCustPhone('invCustomerName','invCustomerPhone')">
+<input id="invCustomerPhone" type="tel" inputmode="tel" placeholder="رقم التليفون (اختياري)" autocomplete="off" style="flex:1">
 <datalist id="custNames"></datalist>
-<button class="narrow ghost" onclick="newCustomerPrompt()">➕ عميل جديد</button>
+<button class="narrow ghost" onclick="newCustomerPrompt('inv')">➕ عميل جديد</button>
 <label>رقم الفاتورة <input id="invNo" type="number" min="1"></label>
 </div>
 <div class="row"><input id="barcode" placeholder="اضرب الصنف بالباركود أو الـ QR هنا — هيسمع على طول" autocomplete="off"></div>
@@ -208,8 +209,9 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
 
 <section class="card" id="viewAmount" hidden>
 <h2>💵 مبلغ بدون صنف</h2>
-<div class="row"><input id="amtCustName" list="custNames" placeholder="اسم العميل — اكتبه أو اختاره..." autocomplete="off">
-<button class="narrow ghost" onclick="newCustomerPrompt()">➕ عميل جديد</button></div>
+<div class="row"><input id="amtCustName" list="custNames" placeholder="اسم العميل — اكتبه أو اختاره..." autocomplete="off" oninput="syncCustPhone('amtCustName','amtCustPhone')">
+<input id="amtCustPhone" type="tel" inputmode="tel" placeholder="رقم التليفون (اختياري)" autocomplete="off">
+<button class="narrow ghost" onclick="newCustomerPrompt('amt')">➕ عميل جديد</button></div>
 <div class="row"><input id="amtValue" type="number" step="0.01" min="0" placeholder="المبلغ بالريال"></div>
 <div class="row"><input id="amtDesc" placeholder="بيان المبلغ (اختياري)"></div>
 <div class="row"><select id="amtStatus"><option value="غير مدخلة على السيستم" selected>غير مدخلة على السيستم</option><option value="مدخلة على السيستم">مدخلة على السيستم</option></select></div>
@@ -223,7 +225,7 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
 <div class="row"><button class="ghost" onclick="custFilter='due';renderCustomers()">🔴 لسه عليهم</button><button class="ghost" onclick="custFilter='paid';renderCustomers()">🟢 مسددين</button><button class="ghost" onclick="custFilter='all';renderCustomers()">الكل</button></div>
 <div class="row">
 <input id="newCustName" placeholder="اسم عميل جديد">
-<input id="newCustPhone" placeholder="الجوال (اختياري)">
+<input id="newCustPhone" type="tel" inputmode="tel" placeholder="رقم التليفون (اختياري)">
 <button class="narrow" onclick="addCustomer()">إضافة</button>
 </div>
 <div id="custList"></div>
@@ -706,19 +708,23 @@ function addCustomer(name,phone){
   name=(name!==undefined&&name!==null?name:$('newCustName').value).trim(); phone=(phone!==undefined&&phone!==null?phone:$('newCustPhone').value).trim();
   if(!name){alert('اكتب اسم العميل');return null;}
   const ex=DB.customers.find(c=>c.name===name);
-  if(ex){selCust=ex.id;renderCustomers();return ex;}
+  if(ex){if(phone&&ex.phone!==phone){ex.phone=phone;save();}selCust=ex.id;fillCustFields(ex);renderCustomers();return ex;}
   const c={id:DB.seq++,name,phone}; DB.customers.push(c); save();
   $('newCustName').value='';$('newCustPhone').value='';
-  selCust=c.id; if($('invCustomerName'))$('invCustomerName').value=c.name; renderCustomers(); return c;
+  selCust=c.id; fillCustFields(c); renderCustomers(); return c;
 }
-function newCustomerPrompt(){const n=prompt('اسم العميل الجديد:');if(n){const c=addCustomer(n,'');if(c){$('invCustomerName').value=c.name;if($('amtCustName'))$('amtCustName').value=c.name;}}}
+function fillCustFields(c){if($('invCustomerName'))$('invCustomerName').value=c.name;if($('invCustomerPhone'))$('invCustomerPhone').value=c.phone||'';if($('amtCustName'))$('amtCustName').value=c.name;if($('amtCustPhone'))$('amtCustPhone').value=c.phone||'';}
+function syncCustPhone(nameId,phoneId){const n=($(nameId).value||'').trim();const c=DB.customers.find(x=>x.name===n);if(c&&$(phoneId))$(phoneId).value=c.phone||'';}
+function saveCustPhone(c,phone){phone=(phone||'').trim();if(c&&phone&&c.phone!==phone){c.phone=phone;save();}}
+function newCustomerPrompt(){const n=prompt('اسم العميل الجديد:');if(!n||!n.trim())return;const ph=prompt('رقم التليفون (اختياري — سيبه فاضي لو مش عايز):','');const c=addCustomer(n.trim(),(ph||'').trim());if(c)fillCustFields(c);}
 function saveAmountOnly(){
   const amt=parseFloat($('amtValue').value);
   const name=($('amtCustName').value||'').trim();
   if(!name){alert('اكتب اسم العميل أولًا');$('amtCustName').focus();return;}
   if(!(amt>0)){alert('اكتب المبلغ');$('amtValue').focus();return;}
   let cust=DB.customers.find(c=>c.name===name);
-  if(!cust){if(confirm('«'+name+'» مش موجود في العملاء. نضيفه عميل جديد؟'))cust=addCustomer(name,'');else return;}
+  const amtPhone=($('amtCustPhone')?$('amtCustPhone').value:'').trim();
+  if(!cust){if(confirm('«'+name+'» مش موجود في العملاء. نضيفه عميل جديد؟'))cust=addCustomer(name,amtPhone);else return;}else saveCustPhone(cust,amtPhone);
   const st=$('amtStatus').value, desc=($('amtDesc').value||'').trim()||'مبلغ بدون صنف';
   const tx={id:DB.seq++,no:nextInvNo(),cid:cust.id,type:'invoice',
     items:[{name:desc,price:amt,qty:1,code:'',barcode:'',kind:'amount',status:st}],
@@ -904,7 +910,8 @@ function saveInvoice(cash){
   if(!inv.length){alert('الفاتورة فاضية');return;}
   let cust=resolveInvCustomer();
   const typedName=($('invCustomerName').value||'').trim();
-  if(!cust&&typedName){if(confirm('«'+typedName+'» مش موجود في العملاء. نضيفه عميل جديد؟'))cust=addCustomer(typedName,'');else return;}
+  const invPhone=($('invCustomerPhone')?$('invCustomerPhone').value:'').trim();
+  if(!cust&&typedName){if(confirm('«'+typedName+'» مش موجود في العملاء. نضيفه عميل جديد؟'))cust=addCustomer(typedName,invPhone);else return;}else if(cust)saveCustPhone(cust,invPhone);
   const cid=cust?cust.id:null;
   if(!cash&&!cid){alert('اكتب اسم العميل أو اختاره أولًا');$('invCustomerName').focus();return;}
   inv.forEach(i=>{if(!i.status)i.status=$('invStatus').value;});
@@ -1004,7 +1011,7 @@ function printStatement(){
 }
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.10';
+const APP_VERSION='2026.12.27.11';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
