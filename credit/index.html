@@ -12,6 +12,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="حسابات الآجل">
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script>let _deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_deferredInstall=e;const b=document.getElementById('btnInstall');if(b)b.hidden=false;});
+window.addEventListener('appinstalled',()=>{_deferredInstall=null;const b=document.getElementById('btnInstall');if(b)b.hidden=true;});
+async function installApp(){if(!_deferredInstall){alert('التثبيت مش متاح من المتصفح دلوقتي.\nافتح البرنامج في Chrome ودوس علامة التثبيت اللي في شريط العنوان، أو النقط اللي فوق ← البث والحفظ والمشاركة ← تثبيت حسابات الآجل.');return;}
+_deferredInstall.prompt();const r=await _deferredInstall.userChoice;if(r&&r.outcome==='accepted'){_deferredInstall=null;const b=document.getElementById('btnInstall');if(b)b.hidden=true;}}
+if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnInstall');if(b)b.hidden=true;});}
+</script>
 <title>حسابات الآجل — صيدلية</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
@@ -182,6 +189,7 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
 <button id="navExpiry" onclick="showPage('expiry')">⏰ متابعة الـ Near Expiry</button>
 <button id="navOffSystem" onclick="showPage('offsystem')">📋 الأصناف غير المدخلة على السيستم</button>
 <button id="btnUpdate" onclick="checkUpdate(true)">🔄 تحديث</button>
+<button id="btnInstall" onclick="installApp()" hidden>📲 تثبيت التطبيق</button>
 <button id="btnUndo" class="ghost" onclick="undoStep()" disabled title="يرجع آخر حاجة عملتها خطوة لورا">↩ تراجع</button><span id="verLabel" style="align-self:center;opacity:.75;font-size:13px"></span>
 </nav>
 <div id="pageCredit">
@@ -1053,7 +1061,7 @@ function printStatement(){
 }
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.14';
+const APP_VERSION='2026.12.27.15';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){

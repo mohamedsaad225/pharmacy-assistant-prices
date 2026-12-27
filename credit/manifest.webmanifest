@@ -1,13 +1,23 @@
 {
+  "id": "./",
   "name": "حسابات الآجل — صيدلية",
   "short_name": "حسابات الآجل",
+  "description": "حسابات الآجل ومتابعة الـ Near Expiry لصيدلية جبال الجنوب",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#0f2e2a",
   "theme_color": "#065f57",
+  "categories": [
+    "business",
+    "finance"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
