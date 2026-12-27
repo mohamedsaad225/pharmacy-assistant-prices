@@ -39,7 +39,7 @@ button.warn{background:#b45309}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:7px 6px;border-bottom:1px solid #256a60;text-align:right;vertical-align:middle}
 td input{padding:4px 6px;font-size:15px;text-align:center}
-.qty{width:64px}.prc{width:92px}
+.qty{width:72px}.qtyBtns{display:flex;gap:2px;justify-content:center;margin-top:3px}.qtyBtns button{padding:2px 6px;font-size:12px;min-height:0}.prc{width:92px}
 .totals{margin-top:12px;font-size:17px;line-height:1.9}
 .totals .grand{font-size:24px;font-weight:800;color:#5eead4}
 .msg{min-height:24px;color:#fbbf24;font-weight:600}
@@ -213,7 +213,7 @@ small{color:#a7c9c2}
 <input id="expName" placeholder="اسم الصنف"><input id="expCode" placeholder="كود الصنف (اختياري)">
 </div>
 <div class="row">
-<input id="expQty" type="number" min="1" step="1" placeholder="الكمية">
+<input id="expQty" type="text" inputmode="decimal" placeholder="الكمية (تقبل كسور)">
 <input id="expDate" type="date">
 <input id="expNote" placeholder="ملاحظة / رقم التشغيلة (اختياري)">
 <button class="narrow" onclick="saveExpiry()">حفظ الصنف</button>
@@ -304,6 +304,9 @@ let inv=[]; let selCust=null; let custFilter='due'; let editingManual=null; let 
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fmt=n=>(Math.round(n*100)/100).toFixed(2);
+const fmtQty=n=>{const v=Math.round((+n||0)*1000)/1000;return String(v);};
+function parseQty(v){let t=String(v==null?'':v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(',','.');if(!t)return 0;if(t.includes('/')){const[a,b]=t.split('/').map(Number);return b>0&&a>0?Math.round(a/b*1000)/1000:0;}const n=parseFloat(t);return n>0?Math.round(n*1000)/1000:0;}
+function setQty(x,v){inv[x].qty=v;renderInv();}
 const norm=b=>String(b||'').replace(/\D/g,'').replace(/^0+/,'');
 
 function gs1Date(v){if(!/^\d{6}$/.test(v||''))return'';const y=2000+ +v.slice(0,2),m=+v.slice(2,4);let d=+v.slice(4,6);if(m<1||m>12)return'';if(d===0)d=new Date(y,m,0).getDate();return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
@@ -502,7 +505,7 @@ function expStatus(e){const d=expDaysLeft(e.expiry),lim=DB.expiryAlertDays||90;
 function clearExpiryForm(){editingExpiry=null;$('expBarcode').value='';$('expName').value='';$('expCode').value='';$('expQty').value='';$('expDate').value='';$('expNote').value='';$('expBarcode').focus();}
 function saveExpiry(){
   const barcode=$('expBarcode').value.trim(),name=$('expName').value.trim(),code=$('expCode').value.trim(),
-        qty=parseInt($('expQty').value),expiry=$('expDate').value,note=$('expNote').value.trim();
+        qty=parseQty($('expQty').value),expiry=$('expDate').value,note=$('expNote').value.trim();
   if(!name){alert('اكتب اسم الصنف أو اضرب الباركود');$('expName').focus();return;}
   if(!(qty>0)){alert('اكتب الكمية');$('expQty').focus();return;}
   if(!expiry){alert('اختار تاريخ الانتهاء');$('expDate').focus();return;}
@@ -529,7 +532,7 @@ function renderExpiry(){
   const near=sorted.filter(e=>{const d=expDaysLeft(e.expiry);return d>=0&&d<=lim;});
   $('expAlert').innerHTML=(expired.length||near.length)
     ?'<div class="exp-alert'+(expired.length?'':' exp-warn')+'">⚠️ تنبيه Near Expiry: '+(expired.length?expired.length+' صنف منتهي ('+expired.map(e=>esc(e.name)).join('، ')+') ':'')+(near.length?near.length+' صنف هينتهي خلال '+lim+' يوم — أقربهم '+esc(near[0].name)+' بتاريخ '+near[0].expiry:'')+'</div>':'';
-  $('expSummary').innerHTML='<span class="badge due">منتهي: '+expired.length+'</span> <span class="badge">قرب ينتهي خلال '+lim+' يوم: '+near.length+'</span> <span class="badge paid">إجمالي الأصناف: '+sorted.length+' · إجمالي الكمية: '+sorted.reduce((s,e)=>s+(+e.qty||0),0)+'</span>';
+  $('expSummary').innerHTML='<span class="badge due">منتهي: '+expired.length+'</span> <span class="badge">قرب ينتهي خلال '+lim+' يوم: '+near.length+'</span> <span class="badge paid">إجمالي الأصناف: '+sorted.length+' · إجمالي الكمية: '+fmtQty(sorted.reduce((s,e)=>s+(+e.qty||0),0))+'</span>';
   window._expCount=sorted.length;setExpList(expListOpen);
   const q=($('expSearch').value||'').trim().toLowerCase();
   const list=sorted.filter(e=>!q||e.name.toLowerCase().includes(q)||(e.barcode||'').includes(q)||(e.code&&String(e.code).toLowerCase().includes(q)));
@@ -571,7 +574,8 @@ function invTotals(){
 function renderInv(){
   $('invBody').innerHTML=inv.map((i,x)=>'<tr><td>'+esc(i.name)+(i.code?'<br><small>كود '+esc(i.code)+'</small>':'')+(i.barcode?'<br><small>باركود '+esc(i.barcode)+'</small>':'')+(i.expiry?'<br><small>الانتهاء '+esc(i.expiry)+'</small>':'')+(i.batch?'<br><small>تشغيلة '+esc(i.batch)+'</small>':'')+'</td>'+
   '<td><input class="prc" type="number" step="0.01" value="'+i.price+'" onchange="inv['+x+'].price=parseFloat(this.value)||0;renderInv()"></td>'+
-  '<td><input class="qty" type="number" min="1" value="'+i.qty+'" onchange="inv['+x+'].qty=Math.max(1,parseInt(this.value)||1);renderInv()"></td>'+
+  '<td><input class="qty" type="text" inputmode="decimal" value="'+fmtQty(i.qty)+'" title="الكمية تقبل كسور: 0.5 نص، 0.25 ربع، 0.1، 0.8، أو 1/3" onchange="inv['+x+'].qty=parseQty(this.value)||1;renderInv()">'+
+  '<div class="qtyBtns"><button type="button" class="ghost" title="نص علبة" onclick="setQty('+x+',0.5)">½</button><button type="button" class="ghost" title="ثلث / شريط من 3" onclick="setQty('+x+',0.333)">⅓</button><button type="button" class="ghost" title="ربع / شريط من 4" onclick="setQty('+x+',0.25)">¼</button><button type="button" class="ghost" title="واحد من عشرة" onclick="setQty('+x+',0.1)">0.1</button></div></td>'+
   '<td><b>'+fmt(i.price*i.qty)+'</b></td>'+
   '<td><select onchange="inv['+x+'].status=this.value"><option value="غير مدخلة على السيستم"'+(i.status!=='مدخلة على السيستم'?' selected':'')+'>غير مدخلة</option><option value="مدخلة على السيستم"'+(i.status==='مدخلة على السيستم'?' selected':'')+'>مدخلة</option></select></td>'+
   '<td><button class="danger" onclick="removeInvItem('+x+')">✕</button></td></tr>').join('');
@@ -637,8 +641,8 @@ function unpaidUnits(cid){
     (t.items||[]).forEach((i,ix)=>{
       const st=i.status||t.status||'غير مدخلة على السيستم';
       if(st==='مدفوع')return;
-      const qty=Math.max(1,parseInt(i.qty)||1);
-      for(let q=0;q<qty;q++)units.push({txId:t.id,ix,code:i.code||'',name:i.name,price:+i.price||0,status:st,date:t.date});
+      let qty=parseQty(i.qty)||1;
+      while(qty>0.0005){const chunk=qty>=1?1:Math.round(qty*1000)/1000;units.push({txId:t.id,ix,code:i.code||'',name:i.name,price:+i.price||0,qty:chunk,value:(+i.price||0)*chunk,status:st,date:t.date});qty=Math.round((qty-chunk)*1000)/1000;}
     });
   });
   return units;
@@ -646,11 +650,11 @@ function unpaidUnits(cid){
 function subsetBest(units,target){
   // أكبر مجموع <= الهدف (بالهللة) مع استرجاع البنود
   const T=Math.round(target*100); if(T<=0)return{units:[],sum:0};
-  const maxV=Math.max(0,...units.map(u=>Math.round(u.price*100)));
+  const maxV=Math.max(0,...units.map(u=>Math.round((u.value!=null?u.value:u.price)*100)));
   const cap=T+maxV;
   const reach=new Map([[0,null]]);
   units.forEach((u,ui)=>{
-    const v=Math.round(u.price*100); if(v<=0)return;
+    const v=Math.round((u.value!=null?u.value:u.price)*100); if(v<=0)return;
     [...reach.keys()].sort((a,b)=>b-a).forEach(sum=>{
       const ns=sum+v; if(ns<=cap&&!reach.has(ns))reach.set(ns,{prev:sum,ui});
     });
@@ -671,7 +675,7 @@ function proposePayment(silent){
   const units=unpaidUnits(selCust);
   const onUnits=units.filter(u=>u.status==='مدخلة على السيستم');
   const offUnits=units.filter(u=>u.status!=='مدخلة على السيستم');
-  const onTotal=onUnits.reduce((s,u)=>s+u.price,0);
+  const onTotal=onUnits.reduce((s,u)=>s+(u.value!=null?u.value:u.price),0);
   let coveredOn,entry;
   if(amt>=onTotal){coveredOn={units:onUnits,sum:onTotal};entry=subsetBest(offUnits,amt-onTotal);}
   else{coveredOn=subsetBest(onUnits,amt);entry={units:[],sum:0};}
@@ -681,8 +685,8 @@ function proposePayment(silent){
 }
 function payAllocCalc(){
   const p=payProposal; if(!p)return null;
-  const onSum=[...p.coveredOn].reduce((s,u)=>s+u.price,0);
-  const entrySum=[...p.selectedOff].reduce((s,u)=>s+u.price,0);
+  const onSum=[...p.coveredOn].reduce((s,u)=>s+(u.value!=null?u.value:u.price),0);
+  const entrySum=[...p.selectedOff].reduce((s,u)=>s+(u.value!=null?u.value:u.price),0);
   const diff=Math.round((p.amt-onSum-entrySum)*1000)/1000;
   return{onSum,entrySum,diff};
 }
@@ -690,7 +694,7 @@ function aggUnits(units){
   const map=new Map();
   units.forEach(u=>{const k=(u.code||'')+'|'+u.name+'|'+u.price;
     if(!map.has(k))map.set(k,{code:u.code,name:u.name,price:u.price,qty:0});
-    map.get(k).qty++;});
+    map.get(k).qty=Math.round((map.get(k).qty+(u.qty||1))*1000)/1000;});
   return[...map.values()];
 }
 function renderPayAlloc(){
@@ -698,8 +702,8 @@ function renderPayAlloc(){
   const p=payProposal; if(!p){box.innerHTML='';return;}
   const c=payAllocCalc();
   const entryAgg=aggUnits(p.offUnits.filter(u=>p.selectedOff.has(u)));
-  const list=entryAgg.map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+i.qty+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
-  const toggles=p.offUnits.map((u,x)=>'<label style="display:block;padding:4px 0"><input type="checkbox" style="width:auto;min-height:0" '+(p.selectedOff.has(u)?'checked':'')+' onchange="togglePayUnit('+x+',this.checked)"> '+(u.code?'كود '+esc(u.code)+' — ':'')+esc(u.name)+' — '+fmt(u.price)+' ر.س <small>'+esc(u.date)+'</small></label>').join('');
+  const list=entryAgg.map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
+  const toggles=p.offUnits.map((u,x)=>'<label style="display:block;padding:4px 0"><input type="checkbox" style="width:auto;min-height:0" '+(p.selectedOff.has(u)?'checked':'')+' onchange="togglePayUnit('+x+',this.checked)"> '+(u.code?'كود '+esc(u.code)+' — ':'')+esc(u.name)+' ×'+fmtQty(u.qty||1)+' — '+fmt(u.value!=null?u.value:u.price)+' ر.س <small>'+esc(u.date)+'</small></label>').join('');
   box.innerHTML='<div class="profile"><b>🧮 الأصناف اللي هتدخلها على السيستم — للمراجعة، لسه ما اتسجلتش</b>'+
   '<div style="margin:8px 0"><b>الأصناف اللي هتدخل على الجهاز:</b>'+(list||'<div>لا أصناف جديدة تدخل</div>')+'</div>'+
   '<div>أصناف الدخول: <b>'+fmt(c.entrySum)+'</b> + مدخل على السيستم أصلًا داخل الدفعة: <b>'+fmt(c.onSum)+'</b> + فرق تسوية: <b>'+fmt(c.diff)+'</b> = الدفعة <b>'+fmt(p.amt)+' ر.س</b></div>'+
@@ -715,7 +719,7 @@ function togglePayUnit(x,on){const u=payProposal.offUnits[x];if(on)payProposal.s
 function payAllocText(){
   const p=payProposal,c=payAllocCalc();
   const lines=aggUnits(p.offUnits.filter(u=>p.selectedOff.has(u)))
-    .map((i,x)=>(x+1)+'. '+(i.code?'كود '+i.code+' — ':'')+i.name+' — الكمية '+i.qty+' — '+fmt(i.price*i.qty)+' ر.س');
+    .map((i,x)=>(x+1)+'. '+(i.code?'كود '+i.code+' — ':'')+i.name+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س');
   return 'الأصناف اللي هتدخل على الجهاز:\n'+(lines.join('\n')||'لا أصناف جديدة')+
     '\nأصناف الدخول '+fmt(c.entrySum)+' + مدخل على السيستم '+fmt(c.onSum)+' + فرق تسوية '+fmt(c.diff)+' = الدفعة '+fmt(p.amt)+' ر.س';
 }
@@ -726,7 +730,7 @@ function askPaymentConfirm(){
   const p=payProposal; if(!p)return;
   const c=payAllocCalc(); const box=$('payConfirmBox'); if(!box)return;
   const entryAgg=aggUnits(p.offUnits.filter(u=>p.selectedOff.has(u)));
-  const list=entryAgg.map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+i.qty+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
+  const list=entryAgg.map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
   const remaining=balance(p.cid)-p.amt;
   box.innerHTML='<div class="payConfirm"><b>⚠️ تأكيد الدفع</b><br>متأكد إن العميل دفع <b>'+fmt(p.amt)+' ر.س</b>؟'+
   '<div style="margin:8px 0"><b>الأصناف دي هتتشال من اللي عليه:</b>'+(list||'<div>لا أصناف جديدة تدخل على السيستم</div>')+'</div>'+
@@ -743,14 +747,14 @@ function confirmPayment(){
   const c=payAllocCalc();
   const remaining=Math.max(balance(p.cid)-p.amt,0);
   const mark=(units)=>{const counts={};
-    units.forEach(u=>{const k=u.txId+'|'+u.ix;counts[k]=(counts[k]||0)+1;});
+    units.forEach(u=>{const k=u.txId+'|'+u.ix;counts[k]=Math.round(((counts[k]||0)+(u.qty||1))*1000)/1000;});
     Object.keys(counts).forEach(k=>{const[txId,ix]=k.split('|').map(Number);
       const t=DB.tx.find(x=>x.id===txId); if(!t||!t.items[ix])return;
       const i=t.items[ix];
-      if(counts[k]>=(parseInt(i.qty)||1))i.status='مدفوع';
+      if(counts[k]>=(parseQty(i.qty)||1)-0.0005)i.status='مدفوع';
       else{ // تقفيل جزئي: فصل الكمية المدفوعة في بند مستقل
         const paidQty=counts[k];
-        i.qty=(parseInt(i.qty)||1)-paidQty;
+        i.qty=Math.round(((parseQty(i.qty)||1)-paidQty)*1000)/1000;
         t.items.push(Object.assign({},i,{qty:paidQty,status:'مدفوع'}));
       }
       const sts=[...new Set(t.items.map(x=>x.status||'غير مدخلة على السيستم'))];
@@ -831,7 +835,7 @@ function exportCSV(){
   let rows=[['التاريخ','العميل','النوع','رقم الفاتورة','الأصناف','المجموع','الخصم','الإجمالي']];
   DB.tx.forEach(t=>{const c=DB.customers.find(x=>x.id===t.cid);
     rows.push([t.date,c?c.name:'نقدي',t.type==='invoice'?'فاتورة':'دفعة',t.no||'',
-      t.items?t.items.map(i=>i.name+' x'+i.qty+' @'+i.price).join(' | '):'',t.sub||'',t.disc||'',t.total]);});
+      t.items?t.items.map(i=>i.name+' x'+fmtQty(i.qty)+' @'+i.price).join(' | '):'',t.sub||'',t.disc||'',t.total]);});
   download('credit-movements.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
 }
 function exportBalancesCSV(){
@@ -858,14 +862,14 @@ function printStatement(){
   w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كشف حساب</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px;text-align:right}</style></head><body>'+
   '<h2>كشف حساب: '+c.name+'</h2><p>التاريخ: '+new Date().toLocaleString('ar-SA')+'</p>'+
   '<table><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr>'+
-  txs.map(t=>'<tr><td>'+t.date+'</td><td>'+(t.type==='invoice'?'فاتورة #'+t.no+': '+t.items.map(i=>i.name+' ×'+i.qty+' ('+(i.status||t.status||'غير مدخلة على السيستم')+')').join('، '):'دفعة')+'</td><td>'+(t.type==='invoice'?'+':'−')+fmt(t.total)+'</td></tr>').join('')+
+  txs.map(t=>'<tr><td>'+t.date+'</td><td>'+(t.type==='invoice'?'فاتورة #'+t.no+': '+t.items.map(i=>i.name+' ×'+fmtQty(i.qty)+' ('+(i.status||t.status||'غير مدخلة على السيستم')+')').join('، '):'دفعة')+'</td><td>'+(t.type==='invoice'?'+':'−')+fmt(t.total)+'</td></tr>').join('')+
   '</table><p><b>الرصيد المستحق: '+fmt(balance(c.id))+' ر.س</b></p>'+
   '<script>window.print()<\/script></body></html>');
   w.document.close();
 }
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.3';
+const APP_VERSION='2026.12.27.4';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
