@@ -120,6 +120,7 @@ small{color:#a7c9c2}
 <button id="navCredit" class="active" onclick="showPage('credit')">💊 حساب الآجل</button>
 <span class="arrow">⬅</span>
 <button id="navExpiry" onclick="showPage('expiry')">⏰ متابعة الـ Near Expiry</button>
+<button id="navOffSystem" onclick="showPage('offsystem')">📋 الأصناف غير المدخلة على السيستم</button>
 <button id="btnUpdate" onclick="checkUpdate(true)">🔄 تحديث</button><span id="verLabel" style="align-self:center;opacity:.75;font-size:13px"></span>
 </nav>
 <div id="pageCredit" class="pageGrid">
@@ -229,6 +230,20 @@ small{color:#a7c9c2}
 <div class="ledger"><table><thead><tr><th>الصنف</th><th>الباركود</th><th>الكمية</th><th>تاريخ الانتهاء</th><th>الحالة</th><th>ملاحظة</th><th></th></tr></thead>
 <tbody id="expBody"></tbody></table></div>
 <small>القائمة مترتبة بالأقرب انتهاءً. الأحمر منتهي أو قرب جدًا، والأصفر داخل مدة التنبيه. البيانات محفوظة على الجهاز وبتروح في نسخة مومو.</small>
+</section>
+</div>
+<div id="pageOffSystem" hidden>
+<section class="card">
+<h2>📋 قائمة الأصناف غير المدخلة على السيستم</h2>
+<small>كل الأصناف غير المدخلة من كل العملاء، مجمعة بالكميات للجرد. اللي يتدفع أو يدخل على السيستم بيختفي من هنا على طول.</small>
+<div class="row noprint" style="margin-top:10px">
+<input id="offSearch" placeholder="ابحث بالصنف أو الكود أو الباركود أو العميل..." oninput="renderOffSystem()">
+<button class="narrow ghost" onclick="renderOffSystem()">🔄 تحديث القائمة</button>
+<button class="narrow warn" onclick="printOffSystem()">🖨 طباعة للجرد</button>
+</div>
+<div id="offSummary" style="margin:10px 0;font-weight:700"></div>
+<div class="ledger"><table><thead><tr><th>#</th><th>الصنف</th><th>الكود</th><th>العميل</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+<tbody id="offBody"></tbody></table></div>
 </section>
 </div>
 </main>
@@ -342,14 +357,53 @@ function lookupScan(raw){
   return{parsed:g,product:Object.assign({},p,{barcode:g.gtin,expiry:g.expiry,batch:g.batch,serial:g.serial})};
 }
 function showPage(page){
-  $('pageCredit').hidden=page==='expiry';
+  $('pageCredit').hidden=page==='expiry'||page==='offsystem';
   $('pageExpiry').hidden=page!=='expiry';
+  $('pageOffSystem').hidden=page!=='offsystem';
   $('pageCustomer').hidden=page!=='customer';
-  $('navCredit').classList.toggle('active',page!=='expiry');
+  $('navCredit').classList.toggle('active',page!=='expiry'&&page!=='offsystem');
   $('navExpiry').classList.toggle('active',page==='expiry');
-  try{history.replaceState(null,'','#'+(page==='expiry'?'near-expiry':page==='customer'?'customer':'credit'));}catch(e){}
+  $('navOffSystem').classList.toggle('active',page==='offsystem');
+  if(page==='offsystem')renderOffSystem();
+  try{history.replaceState(null,'','#'+(page==='expiry'?'near-expiry':page==='offsystem'?'off-system':page==='customer'?'customer':'credit'));}catch(e){}
   window.scrollTo({top:0});
-  const f=$(page==='credit'?'barcode':page==='expiry'?'expBarcode':null);if(f)f.focus();
+  const f=$(page==='credit'?'barcode':page==='expiry'?'expBarcode':page==='offsystem'?'offSearch':null);if(f)f.focus();
+}
+function offSystemRows(){
+  const custName={};DB.customers.forEach(c=>custName[c.id]=c.name);
+  const map={};
+  DB.tx.forEach(t=>{
+    if(t.type!=='invoice'||t.cash)return;
+    (t.items||[]).forEach(i=>{
+      const st=i.status||t.status||'غير مدخلة على السيستم';
+      if(st!=='غير مدخلة على السيستم')return;
+      const qty=+i.qty||1,price=+i.price||0;
+      const key=[custName[t.cid]||'',i.code||'',i.barcode||'',i.name||'',price].join('|');
+      if(!map[key])map[key]={name:i.name||'',code:i.code||'',barcode:i.barcode||'',customer:custName[t.cid]||'—',qty:0,price:price,total:0};
+      map[key].qty+=qty;map[key].total+=price*qty;
+    });
+  });
+  return Object.values(map).sort((a,b)=>a.name.localeCompare(b.name,'ar')||a.customer.localeCompare(b.customer,'ar'));
+}
+function renderOffSystem(){
+  const q=(($('offSearch')||{}).value||'').trim().toLowerCase();
+  let rows=offSystemRows();
+  const allQty=rows.reduce((a,r)=>a+r.qty,0),allTotal=rows.reduce((a,r)=>a+r.total,0);
+  if(q)rows=rows.filter(r=>(r.name+' '+r.code+' '+r.barcode+' '+r.customer).toLowerCase().includes(q));
+  const qty=rows.reduce((a,r)=>a+r.qty,0),total=rows.reduce((a,r)=>a+r.total,0);
+  $('offSummary').textContent='الأصناف غير المدخلة: '+rows.length+' صنف مجمع — الكمية '+qty+' — الإجمالي '+fmt(total)+' ر.س'+(q?' (من أصل '+allQty+' قطعة بـ '+fmt(allTotal)+' ر.س)':'');
+  $('offBody').innerHTML=rows.length?rows.map((r,x)=>'<tr><td>'+(x+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.code||r.barcode||'—')+'</td><td>'+esc(r.customer)+'</td><td>'+r.qty+'</td><td>'+fmt(r.price)+'</td><td>'+fmt(r.total)+'</td></tr>').join(''):'<tr><td colspan="7">مفيش أصناف غير مدخلة على السيستم 🎉</td></tr>';
+}
+function printOffSystem(){
+  renderOffSystem();
+  const rows=offSystemRows();
+  const qty=rows.reduce((a,r)=>a+r.qty,0),total=rows.reduce((a,r)=>a+r.total,0);
+  const w=window.open('','_blank');
+  w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>الأصناف غير المدخلة على السيستم</title><style>body{font-family:sans-serif}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px;text-align:right}</style></head><body>');
+  w.document.write('<h2>📋 قائمة الأصناف غير المدخلة على السيستم — للجرد</h2><p>'+new Date().toLocaleDateString('ar-EG')+' — '+rows.length+' صنف مجمع — الكمية '+qty+' — الإجمالي '+fmt(total)+' ر.س</p>');
+  w.document.write('<table><thead><tr><th>#</th><th>الصنف</th><th>الكود</th><th>العميل</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>');
+  rows.forEach((r,x)=>w.document.write('<tr><td>'+(x+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.code||r.barcode||'—')+'</td><td>'+esc(r.customer)+'</td><td>'+r.qty+'</td><td>'+fmt(r.price)+'</td><td>'+fmt(r.total)+'</td></tr>'));
+  w.document.write('</tbody></table></body></html>');w.document.close();w.focus();w.print();
 }
 let paymentDoneMsg='';
 function openCustomer(id){selCust=id;paymentDoneMsg='';payProposal=null;renderCustomers();showPage('customer');const f=$('payAmt');if(f)f.focus();}
@@ -803,7 +857,7 @@ function printStatement(){
 }
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.1';
+const APP_VERSION='2026.12.27.2';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
