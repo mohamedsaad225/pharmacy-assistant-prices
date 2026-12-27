@@ -18,6 +18,8 @@ header h1{margin:0;font-size:22px}
 .stat b{font-size:17px}
 main{padding:16px;max-width:1500px;margin:auto}
 .pageGrid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+[hidden]{display:none!important}
+body[data-page="expiry"] .stats,body[data-page="offsystem"] .stats{display:none!important}
 @media(max-width:900px){.pageGrid{grid-template-columns:1fr}}
 .pagenav{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
 .pagenav button{font-size:18px;padding:12px 22px;border-radius:12px;background:#24544d}
@@ -108,7 +110,7 @@ small{color:#a7c9c2}
 </head>
 <body>
 <header>
-<h1>💊 حسابات الآجل</h1>
+<h1 id="appTitle">💊 حسابات الآجل</h1>
 <div class="stats">
 <div class="stat">إجمالي الآجل المستحق: <b id="stOut">0</b> ر.س</div>
 <div class="stat">العملاء: <b id="stCust">0</b></div>
@@ -363,11 +365,18 @@ function lookupScan(raw){
   return{parsed:g,product:Object.assign({},p,{barcode:g.gtin,expiry:g.expiry,batch:g.batch,serial:g.serial})};
 }
 function showPage(page){
-  $('pageCredit').hidden=page==='expiry'||page==='offsystem';
-  $('pageExpiry').hidden=page!=='expiry';
-  $('pageOffSystem').hidden=page!=='offsystem';
-  $('pageCustomer').hidden=page!=='customer';
-  $('navCredit').classList.toggle('active',page!=='expiry'&&page!=='offsystem');
+  // كل قسم صفحة جديدة لوحده: الآجل يختفي تمامًا في Near Expiry/غير المدخلة، والعكس
+  const creditVisible=page==='credit'||page==='customer';
+  const setPage=(id,visible,display)=>{const el=$(id);el.hidden=!visible;el.style.display=visible?display:'none';};
+  setPage('pageCredit',creditVisible,'grid');
+  setPage('pageExpiry',page==='expiry','block');
+  setPage('pageOffSystem',page==='offsystem','block');
+  setPage('pageCustomer',page==='customer','flex');
+  document.body.dataset.page=page;
+  const titles={credit:'💊 حسابات الآجل',customer:'💊 حسابات الآجل',expiry:'⏰ متابعة الـ Near Expiry',offsystem:'📋 الأصناف غير المدخلة على السيستم'};
+  $('appTitle').textContent=titles[page]||titles.credit;
+  document.title=(titles[page]||titles.credit).replace(/^[^\s]+\s/,'');
+  $('navCredit').classList.toggle('active',creditVisible);
   $('navExpiry').classList.toggle('active',page==='expiry');
   $('navOffSystem').classList.toggle('active',page==='offsystem');
   if(page==='offsystem')renderOffSystem();
@@ -869,7 +878,7 @@ function printStatement(){
 }
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.4';
+const APP_VERSION='2026.12.27.5';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
@@ -925,7 +934,7 @@ if(location.search.indexOf('transfer=1')>=0&&window.opener){
 const _vl=$('verLabel'); if(_vl)_vl.textContent='نسخة '+APP_VERSION;
 checkUpdate(false);
 
-renderInv(); renderCustomers(); renderManual(); renderExpiry(); showPage(location.hash==='#near-expiry'?'expiry':'credit');
+renderInv(); renderCustomers(); renderManual(); renderExpiry(); showPage(location.hash==='#near-expiry'?'expiry':location.hash==='#off-system'?'offsystem':'credit');
 document.addEventListener('click',e=>{if(e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='BUTTON')$('barcode').focus();});
 </script>
 </body>
