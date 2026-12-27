@@ -1,0 +1,53 @@
+name: Unpack credit program
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "credit-publish.zip"
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack credit-publish.zip into credit/
+        run: |
+          set -e
+          if [ ! -f credit-publish.zip ]; then
+            echo "credit-publish.zip not found; nothing to unpack."
+            exit 0
+          fi
+          unzip -l credit-publish.zip
+          rm -rf /tmp/credit-unpack
+          mkdir -p /tmp/credit-unpack
+          unzip -q -o credit-publish.zip -d /tmp/credit-unpack
+          find /tmp/credit-unpack -type f | sort
+          SRC=""
+          if [ -f /tmp/credit-unpack/credit/version.json ]; then
+            SRC=/tmp/credit-unpack/credit
+          else
+            V=$(find /tmp/credit-unpack -path '*/credit/version.json' -type f | head -n 1)
+            if [ -n "$V" ]; then
+              SRC=$(dirname "$V")
+            elif [ -f /tmp/credit-unpack/version.json ]; then
+              SRC=/tmp/credit-unpack
+            fi
+          fi
+          if [ -z "$SRC" ]; then
+            echo "No credit/version.json found in credit-publish.zip"
+            exit 1
+          fi
+          echo "Credit source: $SRC"
+          cat "$SRC/version.json"
+          rm -rf credit
+          mkdir -p credit
+          cp -a "$SRC"/. credit/
+          rm -rf credit/.github
+          rm -f credit-publish.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --quiet || git commit -m "Publish credit program from credit-publish.zip"
+          git push
