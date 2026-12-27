@@ -113,11 +113,31 @@ small{color:#a7c9c2}
 .payConfirm{border:2px solid #f59e0b;background:#3a2a08;border-radius:12px;padding:14px;margin-top:10px;line-height:1.9}
 .payDone{border:1px solid #22c55e;background:#052e16;border-radius:12px;padding:12px;margin:10px 0;font-weight:700}
 @media(max-width:700px){#pageCustomer{padding:6px}#pageCustomer>section{max-height:calc(100vh - 12px)}}
+
+/* تبسيط: قايمتين كبار فاتورة جديدة / العملاء */
+.maintabs{display:flex;gap:12px;margin-bottom:10px}
+.maintabs button{flex:1;font-size:22px;padding:16px;border-radius:14px;background:#24544d}
+.maintabs button.active{background:#0d948c;outline:3px solid #5eead4}
+.maintabs button.slot{flex:0 0 64px;background:transparent;border:2px dashed #2f7a6e;color:#7fb5ab;font-size:24px}
+@media(max-width:700px){.maintabs{flex-wrap:wrap}.maintabs button{flex:1 1 42%;font-size:18px;padding:13px}.maintabs button.slot{flex:0 0 52px}}
+#viewAmount{max-width:700px;margin:auto}
+#viewAmount input,#viewAmount select{font-size:19px;padding:13px}
+#amtSaveBtn{width:100%;font-size:20px;padding:15px}
+.pagenav.subnav button{font-size:14px;padding:8px 14px}
+.invHead{align-items:center}
+.invHead #invCustomerName{flex:2;font-size:19px;padding:13px}
+.invHead label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.invHead #invNo{width:90px;text-align:center;font-size:18px}
+.emptyInv td{text-align:center;padding:42px 10px;color:#a7c9c2;font-size:18px}
+details.more{margin-top:14px;border:1px dashed #2f7a6e;border-radius:12px;padding:10px 12px}
+details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
+#viewCustomers{max-width:900px;margin:auto}
+#custList{max-height:none}
 </style>
 </head>
 <body>
 <header>
-<h1 id="appTitle">💊 حسابات الآجل</h1>
+<h1 id="appTitle">💊 حساب الآجل</h1>
 <div class="stats">
 <div class="stat">إجمالي الآجل المستحق: <b id="stOut">0</b> ر.س</div>
 <div class="stat">العملاء: <b id="stCust">0</b></div>
@@ -125,33 +145,55 @@ small{color:#a7c9c2}
 </div>
 </header>
 <main>
-<nav class="pagenav">
-<button id="navCredit" class="active" onclick="showPage('credit')">💊 حساب الآجل</button>
-<span class="arrow">⬅</span>
+<nav class="maintabs">
+<button id="tabInvoice" class="active" onclick="showPage('invoice')">🧾 فاتورة جديدة</button>
+<button id="tabAmount" onclick="showPage('amount')">💵 مبلغ بدون صنف</button>
+<button id="tabCustomers" onclick="showPage('customers')">👥 العملاء</button>
+<button class="slot" title="مساحة فاضية لقائمة جديدة بعد كده" onclick="msg('دي مساحة فاضية — هنضيف فيها قائمة جديدة لما تطلب')">＋</button>
+<button class="slot" title="مساحة فاضية لقائمة جديدة بعد كده" onclick="msg('دي مساحة فاضية — هنضيف فيها قائمة جديدة لما تطلب')">＋</button>
+</nav>
+<nav class="pagenav subnav">
 <button id="navExpiry" onclick="showPage('expiry')">⏰ متابعة الـ Near Expiry</button>
 <button id="navOffSystem" onclick="showPage('offsystem')">📋 الأصناف غير المدخلة على السيستم</button>
 <button id="btnUpdate" onclick="checkUpdate(true)">🔄 تحديث</button>
 <button id="btnUndo" class="ghost" onclick="undoStep()" disabled title="يرجع آخر حاجة عملتها خطوة لورا">↩ تراجع</button><span id="verLabel" style="align-self:center;opacity:.75;font-size:13px"></span>
 </nav>
-<div id="pageCredit" class="pageGrid">
-<section class="card">
-<h2>🧾 فاتورة جديدة</h2>
-<div class="row"><input id="barcode" placeholder="اضرب الباركود أو اكتب كود الصنف واضغط Enter" autocomplete="off"></div>
+<div id="pageCredit">
+<section class="card" id="viewInvoice">
+<div class="row invHead">
+<input id="invCustomerName" list="custNames" placeholder="اكتب اسم العميل أو اختاره من القائمة..." autocomplete="off">
+<datalist id="custNames"></datalist>
+<button class="narrow ghost" onclick="newCustomerPrompt()">➕ عميل جديد</button>
+<label>رقم الفاتورة <input id="invNo" type="number" min="1"></label>
+</div>
+<div class="row"><input id="barcode" placeholder="اضرب الصنف بالباركود أو الـ QR هنا — هيسمع على طول" autocomplete="off"></div>
+<div class="msg" id="msg"></div>
+<table><thead><tr><th>الصنف</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>على السيستم؟</th><th></th></tr></thead>
+<tbody id="invBody"></tbody></table>
+<div class="totals">
+<div>المجموع: <b id="subTotal">0.00</b> ر.س</div>
+<div class="grand">الإجمالي: <span id="grandTotal">0.00</span> ر.س</div>
+</div>
 <div class="row">
-<input id="searchName" placeholder="أو ابحث باسم الصنف أو كوده...">
+<button onclick="saveInvoice(false)">💾 تسجيل آجل على العميل</button>
+<button class="ghost" onclick="saveInvoice(true)">💵 مدفوعة نقدًا</button>
+<button class="narrow warn" onclick="printInvoice()">🖨 طباعة</button>
+<button class="narrow danger" onclick="clearInv()">مسح</button>
+</div>
+<details class="more" id="moreOptions"><summary>خيارات إضافية</summary>
+<div class="row" style="margin-top:10px">
+<input id="searchName" placeholder="ابحث باسم الصنف أو كوده...">
 <button class="narrow ghost" onclick="searchByName()">بحث</button>
 </div>
 <div id="searchRes"></div>
-<div class="msg" id="msg"></div>
 <div class="row"><button class="ghost" onclick="toggleManual()">➕ إضافة صنف يدويًا (تجميل أو غيره)</button></div>
 <div id="manualBox" class="manual" style="display:none">
 <h2 style="font-size:16px">➕ صنف يدوي جديد</h2>
 <div class="row"><input id="manBarcode" placeholder="الباركود (اضربه أو اكتبه)" autocomplete="off"><input id="manName" placeholder="اسم الصنف"><input id="manCode" placeholder="كود الصنف (اختياري)"></div>
 <div class="row"><input id="manPrice" type="number" step="0.01" min="0" placeholder="السعر بالريال"><button class="narrow" onclick="saveManual()">حفظ الصنف</button><button class="narrow ghost" onclick="clearManualForm()">جديد</button></div>
-<small>الصنف اليدوي بيتحفظ على الجهاز، وبعد كده ضرب الباركود يطلّعه على طول. تقدر تعدّله أو تحذفه من القائمة تحت، وبيروح في نسخة مومو.</small>
+<small>الصنف اليدوي بيتحفظ على الجهاز، وبعد كده ضرب الباركود يطلّعه على طول. وبيروح في نسخة مومو.</small>
 <div id="manualList" style="margin-top:10px"></div>
 </div>
-
 <div class="row">
 <input id="amtOnly" type="number" step="0.01" min="0" placeholder="مبلغ بدون صنف (ريال)">
 <input id="amtOnlyDesc" placeholder="بيان المبلغ (اختياري)">
@@ -160,27 +202,23 @@ small{color:#a7c9c2}
 </div>
 <div class="row"><label style="flex:0 0 170px;align-self:center">حالة الفاتورة على السيستم:</label>
 <select id="invStatus" onchange="applyInvStatus()"><option value="غير مدخلة على السيستم" selected>غير مدخلة على السيستم</option><option value="مدخلة على السيستم">مدخلة على السيستم</option></select></div>
-<table><thead><tr><th>الصنف</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>على السيستم؟</th><th></th></tr></thead>
-<tbody id="invBody"></tbody></table>
-<div class="totals">
-<div>المجموع: <b id="subTotal">0.00</b> ر.س</div>
 <div class="row" style="align-items:center"><label style="flex:0 0 90px">خصم %</label><input id="discPct" type="number" min="0" max="100" value="0" oninput="renderInv()"><label style="flex:0 0 90px">أو خصم ر.س</label><input id="discAmt" type="number" min="0" value="0" oninput="renderInv()"></div>
-<div class="grand">الإجمالي بعد الخصم: <span id="grandTotal">0.00</span> ر.س</div>
-</div>
-<div class="row">
-<select id="invCustomer"></select>
-<button class="narrow ghost" onclick="newCustomerPrompt()">+ عميل جديد</button>
-</div>
-<div class="row">
-<button onclick="saveInvoice(false)">💾 تسجيل آجل على العميل</button>
-<button class="ghost" onclick="saveInvoice(true)">💵 مدفوعة نقدًا</button>
-<button class="narrow warn" onclick="printInvoice()">🖨 طباعة</button>
-<button class="narrow danger" onclick="clearInv()">مسح</button>
-</div>
+</details>
 </section>
 
-<section class="card custSide">
-<h2>👥 العملاء</h2><small>دوس على اسم العميل يفتح حسابه كله في تبويب صغير.</small>
+<section class="card" id="viewAmount" hidden>
+<h2>💵 مبلغ بدون صنف</h2>
+<div class="row"><input id="amtCustName" list="custNames" placeholder="اسم العميل — اكتبه أو اختاره..." autocomplete="off">
+<button class="narrow ghost" onclick="newCustomerPrompt()">➕ عميل جديد</button></div>
+<div class="row"><input id="amtValue" type="number" step="0.01" min="0" placeholder="المبلغ بالريال"></div>
+<div class="row"><input id="amtDesc" placeholder="بيان المبلغ (اختياري)"></div>
+<div class="row"><select id="amtStatus"><option value="غير مدخلة على السيستم" selected>غير مدخلة على السيستم</option><option value="مدخلة على السيستم">مدخلة على السيستم</option></select></div>
+<button id="amtSaveBtn" onclick="saveAmountOnly()">💾 تسجيل المبلغ آجل على العميل</button>
+<div class="msg" id="amtMsg"></div>
+</section>
+
+<section class="card" id="viewCustomers" hidden>
+<h2>👥 العملاء</h2><small>دوس على اسم العميل يفتح حسابه وأصنافه، ومنه السداد.</small>
 <div class="row"><input id="custSearch" placeholder="ابحث عن عميل بالاسم أو الجوال..." oninput="renderCustomers()"></div>
 <div class="row"><button class="ghost" onclick="custFilter='due';renderCustomers()">🔴 لسه عليهم</button><button class="ghost" onclick="custFilter='paid';renderCustomers()">🟢 مسددين</button><button class="ghost" onclick="custFilter='all';renderCustomers()">الكل</button></div>
 <div class="row">
@@ -189,8 +227,7 @@ small{color:#a7c9c2}
 <button class="narrow" onclick="addCustomer()">إضافة</button>
 </div>
 <div id="custList"></div>
-<hr style="border-color:#256a60">
-<h2>💾 النسخ الاحتياطي والتصدير</h2>
+<details class="more"><summary>💾 النسخ الاحتياطي والتصدير ونسخة مومو</summary><div style="margin-top:10px">
 <div class="row">
 <button onclick="exportMomo()">📤 نسخة لمومو</button>
 <button class="ghost" onclick="document.getElementById('impMomoFile').click()">📥 استيراد نسخة محدثة من مومو</button>
@@ -205,12 +242,12 @@ small{color:#a7c9c2}
 <button class="ghost" onclick="exportCSV()">تصدير الحركات CSV (Excel)</button>
 <button class="ghost" onclick="exportBalancesCSV()">تصدير الأرصدة CSV</button>
 </div>
-<small>البيانات محفوظة على هذا الجهاز داخل المتصفح. دوس «نسخة لمومو» وابعت الملف في الشات عشان مومو يحدّث الحسابات، واستورد النسخة المحدثة منه بزر الاستيراد.</small>
+<small>البيانات محفوظة على هذا الجهاز داخل المتصفح. دوس «نسخة لمومو» وابعت الملف في الشات عشان مومو يحدّث الحسابات، واستورد النسخة المحدثة منه بزر الاستيراد.</small></div></details>
 </section>
 </div>
-<div id="pageCustomer" hidden onclick="if(event.target===this)showPage('credit')">
+<div id="pageCustomer" hidden onclick="if(event.target===this)showPage('customers')">
 <section class="card">
-<button class="ghost" onclick="showPage('credit')">✕ إغلاق</button>
+<button class="ghost" onclick="showPage('customers')">✕ إغلاق</button>
 <div id="custDetail"></div>
 </section>
 </div>
@@ -377,25 +414,30 @@ function lookupScan(raw){
   return{parsed:g,product:Object.assign({},p,{barcode:g.gtin,expiry:g.expiry,batch:g.batch,serial:g.serial})};
 }
 function showPage(page){
-  // كل قسم صفحة جديدة لوحده: الآجل يختفي تمامًا في Near Expiry/غير المدخلة، والعكس
-  const creditVisible=page==='credit'||page==='customer';
+  if(page==='credit')page='invoice';
+  const creditVisible=page==='invoice'||page==='amount'||page==='customers'||page==='customer';
   const setPage=(id,visible,display)=>{const el=$(id);el.hidden=!visible;el.style.display=visible?display:'none';};
-  setPage('pageCredit',creditVisible,'grid');
+  setPage('pageCredit',creditVisible,'block');
+  setPage('viewInvoice',page==='invoice','block');
+  setPage('viewAmount',page==='amount','block');
+  setPage('viewCustomers',page==='customers'||page==='customer','block');
   setPage('pageExpiry',page==='expiry','block');
   setPage('pageOffSystem',page==='offsystem','block');
   setPage('pageCustomer',page==='customer','flex');
   document.body.dataset.page=page;
-  const titles={credit:'💊 حسابات الآجل',customer:'💊 حسابات الآجل',expiry:'⏰ متابعة الـ Near Expiry',offsystem:'📋 الأصناف غير المدخلة على السيستم'};
-  $('appTitle').textContent=titles[page]||titles.credit;
-  document.title=(titles[page]||titles.credit).replace(/^[^\s]+\s/,'');
-  $('navCredit').classList.toggle('active',creditVisible);
+  const titles={invoice:'💊 حساب الآجل',amount:'💊 حساب الآجل',customers:'💊 حساب الآجل',customer:'💊 حساب الآجل',expiry:'⏰ متابعة الـ Near Expiry',offsystem:'📋 الأصناف غير المدخلة على السيستم'};
+  $('appTitle').textContent=titles[page]||titles.invoice;
+  document.title=(titles[page]||titles.invoice).replace(/^[^\s]+\s/,'');
+  $('tabInvoice').classList.toggle('active',page==='invoice');
+  $('tabAmount').classList.toggle('active',page==='amount');
+  $('tabCustomers').classList.toggle('active',page==='customers'||page==='customer');
   $('navExpiry').classList.toggle('active',page==='expiry');
   $('navOffSystem').classList.toggle('active',page==='offsystem');
   if(page==='offsystem')renderOffSystem();
   if(page==='expiry')setExpList(false);
-  try{history.replaceState(null,'','#'+(page==='expiry'?'near-expiry':page==='offsystem'?'off-system':page==='customer'?'customer':'credit'));}catch(e){}
+  try{history.replaceState(null,'','#'+(page==='expiry'?'near-expiry':page==='offsystem'?'off-system':page==='customers'?'customers':page==='customer'?'customer':page==='amount'?'amount':'invoice'));}catch(e){}
   window.scrollTo({top:0});
-  const f=$(page==='credit'?'barcode':page==='expiry'?'expBarcode':page==='offsystem'?'offSearch':null);if(f)f.focus();
+  const f=$(page==='invoice'?'barcode':page==='amount'?'amtCustName':page==='customers'?'custSearch':page==='expiry'?'expBarcode':page==='offsystem'?'offSearch':null);if(f)f.focus();
 }
 function offSystemRows(){
   const custName={};DB.customers.forEach(c=>custName[c.id]=c.name);
@@ -435,7 +477,7 @@ function printOffSystem(){
 }
 let paymentDoneMsg='';
 function openCustomer(id){selCust=id;paymentDoneMsg='';payProposal=null;renderCustomers();showPage('customer');const f=$('payAmt');if(f)f.focus();}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pageCustomer').hidden)showPage('credit');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pageCustomer').hidden)showPage('customers');});
 /* ===== Undo: سهم تراجع يرجع أي حاجة اتعملت خطوة لورا (حذف/بيع/دفعة/إضافة/تعديل)، أكتر من خطوة ===== */
 const UNDO_LS=LS+'_undo'; const UNDO_MAX=30; const UNDO_MAX_CHARS=2000000;
 let undoStack=[]; try{undoStack=JSON.parse(localStorage.getItem(UNDO_LS)||'[]');if(!Array.isArray(undoStack))undoStack=[];}catch(e){undoStack=[];}
@@ -510,7 +552,7 @@ $('barcode').addEventListener('keydown',e=>{
     msg('✓ '+p.name+' — '+fmt(p.price)+' ر.س'+(p.expiry?' · الانتهاء '+p.expiry:'')+(p.batch?' · تشغيلة '+p.batch:''));}
   else{
     openManual(g.gtin||bc);
-    msg('الباركود '+(g.gtin||bc)+' مش موجود — اكتب اسم الصنف وسعره واحفظه، وبعد كده هيطلع بضرب الباركود أو الـ QR'+(g.expiry?' · الانتهاء '+g.expiry:''));
+    msg('الباركود '+(g.gtin||bc)+' مش موجود — فتحتلك تسجيل الصنف: اكتب اسمه وسعره واحفظه، وبعد كده هيطلع بضرب الباركود أو الـ QR'+(g.expiry?' · الانتهاء '+g.expiry:''));
     return;
   }
   $('barcode').focus();
@@ -518,7 +560,7 @@ $('barcode').addEventListener('keydown',e=>{
 let toastTimer=null;function msg(t){$('msg').textContent=t;const el=$('toast');if(el&&t){el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.style.display='none';},2600);}}
 
 function toggleManual(){const b=$('manualBox');b.style.display=b.style.display==='none'?'block':'none';if(b.style.display==='block'){renderManual();$('manBarcode').focus();}}
-function openManual(bc){$('manualBox').style.display='block';editingManual=null;$('manBarcode').value=bc||'';$('manName').value='';$('manPrice').value='';$('manCode').value='';renderManual();$('manName').focus();}
+function openManual(bc){const mo=$('moreOptions');if(mo)mo.open=true;$('manualBox').style.display='block';editingManual=null;$('manBarcode').value=bc||'';$('manName').value='';$('manPrice').value='';$('manCode').value='';renderManual();$('manualBox').scrollIntoView({behavior:'smooth',block:'center'});$('manName').focus();}
 function clearManualForm(){editingManual=null;$('manBarcode').value='';$('manName').value='';$('manPrice').value='';$('manCode').value='';$('manBarcode').focus();}
 function saveManual(){
   const bcRaw=parseGS1($('manBarcode').value.trim()).gtin||$('manBarcode').value.trim(), k=norm(bcRaw), name=$('manName').value.trim(), price=parseFloat($('manPrice').value), code=$('manCode').value.trim();
@@ -644,38 +686,56 @@ function invTotals(){
   return{sub,disc,grand:sub-disc};
 }
 function renderInv(){
-  $('invBody').innerHTML=inv.map((i,x)=>'<tr><td>'+esc(i.name)+(i.code?'<br><small>كود '+esc(i.code)+'</small>':'')+(i.barcode?'<br><small>باركود '+esc(i.barcode)+'</small>':'')+(i.expiry?'<br><small>الانتهاء '+esc(i.expiry)+'</small>':'')+(i.batch?'<br><small>تشغيلة '+esc(i.batch)+'</small>':'')+'</td>'+
+  $('invBody').innerHTML=inv.length?inv.map((i,x)=>'<tr><td>'+esc(i.name)+(i.code?'<br><small>كود '+esc(i.code)+'</small>':'')+(i.barcode?'<br><small>باركود '+esc(i.barcode)+'</small>':'')+(i.expiry?'<br><small>الانتهاء '+esc(i.expiry)+'</small>':'')+(i.batch?'<br><small>تشغيلة '+esc(i.batch)+'</small>':'')+'</td>'+
   '<td><input class="prc" type="number" step="0.01" value="'+i.price+'" onchange="inv['+x+'].price=parseFloat(this.value)||0;renderInv()"></td>'+
   '<td><input class="qty" type="text" inputmode="decimal" value="'+fmtQty(i.qty)+'" title="الكمية تقبل كسور: 0.5 نص، 0.25 ربع، 0.1، 0.8، أو 1/3" onchange="inv['+x+'].qty=parseQty(this.value)||1;renderInv()">'+
   '<div class="qtyBtns"><button type="button" class="ghost" title="نص علبة" onclick="setQty('+x+',0.5)">½</button><button type="button" class="ghost" title="ثلث / شريط من 3" onclick="setQty('+x+',0.333)">⅓</button><button type="button" class="ghost" title="ربع / شريط من 4" onclick="setQty('+x+',0.25)">¼</button><button type="button" class="ghost" title="واحد من عشرة" onclick="setQty('+x+',0.1)">0.1</button></div></td>'+
   '<td><b>'+fmt(i.price*i.qty)+'</b></td>'+
   '<td><select onchange="inv['+x+'].status=this.value"><option value="غير مدخلة على السيستم"'+(i.status!=='مدخلة على السيستم'?' selected':'')+'>غير مدخلة</option><option value="مدخلة على السيستم"'+(i.status==='مدخلة على السيستم'?' selected':'')+'>مدخلة</option></select></td>'+
-  '<td><button class="danger" onclick="removeInvItem('+x+')">✕</button></td></tr>').join('');
+  '<td><button class="danger" onclick="removeInvItem('+x+')">✕</button></td></tr>').join(''):'<tr class="emptyInv"><td colspan="6">الفاتورة فاضية — اضرب الصنف بالباركود أو الـ QR وهيسمع هنا على طول، وتقدر تجزّأ الكمية براحتك</td></tr>';
   const t=invTotals();
   $('subTotal').textContent=fmt(t.sub); $('grandTotal').textContent=fmt(t.grand);
 }
 function confirmDelete(){return confirm('هل أنت متأكد من حذف الأصناف من الآجل؟');}
 function deletedMsg(){msg('تم حذف الأصناف');alert('تم حذف الأصناف');}
 function removeInvItem(x){if(!confirmDelete())return;inv.splice(x,1);renderInv();deletedMsg();}
-function clearInv(){inv=[];$('discPct').value=0;$('discAmt').value=0;$('invStatus').value='غير مدخلة على السيستم';renderInv();$('barcode').focus();}
+function nextInvNo(){return DB.tx.filter(x=>x.type==='invoice').length+1;}
+function clearInv(){inv=[];if($('invNo'))$('invNo').value=nextInvNo();$('discPct').value=0;$('discAmt').value=0;$('invStatus').value='غير مدخلة على السيستم';renderInv();$('barcode').focus();}
 function balance(cid){return DB.tx.filter(t=>t.cid===cid).reduce((s,t)=>s+(t.type==='invoice'?t.total:-t.total),0);}
 function addCustomer(name,phone){
-  name=(name||$('newCustName').value).trim(); phone=(phone||$('newCustPhone').value).trim();
+  name=(name!==undefined&&name!==null?name:$('newCustName').value).trim(); phone=(phone!==undefined&&phone!==null?phone:$('newCustPhone').value).trim();
   if(!name){alert('اكتب اسم العميل');return null;}
   const ex=DB.customers.find(c=>c.name===name);
   if(ex){selCust=ex.id;renderCustomers();return ex;}
   const c={id:DB.seq++,name,phone}; DB.customers.push(c); save();
   $('newCustName').value='';$('newCustPhone').value='';
-  selCust=c.id; renderCustomers(); return c;
+  selCust=c.id; if($('invCustomerName'))$('invCustomerName').value=c.name; renderCustomers(); return c;
 }
-function newCustomerPrompt(){const n=prompt('اسم العميل الجديد:');if(n){const c=addCustomer(n,'');if(c)$('invCustomer').value=c.id;}}
+function newCustomerPrompt(){const n=prompt('اسم العميل الجديد:');if(n){const c=addCustomer(n,'');if(c){$('invCustomerName').value=c.name;if($('amtCustName'))$('amtCustName').value=c.name;}}}
+function saveAmountOnly(){
+  const amt=parseFloat($('amtValue').value);
+  const name=($('amtCustName').value||'').trim();
+  if(!name){alert('اكتب اسم العميل أولًا');$('amtCustName').focus();return;}
+  if(!(amt>0)){alert('اكتب المبلغ');$('amtValue').focus();return;}
+  let cust=DB.customers.find(c=>c.name===name);
+  if(!cust){if(confirm('«'+name+'» مش موجود في العملاء. نضيفه عميل جديد؟'))cust=addCustomer(name,'');else return;}
+  const st=$('amtStatus').value, desc=($('amtDesc').value||'').trim()||'مبلغ بدون صنف';
+  const tx={id:DB.seq++,no:nextInvNo(),cid:cust.id,type:'invoice',
+    items:[{name:desc,price:amt,qty:1,code:'',barcode:'',kind:'amount',status:st}],
+    sub:amt,disc:0,total:amt,cash:false,status:st,date:new Date().toISOString().slice(0,10)};
+  DB.tx.push(tx); save(); renderCustomers();
+  $('amtValue').value='';$('amtDesc').value='';
+  $('amtMsg').textContent='✓ اتسجل '+fmt(amt)+' ر.س آجل على '+cust.name+' — الفاضل عليه '+fmt(balance(cust.id))+' ر.س';
+  msg($('amtMsg').textContent); $('amtValue').focus();
+}
+function resolveInvCustomer(){const n=($('invCustomerName').value||'').trim();if(!n)return null;return DB.customers.find(c=>c.name===n)||null;}
 function renderCustomers(){
   const q=($('custSearch').value||'').trim();
   const list=DB.customers.filter(c=>(!q||c.name.includes(q)||(c.phone||'').includes(q))&&(custFilter==='all'||(custFilter==='due'?balance(c.id)>0.005:balance(c.id)<=0.005)))
     .sort((a,b)=>balance(b.id)-balance(a.id));
   $('custList').innerHTML=list.map(c=>{const b=balance(c.id);
     return '<div class="cust'+(selCust===c.id?' sel':'')+'" onclick="openCustomer('+c.id+')"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <small>📱 '+esc(c.phone)+'</small>':' <small>بدون رقم مسجل</small>')+' <span class="badge '+(b>0.005?'due':'paid')+'">'+(b>0.005?'لسه عليه':'مسدد')+'</span></span><span class="bal'+(Math.abs(b)<0.005?' zero':'')+'">'+fmt(b)+' ر.س</span></div>';}).join('')||'<small>لا عملاء بعد</small>';
-  $('invCustomer').innerHTML='<option value="">— اختر العميل —</option>'+DB.customers.map(c=>'<option value="'+c.id+'"'+(selCust===c.id?' selected':'')+'>'+c.name+' (عليه '+fmt(balance(c.id))+')</option>').join('');
+  $('custNames').innerHTML=DB.customers.map(c=>'<option value="'+esc(c.name)+'">عليه '+fmt(balance(c.id))+' ر.س</option>').join('');
   renderDetail(); renderStats();
 }
 function renderDetail(){
@@ -842,11 +902,14 @@ function confirmPayment(){
 function delTx(id){if(confirmDelete()){DB.tx=DB.tx.filter(t=>t.id!==id);save();renderCustomers();deletedMsg();}}
 function saveInvoice(cash){
   if(!inv.length){alert('الفاتورة فاضية');return;}
-  const cid=parseInt($('invCustomer').value)||selCust;
-  if(!cash&&!cid){alert('اختر العميل أولًا');return;}
+  let cust=resolveInvCustomer();
+  const typedName=($('invCustomerName').value||'').trim();
+  if(!cust&&typedName){if(confirm('«'+typedName+'» مش موجود في العملاء. نضيفه عميل جديد؟'))cust=addCustomer(typedName,'');else return;}
+  const cid=cust?cust.id:null;
+  if(!cash&&!cid){alert('اكتب اسم العميل أو اختاره أولًا');$('invCustomerName').focus();return;}
   inv.forEach(i=>{if(!i.status)i.status=$('invStatus').value;});
   const t=invTotals();
-  const tx={id:DB.seq++,no:DB.tx.filter(x=>x.type==='invoice').length+1,cid:cash?(cid||0):cid,
+  const tx={id:DB.seq++,no:parseInt($('invNo').value)||nextInvNo(),cid:cash?(cid||0):cid,
     type:'invoice',items:JSON.parse(JSON.stringify(inv)),sub:t.sub,disc:t.disc,total:t.grand,
     cash:!!cash,status:cash?'مدفوع':([...new Set(inv.map(i=>i.status))].length===1?inv[0].status:'مختلطة'),date:new Date().toISOString().slice(0,10)};
   DB.tx.push(tx);
@@ -916,11 +979,11 @@ function exportBalancesCSV(){
   download('credit-balances.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
 }
 function printInvoice(){
-  const c=DB.customers.find(x=>x.id==parseInt($('invCustomer').value));
+  const c=resolveInvCustomer();
   const t=invTotals();
   const w=window.open('','_blank');
   w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>فاتورة</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px;text-align:right}</style></head><body>'+
-  '<h2>فاتورة آجل</h2><p>العميل: '+(c?c.name:'—')+'<br>التاريخ: '+new Date().toLocaleString('ar-SA')+'</p>'+
+  '<h2>فاتورة آجل رقم '+($('invNo').value||'')+'</h2><p>العميل: '+(c?c.name:esc($('invCustomerName').value||'—'))+'<br>التاريخ: '+new Date().toLocaleString('ar-SA')+'</p>'+
   '<table><tr><th>الصنف</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th></tr>'+
   inv.map(i=>'<tr><td>'+i.name+'</td><td>'+fmt(i.price)+'</td><td>'+i.qty+'</td><td>'+fmt(i.price*i.qty)+'</td></tr>').join('')+
   '</table><p>المجموع: '+fmt(t.sub)+' ر.س<br>الخصم: '+fmt(t.disc)+' ر.س<br><b>الإجمالي: '+fmt(t.grand)+' ر.س</b></p>'+
@@ -941,7 +1004,7 @@ function printStatement(){
 }
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.8';
+const APP_VERSION='2026.12.27.10';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
@@ -997,8 +1060,8 @@ if(location.search.indexOf('transfer=1')>=0&&window.opener){
 const _vl=$('verLabel'); if(_vl)_vl.textContent='نسخة '+APP_VERSION;
 checkUpdate(false);
 
-renderInv(); renderCustomers(); renderManual(); renderExpiry(); renderUndoBtn(); showPage(location.hash==='#near-expiry'?'expiry':location.hash==='#off-system'?'offsystem':'credit');
-document.addEventListener('click',e=>{if(e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='BUTTON')$('barcode').focus();});
+renderInv(); renderCustomers(); renderManual(); renderExpiry(); renderUndoBtn(); $('invNo').value=nextInvNo(); showPage(location.hash==='#near-expiry'?'expiry':location.hash==='#off-system'?'offsystem':location.hash==='#customers'?'customers':location.hash==='#amount'?'amount':'invoice');
+document.addEventListener('click',e=>{if(!$('viewInvoice').hidden&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY')$('barcode').focus();});
 </script>
 </body>
 </html>
