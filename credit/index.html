@@ -7,6 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="حسابات الآجل">
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <title>حسابات الآجل — صيدلية</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
@@ -936,7 +941,7 @@ function printStatement(){
 }
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.7';
+const APP_VERSION='2026.12.27.8';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
