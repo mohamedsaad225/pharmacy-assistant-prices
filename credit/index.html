@@ -112,11 +112,11 @@ small{color:#a7c9c2}
 @media print{body{background:#fff;color:#000}header,.noprint{display:none!important}main{display:block}.card{border:none;background:#fff;color:#000}th,td{border-bottom:1px solid #999}}
 
 /* حساب العميل: تبويب/شاشة صغيرة فوق الصفحة */
-#newCustModal{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
-#newCustModal[hidden]{display:none}
-#newCustModal .box{background:#173f39;border:1px solid #2f7a6e;border-radius:14px;padding:18px;width:min(430px,94vw)}
-#newCustModal h2{margin:0 0 12px;font-size:19px;color:#5eead4}
-#newCustModal label{display:block;margin:10px 0 4px;font-weight:600}
+#newCustModal,#syncModal{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+#newCustModal[hidden],#syncModal[hidden]{display:none}
+#newCustModal .box,#syncModal .box{background:#173f39;border:1px solid #2f7a6e;border-radius:14px;padding:18px;width:min(430px,94vw)}
+#newCustModal h2,#syncModal h2{margin:0 0 12px;font-size:19px;color:#5eead4}
+#newCustModal label,#syncModal label{display:block;margin:10px 0 4px;font-weight:600}
 #pageCustomer{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
 #pageCustomer[hidden]{display:none!important}
 #pageCustomer>section{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
@@ -190,7 +190,7 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
 <button id="navOffSystem" onclick="showPage('offsystem')">📋 الأصناف غير المدخلة على السيستم</button>
 <button id="btnUpdate" onclick="checkUpdate(true)">🔄 تحديث</button>
 <button id="btnInstall" onclick="installApp()" hidden>📲 تثبيت التطبيق</button>
-<button id="btnUndo" class="ghost" onclick="undoStep()" disabled title="يرجع آخر حاجة عملتها خطوة لورا">↩ تراجع</button><span id="verLabel" style="align-self:center;opacity:.75;font-size:13px"></span>
+<button id="btnUndo" class="ghost" onclick="undoStep()" disabled title="يرجع آخر حاجة عملتها خطوة لورا">↩ تراجع</button><button id="btnSync" onclick="openSync()" title="نفس البيانات على الكمبيوتر والتليفون">☁️ تسجيل الدخول للمزامنة</button><span id="syncStatus" style="align-self:center;font-size:13px">⚪ مش مسجل دخول</span><span id="verLabel" style="align-self:center;opacity:.75;font-size:13px"></span>
 </nav>
 <div id="pageCredit">
 <section class="card" id="viewInvoice">
@@ -527,14 +527,14 @@ function renderUndoBtn(){const b=$('btnUndo');if(!b)return;b.disabled=!undoStack
 function save(){
   const cur=JSON.stringify(DB);
   if(cur!==lastSaved){undoStack.push(lastSaved);persistUndo();}
-  lastSaved=cur;localStorage.setItem(LS,cur);renderStats();renderUndoBtn();
+  lastSaved=cur;localStorage.setItem(LS,cur);renderStats();renderUndoBtn();if(window.__syncOnSave)window.__syncOnSave();
 }
 function undoStep(){
   if(!undoStack.length){msg('مفيش حاجة تتراجع عنها');return;}
   const prev=undoStack.pop();persistUndo();
   try{DB=JSON.parse(prev);}catch(e){renderUndoBtn();return;}
   if(!DB.custom)DB.custom={}; if(!Array.isArray(DB.expiry))DB.expiry=[]; if(!Array.isArray(DB.expirySold))DB.expirySold=[];
-  lastSaved=prev;localStorage.setItem(LS,prev);
+  lastSaved=prev;localStorage.setItem(LS,prev);if(window.__syncOnSave)window.__syncOnSave();
   payProposal=null; paymentDoneMsg='';
   if(selCust&&!DB.customers.find(c=>c.id===selCust))selCust=null;
   renderStats();renderCustomers();renderManual();renderExpiry();renderOffSystem();renderUndoBtn();
@@ -1060,8 +1060,166 @@ function printStatement(){
   window.print();
 }
 
+
+/* ===== مزامنة Firebase: نفس البيانات على الكمبيوتر والتليفون =====
+   تسجيل دخول بالإيميل وكلمة سر مرة واحدة على كل جهاز، وبعدها أي تعديل
+   يترفع لوحده وتعديلات الجهاز التاني توصل لوحدها. البيانات المحلية هي
+   الأساس دايمًا: لو النت قطع البرنامج شغال عادي والتعديلات تترفع لما يرجع. */
+const FB_CONFIG={apiKey:"AIzaSyDT3EPY-4dqkcmPaQkRQ3FQGaZ6zemmz4c",authDomain:"credit-sync-4e3b5.firebaseapp.com",projectId:"credit-sync-4e3b5",storageBucket:"credit-sync-4e3b5.firebasestorage.app",messagingSenderId:"731465875330",appId:"1:731465875330:web:4a53769a7aba8d61a7999b"};
+const SYNC_LS=LS+'_sync';
+let syncMeta={deviceId:'',uid:'',email:'',refreshToken:'',idToken:'',exp:0,rev:0,dirty:false};
+try{const m=JSON.parse(localStorage.getItem(SYNC_LS)||'null');if(m&&typeof m==='object')syncMeta=Object.assign(syncMeta,m);}catch(e){}
+if(!syncMeta.deviceId)syncMeta.deviceId='dev-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+let syncBusy=false,syncTimer=null,syncPoll=null,pendingRemote=null,conflictShownRev=0;
+function persistSyncMeta(){try{localStorage.setItem(SYNC_LS,JSON.stringify(syncMeta));}catch(e){}}
+persistSyncMeta();
+function syncStatus(txt,color){const el=$('syncStatus');if(el){el.textContent=txt;el.style.color=color||'';}
+  const b=$('btnSync');if(b)b.textContent=syncMeta.uid?'☁️ المزامنة':'☁️ تسجيل الدخول للمزامنة';
+  const info=$('syncInfo');if(info)info.textContent=syncMeta.uid?('مسجل دخول بـ '+syncMeta.email+' — '+txt):'مش مسجل دخول. سجل بنفس الإيميل وكلمة السر على الكمبيوتر والتليفون عشان البيانات تبقى واحدة على الاتنين.';}
+function syncTime(){const d=new Date();return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});}
+function localHasData(){return !!(DB.customers.length||DB.tx.length||(DB.expiry||[]).length||Object.keys(DB.custom||{}).length);}
+async function fbFetch(url,opts){const r=await fetch(url,opts);let j=null;try{j=await r.json();}catch(e){}
+  if(!r.ok){const code=(j&&j.error&&(j.error.message||j.error.status))||('HTTP '+r.status);const err=new Error(code);err.code=code;err.status=r.status;throw err;}
+  return j;}
+async function fbAuth(mode,email,password){
+  const ep=mode==='create'?'signUp':'signInWithPassword';
+  const j=await fbFetch('https://identitytoolkit.googleapis.com/v1/accounts:'+ep+'?key='+FB_CONFIG.apiKey,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password,returnSecureToken:true})});
+  syncMeta.uid=j.localId;syncMeta.email=j.email||email;syncMeta.idToken=j.idToken;syncMeta.refreshToken=j.refreshToken;
+  syncMeta.exp=Date.now()+(parseInt(j.expiresIn)||3600)*1000-60000;persistSyncMeta();return j;}
+async function fbToken(){
+  if(syncMeta.idToken&&Date.now()<syncMeta.exp)return syncMeta.idToken;
+  if(!syncMeta.refreshToken)throw new Error('NO_SESSION');
+  const body=new URLSearchParams({grant_type:'refresh_token',refresh_token:syncMeta.refreshToken});
+  const j=await fbFetch('https://securetoken.googleapis.com/v1/token?key='+FB_CONFIG.apiKey,
+    {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+  syncMeta.idToken=j.id_token;syncMeta.refreshToken=j.refresh_token||syncMeta.refreshToken;syncMeta.uid=j.user_id||syncMeta.uid;
+  syncMeta.exp=Date.now()+(parseInt(j.expires_in)||3600)*1000-60000;persistSyncMeta();return syncMeta.idToken;}
+function fbDocUrl(){return 'https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents/creditSync/'+encodeURIComponent(syncMeta.uid);}
+async function fbGetRemote(){
+  const tok=await fbToken();
+  try{const j=await fbFetch(fbDocUrl(),{headers:{Authorization:'Bearer '+tok}});
+    const f=j.fields||{};if(!f.data||typeof f.data.stringValue!=='string')return null;
+    return {data:f.data.stringValue,rev:parseInt((f.rev&&f.rev.integerValue)||'0')||0,device:(f.deviceId&&f.deviceId.stringValue)||''};}
+  catch(e){if(e.status===404)return null;throw e;}}
+async function fbUpload(keepalive){
+  if(!syncMeta.uid||syncBusy)return;
+  const dataStr=JSON.stringify(DB);
+  if(dataStr.length>950000){syncStatus('🔴 البيانات كبرت عن حد المزامنة — كلمني',' #fca5a5');return;}
+  syncBusy=true;syncStatus('🟡 جاري رفع التعديلات…','#fde68a');
+  const rev=Math.max(Date.now(),(syncMeta.rev||0)+1);
+  try{
+    const tok=await fbToken();
+    await fbFetch(fbDocUrl()+'?updateMask.fieldPaths=data&updateMask.fieldPaths=rev&updateMask.fieldPaths=deviceId&updateMask.fieldPaths=updatedAt',
+      {method:'PATCH',keepalive:!!keepalive,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+       body:JSON.stringify({fields:{data:{stringValue:dataStr},rev:{integerValue:String(rev)},deviceId:{stringValue:syncMeta.deviceId},updatedAt:{timestampValue:new Date().toISOString()}}})});
+    syncMeta.rev=rev;syncMeta.dirty=(JSON.stringify(DB)!==dataStr);persistSyncMeta();
+    syncStatus('🟢 متزامن '+syncTime(),'#6ee7b7');
+    if(syncMeta.dirty)scheduleSyncUpload(800);
+  }catch(e){
+    syncMeta.dirty=true;persistSyncMeta();
+    syncStatus(e&&e.code==='PERMISSION_DENIED'?'🔴 المزامنة مرفوضة — قواعد Firestore لسه ما اتحطتش':'🟠 التعديلات محفوظة على الجهاز ولسه ما اترفعتش (نت؟)','#fdba74');
+    scheduleSyncUpload(30000);
+  }finally{syncBusy=false;}
+}
+function scheduleSyncUpload(ms){if(!syncMeta.uid)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>fbUpload(false),ms||800);}
+window.__syncOnSave=function(){if(!syncMeta.uid)return;syncMeta.dirty=true;persistSyncMeta();
+  syncStatus('🟡 في تعديلات بتترفع…','#fde68a');scheduleSyncUpload(800);};
+function applyRemote(remote,quiet){
+  let d;try{d=JSON.parse(remote.data);}catch(e){return false;}
+  if(!d||!Array.isArray(d.customers)||!Array.isArray(d.tx))return false;
+  const cur=JSON.stringify(DB);
+  if(cur!==remote.data){undoStack.push(cur);persistUndo();}
+  DB=d;if(!DB.custom)DB.custom={};if(!Array.isArray(DB.expiry))DB.expiry=[];if(!Array.isArray(DB.expirySold))DB.expirySold=[];
+  if(!DB.expiryAlertDays)DB.expiryAlertDays=90;
+  if(!DB.seq)DB.seq=1+Math.max(0,...DB.customers.map(c=>c.id||0),...DB.tx.map(t=>t.id||0));
+  lastSaved=remote.data;localStorage.setItem(LS,remote.data);
+  syncMeta.rev=remote.rev;syncMeta.dirty=false;persistSyncMeta();pendingRemote=null;
+  payProposal=null;paymentDoneMsg='';
+  if(selCust&&!DB.customers.find(c=>c.id===selCust))selCust=null;
+  renderStats();renderCustomers();renderManual();renderExpiry();renderOffSystem();renderUndoBtn();
+  if(!inv.length&&$('invNo'))$('invNo').value=nextInvNo();
+  syncStatus('🟢 متزامن '+syncTime(),'#6ee7b7');
+  if(!quiet)msg('☁️ وصلت تعديلات من الجهاز التاني واتحدثت الحسابات');
+  return true;}
+function showConflict(remote){
+  pendingRemote=remote;
+  const box=$('syncConflict');if(box)box.hidden=false;
+  syncStatus('🟠 في نسختين مختلفتين — اختار من نافذة المزامنة','#fdba74');
+  if(conflictShownRev!==remote.rev){conflictShownRev=remote.rev;openSync();
+    msg('☁️ في بيانات على الجهاز ده وبيانات مختلفة على السحابة — اختار اللي تكمل بيها');}}
+async function syncPull(first){
+  if(!syncMeta.uid||syncBusy)return;
+  try{
+    const remote=await fbGetRemote();
+    if(!remote){
+      if(localHasData()){syncMeta.dirty=true;persistSyncMeta();fbUpload(false);}
+      else syncStatus('🟢 مسجل دخول — مستني البيانات من الجهاز التاني','#6ee7b7');
+      return;}
+    const localStr=JSON.stringify(DB);
+    if(remote.data===localStr){syncMeta.rev=remote.rev;syncMeta.dirty=false;persistSyncMeta();
+      syncStatus('🟢 متزامن '+syncTime(),'#6ee7b7');return;}
+    if(!localHasData()){applyRemote(remote,!first);return;}
+    if(remote.rev===syncMeta.rev){ /* السحابة زي آخر مرة شفناها، والجهاز ده هو اللي اتعدل */
+      syncMeta.dirty=true;persistSyncMeta();fbUpload(false);return;}
+    if(remote.rev>syncMeta.rev&&!syncMeta.dirty){applyRemote(remote,false);return;}
+    showConflict(remote);
+  }catch(e){
+    syncStatus(e&&e.code==='PERMISSION_DENIED'?'🔴 المزامنة مرفوضة — قواعد Firestore لسه ما اتحطتش':'🟠 مش قادر أوصل للسحابة دلوقتي — البيانات على الجهاز زي ما هي','#fdba74');}}
+function startSyncPolling(){clearInterval(syncPoll);syncPoll=setInterval(()=>{if(!document.hidden)syncPull(false);},20000);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncMeta.uid)syncPull(false);});
+window.addEventListener('focus',()=>{if(syncMeta.uid)syncPull(false);});
+window.addEventListener('online',()=>{if(syncMeta.uid){if(syncMeta.dirty)fbUpload(false);else syncPull(false);}});
+window.addEventListener('beforeunload',()=>{if(syncMeta.uid&&syncMeta.dirty)fbUpload(true);});
+function openSync(){const m=$('syncModal');m.hidden=false;
+  $('syncLoginBox').hidden=!!syncMeta.uid;$('syncAccountBox').hidden=!syncMeta.uid;
+  if(pendingRemote)$('syncConflict').hidden=false;
+  syncStatus(syncMeta.uid?($('syncStatus')?$('syncStatus').textContent:''):'⚪ مش مسجل دخول');
+  if(!syncMeta.uid)setTimeout(()=>$('syncEmail').focus(),50);}
+function closeSync(){$('syncModal').hidden=true;}
+function syncErrText(e){
+  const c=String((e&&e.code)||e||'');
+  if(c.includes('OPERATION_NOT_ALLOWED'))return 'تسجيل الدخول بالإيميل لسه مش متفعل في Firebase — فعّله من Authentication وبعدين حاول تاني.';
+  if(c.includes('EMAIL_EXISTS'))return 'الإيميل ده مسجل قبل كده — دوس «تسجيل الدخول» بنفس كلمة السر.';
+  if(c.includes('INVALID_LOGIN_CREDENTIALS')||c.includes('INVALID_PASSWORD')||c.includes('EMAIL_NOT_FOUND'))return 'الإيميل أو كلمة السر غلط. لو دي أول مرة دوس «إنشاء حساب جديد».';
+  if(c.includes('WEAK_PASSWORD'))return 'كلمة السر قصيرة — خليها 6 حروف أو أرقام على الأقل.';
+  if(c.includes('INVALID_EMAIL'))return 'الإيميل مكتوب غلط.';
+  if(c.includes('TOO_MANY_ATTEMPTS'))return 'محاولات كتير ورا بعض — استنى شوية وحاول تاني.';
+  if(c.includes('PERMISSION_DENIED'))return 'الدخول نجح بس Firestore رفض — قواعد الأمان لسه ما اتلصقتش في Firebase.';
+  return 'حصلت مشكلة في الاتصال — اتأكد من النت وحاول تاني. ('+c+')';}
+async function doSyncAuth(mode){
+  const email=$('syncEmail').value.trim(),pass=$('syncPass').value;
+  if(!email||!pass){alert('اكتب الإيميل وكلمة السر');return;}
+  const prevUid=syncMeta.uid;
+  syncStatus('🟡 جاري تسجيل الدخول…','#fde68a');
+  try{
+    await fbAuth(mode,email,pass);
+    if(prevUid&&prevUid!==syncMeta.uid){syncMeta.rev=0;syncMeta.dirty=false;}
+    persistSyncMeta();$('syncPass').value='';
+    $('syncLoginBox').hidden=true;$('syncAccountBox').hidden=false;
+    msg('☁️ اتسجل الدخول — بنزامن البيانات…');
+    await syncPull(true);startSyncPolling();
+    if(!pendingRemote)closeSync();
+  }catch(e){syncStatus('🔴 '+syncErrText(e),'#fca5a5');alert(syncErrText(e));}}
+function doSyncLogout(){
+  if(!confirm('تسجيل الخروج من المزامنة على الجهاز ده؟\nالحسابات هتفضل موجودة على الجهاز، بس مش هتتزامن لحد ما تسجل دخول تاني.'))return;
+  syncMeta.uid='';syncMeta.email='';syncMeta.idToken='';syncMeta.refreshToken='';syncMeta.exp=0;syncMeta.rev=0;syncMeta.dirty=false;
+  persistSyncMeta();clearInterval(syncPoll);pendingRemote=null;$('syncConflict').hidden=true;
+  syncStatus('⚪ مش مسجل دخول');openSync();}
+function resolveConflict(useCloud){
+  if(!pendingRemote){$('syncConflict').hidden=true;return;}
+  if(useCloud){if(applyRemote(pendingRemote,true))msg('☁️ جبنا نسخة السحابة — نسخة الجهاز اللي فاتت موجودة في «تراجع» لو احتجتها');}
+  else{pendingRemote=null;syncMeta.dirty=true;persistSyncMeta();fbUpload(false);
+    msg('☁️ بنرفع نسخة الجهاز ده للسحابة');}
+  $('syncConflict').hidden=true;closeSync();}
+function syncKey(e){if(e.key==='Enter'){e.preventDefault();doSyncAuth('login');}
+  else if(e.key==='Escape')closeSync();}
+/* بداية المزامنة: لو مسجل دخول من قبل، نزامن على طول من غير ما نسأل */
+if(syncMeta.uid){syncStatus('🟡 جاري المزامنة…','#fde68a');syncPull(true);startSyncPolling();}
+else syncStatus('⚪ مش مسجل دخول');
+
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.27.15';
+const APP_VERSION='2026.12.27.16';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
@@ -1118,7 +1276,7 @@ const _vl=$('verLabel'); if(_vl)_vl.textContent='نسخة '+APP_VERSION;
 checkUpdate(false);
 
 renderInv(); renderCustomers(); renderManual(); renderExpiry(); renderUndoBtn(); $('invNo').value=nextInvNo(); showPage(location.hash==='#near-expiry'?'expiry':location.hash==='#off-system'?'offsystem':location.hash==='#customers'?'customers':location.hash==='#amount'?'amount':'invoice');
-document.addEventListener('click',e=>{if(!$('newCustModal').hidden)return;if(!$('viewInvoice').hidden&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY')$('barcode').focus();});
+document.addEventListener('click',e=>{if(!$('newCustModal').hidden||!$('syncModal').hidden)return;if(!$('viewInvoice').hidden&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY')$('barcode').focus();});
 </script>
 <div id="newCustModal" hidden onclick="if(event.target===this)closeNewCust()"><div class="box">
 <h2>➕ عميل جديد</h2>
@@ -1127,6 +1285,29 @@ document.addEventListener('click',e=>{if(!$('newCustModal').hidden)return;if(!$(
 <label>رقم التليفون (اختياري)</label>
 <input id="ncPhone" type="tel" inputmode="tel" placeholder="رقم التليفون (اختياري — سيبه فاضي لو مش عايز)" autocomplete="off" onkeydown="ncKey(event)">
 <div class="row" style="margin-top:14px"><button onclick="saveNewCust()">💾 حفظ العميل</button><button class="ghost" onclick="closeNewCust()">إلغاء</button></div>
+</div></div>
+
+<div id="syncModal" hidden onclick="if(event.target===this)closeSync()"><div class="box">
+<h2>☁️ مزامنة الكمبيوتر والتليفون</h2>
+<p id="syncInfo" style="margin:0 0 6px;line-height:1.7"></p>
+<div id="syncConflict" hidden style="border:1px solid #fdba74;border-radius:10px;padding:12px;margin:10px 0">
+<b>⚠️ في نسختين مختلفتين</b>
+<p style="margin:6px 0;line-height:1.7">الجهاز ده عليه بيانات، والسحابة عليها بيانات تانية مختلفة. اختار النسخة اللي هتكمل بيها على الجهازين:</p>
+<div class="row"><button onclick="resolveConflict(true)">☁️ هات نسخة السحابة</button><button class="ghost" onclick="resolveConflict(false)">📱 ارفع نسخة الجهاز ده</button></div>
+<p style="margin:6px 0 0;opacity:.8;font-size:13px">لو جبت نسخة السحابة، نسخة الجهاز ده هتفضل تقدر ترجعلها بزر «↩ تراجع».</p>
+</div>
+<div id="syncLoginBox">
+<label>الإيميل</label>
+<input id="syncEmail" type="email" placeholder="example@mail.com" autocomplete="username" onkeydown="syncKey(event)">
+<label>كلمة السر</label>
+<input id="syncPass" type="password" placeholder="كلمة السر (6 على الأقل)" autocomplete="current-password" onkeydown="syncKey(event)">
+<div class="row" style="margin-top:14px"><button onclick="doSyncAuth('login')">تسجيل الدخول</button><button class="ghost" onclick="doSyncAuth('create')">إنشاء حساب جديد أول مرة</button></div>
+<p style="margin:10px 0 0;opacity:.85;font-size:13px;line-height:1.7">أول مرة: اعمل الحساب من الجهاز اللي عليه الحسابات (الكمبيوتر) عشان بياناته تترفع، وبعدين سجل دخول بنفس الإيميل وكلمة السر على التليفون فتوصله نفس البيانات. كلمة السر مش بتتحفظ في البرنامج.</p>
+</div>
+<div id="syncAccountBox" hidden>
+<div class="row" style="margin-top:10px"><button onclick="syncPull(false);closeSync()">🔄 مزامنة دلوقتي</button><button class="ghost" onclick="doSyncLogout()">تسجيل الخروج</button></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSync()">إغلاق</button></div>
 </div></div>
 </body>
 </html>
