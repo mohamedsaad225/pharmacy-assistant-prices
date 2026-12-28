@@ -750,7 +750,7 @@ function removeInvItem(x){if(!confirmDelete())return;inv.splice(x,1);renderInv()
 function nextInvNo(){return DB.tx.filter(x=>x.type==='invoice').length+1;}
 function clearInv(){inv=[];if($('invNo'))$('invNo').value=nextInvNo();$('discPct').value=0;$('discAmt').value=0;$('invStatus').value='غير مدخلة على السيستم';renderInv();$('barcode').focus();}
 function balance(cid){return Math.round(DB.tx.filter(t=>t.cid===cid).reduce((s,t)=>s+(t.type==='invoice'?t.total:-(t.total+(t.disc||0))),0)*1000)/1000;}
-function heldAvailable(cid){let h=0;DB.tx.filter(t=>t.cid===cid&&t.type==='payment'&&t.allocation).forEach(t=>{if(t.allocation.mode==='held')h+=(t.allocation.heldAmount!=null?t.allocation.heldAmount:(t.total+(t.disc||0)));if(t.allocation.appliedHeld)h-=t.allocation.appliedHeld;});return Math.round(Math.max(h,0)*1000)/1000;}
+function heldAvailable(cid){let h=0;DB.tx.filter(t=>t.cid===cid&&t.type==='payment'&&t.allocation).forEach(t=>{if(t.allocation.heldAmount!=null)h+=t.allocation.heldAmount;else if(t.allocation.mode==='held')h+=(t.total+(t.disc||0));if(t.allocation.appliedHeld)h-=t.allocation.appliedHeld;});return Math.round(Math.max(h,0)*1000)/1000;}
 function addCustomer(name,phone){
   name=(name!==undefined&&name!==null?name:$('newCustName').value).trim(); phone=(phone!==undefined&&phone!==null?phone:$('newCustPhone').value).trim();
   if(!name){alert('اكتب اسم العميل');return null;}
@@ -832,8 +832,8 @@ function unpaidUnits(cid){
     (t.items||[]).forEach((i,ix)=>{
       const st=i.status||t.status||'غير مدخلة على السيستم';
       if(st==='مدفوع')return;
-      let qty=parseQty(i.qty)||1;
-      while(qty>0.0005){const chunk=qty>=1?1:Math.round(qty*1000)/1000;units.push({txId:t.id,ix,code:i.code||'',name:i.name,price:+i.price||0,qty:chunk,value:(+i.price||0)*chunk,status:st,date:t.date});qty=Math.round((qty-chunk)*1000)/1000;}
+      let qty=parseQty(i.qty)||1;let chunkIx=0;
+      while(qty>0.0005){const chunk=qty>=1?1:Math.round(qty*1000)/1000;units.push({key:t.id+'|'+ix+'|'+(chunkIx++),txId:t.id,ix,code:i.code||'',name:i.name,price:+i.price||0,qty:chunk,value:Math.round((+i.price||0)*chunk*1000)/1000,status:st,date:t.date});qty=Math.round((qty-chunk)*1000)/1000;}
     });
   });
   return units;
@@ -858,6 +858,20 @@ function subsetBest(units,target){
   return{units:chosen.reverse(),sum:best/100};
 }
 function payAmtChanged(){paymentDoneMsg='';const amt=parseFloat(($('payAmt')||{}).value)||0;const disc=parseFloat(($('payDisc')||{}).value)||0;if(!(amt+disc>0)){payProposal=null;renderPayAlloc();return;}proposePayment(true);}
+function composeSuggestion(p){
+  // اقتراح فقط: غير المدخل أولًا، والمجموع الأقرب لقيمة الدفعة+الخصم (+محتجَز سابق إن وجد)
+  const target=Math.round((p.cover+p.held)*1000)/1000;
+  const off=p.allUnits.filter(u=>u.status!=='مدخلة على السيستم');
+  const cands=[subsetBest(off,target),subsetBest(p.allUnits,target)];
+  let best=cands[0];
+  cands.forEach(cn=>{
+    const d=Math.abs(target-cn.sum),bd=Math.abs(target-best.sum);
+    const offVal=cn.units.filter(u=>u.status!=='مدخلة على السيستم').reduce((s,u)=>s+u.value,0);
+    const bestOff=best.units.filter(u=>u.status!=='مدخلة على السيستم').reduce((s,u)=>s+u.value,0);
+    if(d<bd-0.005||(Math.abs(d-bd)<=0.005&&offVal>bestOff+0.005))best=cn;
+  });
+  return new Set(best.units.map(u=>u.key));
+}
 function proposePayment(silent){
   const amt=Math.max(parseFloat(($('payAmt')||{}).value)||0,0);
   const disc=Math.max(parseFloat(($('payDisc')||{}).value)||0,0);
@@ -867,108 +881,149 @@ function proposePayment(silent){
   const held=heldAvailable(selCust);
   const partial=cover<bal-0.005;
   const units=unpaidUnits(selCust);
-  const onUnits=units.filter(u=>u.status==='مدخلة على السيستم');
   const offUnits=units.filter(u=>u.status!=='مدخلة على السيستم');
-  const onTotal=onUnits.reduce((s,u)=>s+(u.value!=null?u.value:u.price),0);
+  const onUnits=units.filter(u=>u.status==='مدخلة على السيستم');
+  const allUnits=[...offUnits,...onUnits];
+  const prev=(payProposal&&payProposal.cid===selCust)?payProposal:null;
+  const pickMode=prev?prev.pickMode:null;
+  // الاحتجاز يظهر فقط لو الفلوس (دفعة+خصم+محتجَز سابق) مش مكمّلة ولا صنف واحد
   const effective=Math.round((cover+held)*1000)/1000;
-  let coveredOn,entry;
-  if(effective>=onTotal){coveredOn={units:onUnits,sum:onTotal};entry=subsetBest(offUnits,effective-onTotal);}
-  else{coveredOn=subsetBest(onUnits,effective);entry={units:[],sum:0};}
-  const prevMode=(payProposal&&payProposal.cid===selCust&&payProposal.partial===partial)?payProposal.mode:null;
-  payProposal={cid:selCust,amt,disc,cover,bal,held,partial,mode:partial?(prevMode==='enter'?'enter':'held'):'close',
-    onUnits,offUnits,coveredOn:new Set(coveredOn.units),selectedOff:new Set(entry.units)};
+  const canCompleteOne=allUnits.some(u=>u.value<=effective+0.005);
+  const showHeld=allUnits.length>0&&!canCompleteOne;
+  let mode=(prev&&['selected','held','enter'].includes(prev.mode))?prev.mode:'selected';
+  if(mode==='held'&&!showHeld)mode='selected';
+  payProposal={cid:selCust,amt,disc,cover,bal,held,partial,mode,pickMode,showHeld,canCompleteOne,
+    onUnits,offUnits,allUnits,selectedKeys:new Set()};
+  if(pickMode==='auto')payProposal.selectedKeys=composeSuggestion(payProposal);
+  else if(pickMode==='manual'&&prev){
+    const keys=new Set(allUnits.map(u=>u.key));
+    payProposal.selectedKeys=new Set([...prev.selectedKeys].filter(k=>keys.has(k)));
+  }
   renderPayAlloc();
 }
-function setPayMode(m){if(!payProposal)return;payProposal.mode=m;renderPayAlloc();}
+function setPickMode(m){
+  if(!payProposal)return;
+  payProposal.pickMode=m;
+  if(m==='auto')payProposal.selectedKeys=composeSuggestion(payProposal);
+  else payProposal.selectedKeys=new Set();
+  if(payProposal.mode==='held'&&!payProposal.showHeld)payProposal.mode='selected';
+  renderPayAlloc();
+}
+function setPayMode(m){
+  if(!payProposal)return;
+  if(m==='held'&&!payProposal.showHeld)return;
+  payProposal.mode=m;renderPayAlloc();
+}
+function selectedUnits(){const p=payProposal;return p?p.allUnits.filter(u=>p.selectedKeys.has(u.key)):[];}
 function payAllocCalc(){
   const p=payProposal; if(!p)return null;
-  const onSum=[...p.coveredOn].reduce((s,u)=>s+(u.value!=null?u.value:u.price),0);
-  const entrySum=[...p.selectedOff].reduce((s,u)=>s+(u.value!=null?u.value:u.price),0);
-  const diff=Math.round((p.cover+p.held-onSum-entrySum)*1000)/1000;
+  const sel=selectedUnits();
+  const entrySum=Math.round(sel.filter(u=>u.status!=='مدخلة على السيستم').reduce((s,u)=>s+u.value,0)*1000)/1000;
+  const onSum=Math.round(sel.filter(u=>u.status==='مدخلة على السيستم').reduce((s,u)=>s+u.value,0)*1000)/1000;
+  const selSum=Math.round((entrySum+onSum)*1000)/1000;
+  const diff=Math.round((p.cover+p.held-selSum)*1000)/1000;
   const remaining=Math.round((p.bal-p.cover)*1000)/1000;
-  const itemsTotal=Math.round([...p.onUnits,...p.offUnits].reduce((s,u)=>s+(u.value!=null?u.value:u.price),0)*1000)/1000;
-  return{onSum,entrySum,diff,remaining,itemsTotal};
+  const itemsTotal=Math.round(p.allUnits.reduce((s,u)=>s+u.value,0)*1000)/1000;
+  return{onSum,entrySum,selSum,diff,remaining,itemsTotal};
 }
 function aggUnits(units){
   const map=new Map();
-  units.forEach(u=>{const k=(u.code||'')+'|'+u.name+'|'+u.price;
-    if(!map.has(k))map.set(k,{code:u.code,name:u.name,price:u.price,qty:0});
+  units.forEach(u=>{const k=(u.code||'')+'|'+u.name+'|'+u.price+'|'+u.status;
+    if(!map.has(k))map.set(k,{code:u.code,name:u.name,price:u.price,qty:0,status:u.status});
     map.get(k).qty=Math.round((map.get(k).qty+(u.qty||1))*1000)/1000;});
   return[...map.values()];
 }
+function aggLinesHtml(units){
+  return aggUnits(units).map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س <small>('+esc(i.status)+')</small></div>').join('');
+}
 function payEquation(c){
   const p=payProposal;
-  return 'الدفعة: <b>'+fmt(p.amt)+'</b>'+(p.disc>0?' + الخصم: <b>'+fmt(p.disc)+'</b>':'')+(p.held>0.005?' + محتجَز من دفعات سابقة: <b>'+fmt(p.held)+'</b>':'')+
-  ' + فرق تسوية: <b>'+fmt(c.diff)+'</b> = أصناف الدخول <b>'+fmt(c.entrySum)+'</b> + مدخل على السيستم أصلًا <b>'+fmt(c.onSum)+'</b> (قيمة الأصناف المقفولة <b>'+fmt(c.entrySum+c.onSum)+' ر.س</b>)';
+  return 'الدفعة <b>'+fmt(p.amt)+'</b>'+(p.disc>0?' + الخصم <b>'+fmt(p.disc)+'</b>':'')+(p.held>0.005?' + محتجَز سابق <b>'+fmt(p.held)+'</b>':'')+
+  ' = أصناف مختارة للدخول <b>'+fmt(c.entrySum)+'</b> + مدخل على السيستم أصلًا <b>'+fmt(c.onSum)+'</b> + فرق تسوية <b>'+fmt(c.diff)+'</b>'+
+  ' (قيمة الأصناف المختارة <b>'+fmt(c.selSum)+' ر.س</b>)';
 }
 function renderPayAlloc(){
   const box=$('payAlloc'); if(!box)return;
   const p=payProposal; if(!p){box.innerHTML='';return;}
   const c=payAllocCalc();
-  const entryAgg=aggUnits(p.offUnits.filter(u=>p.selectedOff.has(u)));
-  const list=entryAgg.map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
-  const allAgg=aggUnits([...p.offUnits,...p.onUnits]);
-  const allList=allAgg.map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
-  const toggles=p.offUnits.map((u,x)=>'<label style="display:block;padding:4px 0"><input type="checkbox" style="width:auto;min-height:0" '+(p.selectedOff.has(u)?'checked':'')+' onchange="togglePayUnit('+x+',this.checked)"> '+(u.code?'كود '+esc(u.code)+' — ':'')+esc(u.name)+' ×'+fmtQty(u.qty||1)+' — '+fmt(u.value!=null?u.value:u.price)+' ر.س <small>'+esc(u.date)+'</small></label>').join('');
-  let head='',body='';
-  if(p.partial){
-    head='<b>💵 دفعة جزئية</b> — عليه <b>'+fmt(p.bal)+' ر.س</b>، هيدفع <b>'+fmt(p.amt)+' ر.س</b>'+(p.disc>0?' وخصم <b>'+fmt(p.disc)+' ر.س</b>':'')+'، وهيبقى عليه <b>'+fmt(Math.max(c.remaining,0))+' ر.س</b>. اختار هتتعامل مع الأصناف إزاي:';
-    body='<div style="display:grid;gap:8px;margin:10px 0">'+
-    '<button class="'+(p.mode==='held'?'':'ghost')+'" style="text-align:right" onclick="setPayMode(\'held\')">'+(p.mode==='held'?'✅ ':'')+'1) الفلوس تفضل موجودة وما تدخلش على السيستم — الأصناف تفضل غير مدخلة زي ما هي، ويتسجل مدفوع/محتجَز '+fmt(p.cover)+' ر.س، والمتبقي عليه '+fmt(Math.max(c.remaining,0))+' ر.س، ولما ييجي الباقي يتقفلوا على السيستم</button>'+
-    '<button class="'+(p.mode==='enter'?'':'ghost')+'" style="text-align:right" onclick="setPayMode(\'enter\')">'+(p.mode==='enter'?'✅ ':'')+'2) إدخال الأصناف على السيستم دلوقتي — الأصناف كلها تدخل/تتقفل، ويبقى عليه المتبقي '+fmt(Math.max(c.remaining,0))+' ر.س كـ«مبلغ بدون صنف» مدخل على السيستم</button></div>';
-    if(p.mode==='held'){
-      body+='<div>المعادلة: الدفعة <b>'+fmt(p.amt)+'</b>'+(p.disc>0?' + الخصم <b>'+fmt(p.disc)+'</b>':'')+' = <b>'+fmt(p.cover)+' ر.س</b> تنقص من المستحق '+fmt(p.bal)+' فيبقى <b>'+fmt(Math.max(c.remaining,0))+' ر.س</b>. الأصناف مش هتتغير ولا هتدخل السيستم، والمحتجَز الكلي بعدها <b>'+fmt(p.held+p.cover)+' ر.س</b>.</div>';
-    }else{
-      const settle=Math.round((c.itemsTotal-p.cover-p.held-Math.max(c.remaining,0))*1000)/1000;
-      body+='<div style="margin:8px 0"><b>الأصناف اللي هتدخل/تتقفل على السيستم دلوقتي:</b>'+(allList||'<div>لا أصناف</div>')+'</div>'+
-      '<div>المعادلة: الدفعة <b>'+fmt(p.amt)+'</b>'+(p.disc>0?' + الخصم <b>'+fmt(p.disc)+'</b>':'')+(p.held>0.005?' + محتجَز سابق <b>'+fmt(p.held)+'</b>':'')+' + متبقي «مبلغ بدون صنف» <b>'+fmt(Math.max(c.remaining,0))+'</b>'+(Math.abs(settle)>0.005?' + فرق تسوية <b>'+fmt(settle)+'</b>':'')+' = قيمة الأصناف المقفولة <b>'+fmt(c.itemsTotal)+' ر.س</b></div>';
+  const rows=p.allUnits.map((u,x)=>{
+    const on=p.selectedKeys.has(u.key);
+    return '<label style="display:block;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer">'+
+    '<input type="checkbox" style="width:auto;min-height:0" '+(on?'checked':'')+' onchange="togglePayUnit('+x+',this.checked)"> '+
+    '<b>'+(x+1)+'.</b> '+(u.code?'كود '+esc(u.code)+' — ':'')+esc(u.name)+
+    ' — الكمية '+fmtQty(u.qty||1)+' × '+fmt(u.price)+' = <b>'+fmt(u.value)+' ر.س</b> '+
+    '<span class="badge '+(u.status==='مدخلة على السيستم'?'paid':'due')+'">'+esc(u.status)+'</span> <small>'+esc(u.date)+'</small></label>';
+  }).join('');
+  let body='';
+  body+='<div style="margin:8px 0"><b>هتدخل أصناف بنفسك ولا عايز أنا أكوّن لك أصناف بـ'+fmt(p.cover)+' ريال؟</b>'+
+    (p.disc>0?' <small>(الدفعة '+fmt(p.amt)+' + الخصم '+fmt(p.disc)+')</small>':'')+
+    (p.held>0.005?' <small>(ومعاهم محتجَز سابق '+fmt(p.held)+' ر.س)</small>':'')+'</div>';
+  body+='<div style="display:grid;gap:8px;margin:8px 0">'+
+    '<button class="'+(p.pickMode==='manual'?'':'ghost')+'" style="text-align:right" onclick="setPickMode(\'manual\')">'+(p.pickMode==='manual'?'✅ ':'')+'أ) أختار بنفسي — أعلّم على الأصناف اللي هتدخل من القائمة</button>'+
+    '<button class="'+(p.pickMode==='auto'?'':'ghost')+'" style="text-align:right" onclick="setPickMode(\'auto\')">'+(p.pickMode==='auto'?'✅ ':'')+'ب) كوّن لي أصناف بـ'+fmt(p.cover)+' ريال — اقتراح تراجعه وتعدّله بنفسك قبل التأكيد</button></div>';
+  if(p.pickMode==='auto')body+='<div><small>ده اقتراح بس، مش مفروض عليك — علّم أو شيل أي صنف براحتك.</small></div>';
+  body+='<div style="margin:8px 0"><b>كل الأصناف اللي لسه ما ادفعتش ('+p.allUnits.length+') — غير المدخل أولًا:</b>'+(rows||'<div>لا أصناف غير مدفوعة</div>')+'</div>';
+  body+='<div>'+payEquation(c)+'</div>';
+  body+='<div>اللي هيبقى فاضل عليه بعد الدفعة'+(p.disc>0?' والخصم':'')+': <b>'+fmt(Math.max(c.remaining,0))+' ر.س</b></div>';
+  if(c.diff<-0.005)body+='<div style="color:#fbbf24"><b>⚠️ الأصناف المختارة أكبر من الدفعة'+(p.disc>0?' والخصم':'')+' بـ'+fmt(-c.diff)+' ر.س — الفرق ده هيبقى متبقي «مبلغ بدون صنف» لو قفلت المختار، أو عدّل الاختيار/الخصم براحتك</b></div>';
+  if(c.diff>0.005&&p.pickMode)body+='<div style="color:#fbbf24"><b>⚠️ الدفعة'+(p.disc>0?' والخصم':'')+' أكبر من الأصناف المختارة بـ'+fmt(c.diff)+' ر.س — الفرق هيتفضل محتجَز للأصناف اللي لسه عليه، أو اختار أصناف أكتر</b></div>';
+  // حلول الفرق — من غير إجبار، والاحتجاز بس لو الفلوس مش مكمّلة ولا صنف واحد
+  if(p.partial||Math.abs(c.diff)>0.005){
+    body+='<div style="display:grid;gap:8px;margin:10px 0"><b>هتتعامل مع الدفعة إزاي؟ اختار بنفسك:</b>'+
+    '<button class="'+(p.mode==='selected'?'':'ghost')+'" style="text-align:right" onclick="setPayMode(\'selected\')">'+(p.mode==='selected'?'✅ ':'')+'إقفال الأصناف المختارة بس — تدخل/تتقفل زي ما اخترتها، والفرق يظهر في المعادلة فوق</button>';
+    if(p.showHeld){
+      body+='<button class="'+(p.mode==='held'?'':'ghost')+'" style="text-align:right" onclick="setPayMode(\'held\')">'+(p.mode==='held'?'✅ ':'')+'الفلوس تفضل موجودة وما تدخلش على السيستم — لأنها مش مكمّلة صنف واحد، الأصناف تفضل غير مدخلة ويتسجل مدفوع/محتجَز '+fmt(p.cover)+' ر.س لحد ما ييجي الباقي</button>';
     }
-  }else{
-    head='<b>🧮 الأصناف اللي هتدخلها على السيستم — للمراجعة، لسه ما اتسجلتش</b>';
-    body='<div style="margin:8px 0"><b>الأصناف اللي هتدخل على الجهاز:</b>'+(list||'<div>لا أصناف جديدة تدخل</div>')+'</div>'+
-    '<div>'+payEquation(c)+'</div>'+
-    (c.diff<-0.005?'<div style="color:#fbbf24"><b>⚠️ الأصناف المقفولة أكبر من الدفعة والخصم بفرق تسوية '+fmt(c.diff)+' ر.س — راجع البنود المختارة</b></div>':'')+
-    (c.diff>5?'<div style="color:#fbbf24"><b>⚠️ فرق التسوية كبير ('+fmt(c.diff)+' ر.س) — راجع البنود المختارة تحت</b></div>':'')+
-    '<details style="margin-top:8px"><summary>تعديل البنود المختارة يدويًا</summary>'+toggles+'</details>';
+    body+='<button class="'+(p.mode==='enter'?'':'ghost')+'" style="text-align:right" onclick="setPayMode(\'enter\')">'+(p.mode==='enter'?'✅ ':'')+'إدخال كل الأصناف على السيستم دلوقتي — كلها تدخل/تتقفل، ويبقى عليه المتبقي '+fmt(Math.max(c.remaining,0))+' ر.س كـ«مبلغ بدون صنف»</button></div>';
   }
+  if(p.mode==='held'&&p.showHeld){
+    body+='<div>المعادلة: الدفعة <b>'+fmt(p.amt)+'</b>'+(p.disc>0?' + الخصم <b>'+fmt(p.disc)+'</b>':'')+' = <b>'+fmt(p.cover)+' ر.س</b> محتجَزة، تنقص من المستحق '+fmt(p.bal)+' فيبقى <b>'+fmt(Math.max(c.remaining,0))+' ر.س</b>. الأصناف مش هتتغير ولا هتدخل السيستم، والمحتجَز الكلي بعدها <b>'+fmt(p.held+p.cover)+' ر.س</b>.</div>';
+  }else if(p.mode==='enter'){
+    const settle=Math.round((c.itemsTotal-p.cover-p.held-Math.max(c.remaining,0))*1000)/1000;
+    body+='<div>المعادلة: الدفعة <b>'+fmt(p.amt)+'</b>'+(p.disc>0?' + الخصم <b>'+fmt(p.disc)+'</b>':'')+(p.held>0.005?' + محتجَز سابق <b>'+fmt(p.held)+'</b>':'')+' + متبقي «مبلغ بدون صنف» <b>'+fmt(Math.max(c.remaining,0))+'</b>'+(Math.abs(settle)>0.005?' + فرق تسوية <b>'+fmt(settle)+'</b>':'')+' = قيمة كل الأصناف المقفولة <b>'+fmt(c.itemsTotal)+' ر.س</b></div>';
+  }
+  const head='<b>💵 دفع</b> — عليه <b>'+fmt(p.bal)+' ر.س</b>، هيدفع <b>'+fmt(p.amt)+' ر.س</b>'+(p.disc>0?' وخصم <b>'+fmt(p.disc)+' ر.س</b>':'')+' — للمراجعة، لسه ما اتسجلش حاجة';
   box.innerHTML='<div class="profile">'+head+body+
   '<div class="row" style="margin-top:10px"><button onclick="askPaymentConfirm()">✅ تم الدفع</button>'+
   '<button class="ghost" onclick="copyPayAlloc()">📋 نسخ القائمة</button>'+
   '<button class="danger" onclick="payProposal=null;renderPayAlloc()">إلغاء</button></div>'+
   '<small>مش هتتسجل حاجة غير لما تدوس «تم الدفع» وبعدها تأكد بنفسك.</small><div id="payConfirmBox"></div></div>';
 }
-function togglePayUnit(x,on){const u=payProposal.offUnits[x];if(on)payProposal.selectedOff.add(u);else payProposal.selectedOff.delete(u);renderPayAlloc();}
+function togglePayUnit(x,on){
+  const p=payProposal; if(!p)return;
+  const u=p.allUnits[x]; if(!u)return;
+  if(!p.pickMode)p.pickMode='manual';
+  if(on)p.selectedKeys.add(u.key);else p.selectedKeys.delete(u.key);
+  if(p.mode==='held'&&!p.showHeld)p.mode='selected';
+  renderPayAlloc();
+}
 function payAllocText(){
   const p=payProposal,c=payAllocCalc();
-  if(p.partial&&p.mode==='held')return 'دفعة جزئية محتجَزة — ما دخلتش على السيستم\nالدفعة '+fmt(p.amt)+(p.disc>0?' + الخصم '+fmt(p.disc):'')+' = '+fmt(p.cover)+' ر.س\nالمتبقي على العميل: '+fmt(Math.max(c.remaining,0))+' ر.س — الأصناف لسه غير مدخلة على السيستم';
-  if(p.partial&&p.mode==='enter'){
-    const lines=aggUnits([...p.offUnits,...p.onUnits]).map((i,x)=>(x+1)+'. '+(i.code?'كود '+i.code+' — ':'')+i.name+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س');
-    return 'الأصناف اللي هتدخل على الجهاز:\n'+(lines.join('\n')||'لا أصناف')+
-    '\nالدفعة '+fmt(p.amt)+(p.disc>0?' + الخصم '+fmt(p.disc):'')+(p.held>0.005?' + محتجَز سابق '+fmt(p.held):'')+' + متبقي مبلغ بدون صنف '+fmt(Math.max(c.remaining,0))+' = قيمة الأصناف المقفولة '+fmt(c.itemsTotal)+' ر.س';
-  }
-  const lines=aggUnits(p.offUnits.filter(u=>p.selectedOff.has(u)))
-    .map((i,x)=>(x+1)+'. '+(i.code?'كود '+i.code+' — ':'')+i.name+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س');
-  return 'الأصناف اللي هتدخل على الجهاز:\n'+(lines.join('\n')||'لا أصناف جديدة')+
-    '\nالدفعة '+fmt(p.amt)+(p.disc>0?' + الخصم '+fmt(p.disc):'')+(p.held>0.005?' + محتجَز سابق '+fmt(p.held):'')+' + فرق تسوية '+fmt(c.diff)+' = أصناف الدخول '+fmt(c.entrySum)+' + مدخل على السيستم '+fmt(c.onSum)+' ر.س';
+  if(p.mode==='held'&&p.showHeld)return 'دفعة محتجَزة — ما دخلتش على السيستم\nالدفعة '+fmt(p.amt)+(p.disc>0?' + الخصم '+fmt(p.disc):'')+' = '+fmt(p.cover)+' ر.س\nالمتبقي على العميل: '+fmt(Math.max(c.remaining,0))+' ر.س — الأصناف لسه غير مدخلة على السيستم';
+  const units=(p.mode==='enter')?p.allUnits:selectedUnits();
+  const lines=aggUnits(units).map((i,x)=>(x+1)+'. '+(i.code?'كود '+i.code+' — ':'')+i.name+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س ('+i.status+')');
+  return 'الأصناف اللي هتدخل على الجهاز:\n'+(lines.join('\n')||'لا أصناف مختارة')+
+    '\nالدفعة '+fmt(p.amt)+(p.disc>0?' + الخصم '+fmt(p.disc):'')+(p.held>0.005?' + محتجَز سابق '+fmt(p.held):'')+' + فرق تسوية '+fmt(c.diff)+' = أصناف الدخول '+fmt(c.entrySum)+' + مدخل على السيستم '+fmt(c.onSum)+' ر.س'+
+    '\nالمتبقي على العميل: '+fmt(Math.max(c.remaining,0))+' ر.س';
 }
 function copyPayAlloc(){const t=payAllocText();
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>msg('✓ اتنسخت قائمة أصناف الدفعة'));
   else prompt('انسخ القائمة:',t);}
 function askPaymentConfirm(){
   const p=payProposal; if(!p)return;
+  if(!p.pickMode&&p.mode!=='held'){alert('اختار الأول: هتدخل أصناف بنفسك ولا أكوّن لك أصناف بـ'+fmt(p.cover)+' ريال؟');return;}
   const c=payAllocCalc(); const box=$('payConfirmBox'); if(!box)return;
   let detail='';
-  if(p.partial&&p.mode==='held'){
+  if(p.mode==='held'&&p.showHeld){
     detail='<div>الأصناف هتفضل <b>غير مدخلة على السيستم</b> زي ما هي، وهيتسجل مدفوع/محتجَز <b>'+fmt(p.cover)+' ر.س</b>'+(p.disc>0?' (دفعة '+fmt(p.amt)+' + خصم '+fmt(p.disc)+')':'')+'.</div>';
-  }else if(p.partial&&p.mode==='enter'){
-    const lines=aggUnits([...p.offUnits,...p.onUnits]).map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
-    detail='<div style="margin:8px 0"><b>الأصناف دي هتدخل/تتقفل على السيستم:</b>'+(lines||'<div>لا أصناف</div>')+'</div>'+
+  }else if(p.mode==='enter'){
+    detail='<div style="margin:8px 0"><b>كل الأصناف دي هتدخل/تتقفل على السيستم:</b>'+(aggLinesHtml(p.allUnits)||'<div>لا أصناف</div>')+'</div>'+
     '<div>الدفعة <b>'+fmt(p.amt)+'</b>'+(p.disc>0?' + الخصم <b>'+fmt(p.disc)+'</b>':'')+(p.held>0.005?' + محتجَز سابق <b>'+fmt(p.held)+'</b>':'')+' + متبقي «مبلغ بدون صنف» <b>'+fmt(Math.max(c.remaining,0))+'</b> = قيمة الأصناف المقفولة <b>'+fmt(c.itemsTotal)+' ر.س</b></div>';
   }else{
-    const lines=aggUnits(p.offUnits.filter(u=>p.selectedOff.has(u))).map((i,x)=>'<div>'+(x+1)+'. '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' — الكمية '+fmtQty(i.qty)+' — '+fmt(i.price*i.qty)+' ر.س</div>').join('');
-    detail='<div style="margin:8px 0"><b>الأصناف دي هتتشال من اللي عليه:</b>'+(lines||'<div>لا أصناف جديدة تدخل على السيستم</div>')+'</div>'+
+    detail='<div style="margin:8px 0"><b>الأصناف المختارة دي هتدخل/تتقفل وتتشال من اللي عليه:</b>'+(aggLinesHtml(selectedUnits())||'<div>لا أصناف مختارة — الدفعة هتتفضل محتجَزة</div>')+'</div>'+
     '<div>'+payEquation(c)+'</div>'+
-    (c.diff<-0.005?'<div style="color:#fbbf24"><b>⚠️ فرق التسوية سالب ('+fmt(c.diff)+' ر.س) — راجع قبل التأكيد</b></div>':'');
+    (c.diff<-0.005?'<div style="color:#fbbf24"><b>⚠️ الفرق '+fmt(-c.diff)+' ر.س هيبقى متبقي «مبلغ بدون صنف» على العميل</b></div>':'')+
+    (c.diff>0.005?'<div style="color:#fbbf24"><b>الفرق '+fmt(c.diff)+' ر.س هيتفضل محتجَز للأصناف اللي لسه عليه</b></div>':'');
   }
   box.innerHTML='<div class="payConfirm"><b>⚠️ تأكيد الدفع</b><br>متأكد إن العميل دفع <b>'+fmt(p.amt)+' ر.س</b>'+(p.disc>0?' وخصم <b>'+fmt(p.disc)+' ر.س</b>':'')+'؟'+detail+
   '<div>اللي هيبقى فاضل عليه بعد الدفعة'+(p.disc>0?' والخصم':'')+': <b>'+fmt(Math.max(c.remaining,0))+' ر.س</b></div>'+
@@ -976,7 +1031,6 @@ function askPaymentConfirm(){
   '<button class="ghost" onclick="document.getElementById(\'payConfirmBox\').innerHTML=\'\'">رجوع</button></div></div>';
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-
 function confirmPayment(){
   const p=payProposal; if(!p)return;
   const c=payAllocCalc();
@@ -994,29 +1048,37 @@ function confirmPayment(){
       const sts=[...new Set(t.items.map(x=>x.status||'غير مدخلة على السيستم'))];
       t.status=sts.length===1?sts[0]:'مختلطة';
     });};
-  if(p.partial&&p.mode==='held'){
-    DB.tx.push({id:DB.seq++,cid:p.cid,type:'payment',total:p.amt,disc:p.disc,date:today,
-      note:'دفعة جزئية محتجَزة — ما دخلتش على السيستم، الأصناف لسه غير مدخلة'+(p.disc>0?' — خصم '+fmt(p.disc)+' ر.س':'')+' — المحتجَز الكلي '+fmt(p.held+p.cover)+' ر.س',
-      allocation:{mode:'held',cash:p.amt,discount:p.disc,heldAmount:p.cover,remaining}});
-    paymentDoneMsg='✓ اتسجل دفع '+fmt(p.amt)+' ر.س'+(p.disc>0?' وخصم '+fmt(p.disc)+' ر.س':'')+' محتجَز — الأصناف لسه غير مدخلة على السيستم، والفاضل عليه '+fmt(remaining)+' ر.س';
-  }else if(p.partial&&p.mode==='enter'){
-    mark([...p.onUnits,...p.offUnits]);
-    if(remaining>0.005)DB.tx.push({id:DB.seq++,cid:p.cid,type:'invoice',kind:'partialRemainder',no:null,
-      items:[{name:'مبلغ بدون صنف — متبقي بعد دفعة جزئية',price:remaining,qty:1,code:'',barcode:'',kind:'amount',status:'مدخلة على السيستم'}],
+  const addRemainder=(amt,label)=>{
+    if(amt>0.005)DB.tx.push({id:DB.seq++,cid:p.cid,type:'invoice',kind:'partialRemainder',no:null,
+      items:[{name:'مبلغ بدون صنف — '+label,price:amt,qty:1,code:'',barcode:'',kind:'amount',status:'مدخلة على السيستم'}],
       sub:0,disc:0,total:0,cash:false,status:'مدخلة على السيستم',date:today,
-      note:'ده باقي الأصناف اللي دخلت على السيستم، مش أخذ جديد — قيمته '+fmt(remaining)+' ر.س'});
+      note:'ده باقي الأصناف اللي دخلت على السيستم، مش أخذ جديد — قيمته '+fmt(amt)+' ر.س'});
+  };
+  if(p.mode==='held'&&p.showHeld){
     DB.tx.push({id:DB.seq++,cid:p.cid,type:'payment',total:p.amt,disc:p.disc,date:today,
-      note:'دفعة جزئية — الأصناف دخلت/اتقفلت على السيستم'+(p.disc>0?' — خصم '+fmt(p.disc)+' ر.س':'')+(p.held>0.005?' — محتجَز سابق اتقفل '+fmt(p.held)+' ر.س':'')+' — المتبقي مبلغ بدون صنف '+fmt(remaining)+' ر.س',
-      allocation:{mode:'enter',cash:p.amt,discount:p.disc,appliedHeld:p.held,remainder:remaining,
-        entry:aggUnits(p.offUnits),entrySum:Math.round(p.offUnits.reduce((s,u)=>s+(u.value!=null?u.value:u.price),0)*1000)/1000,
-        onSystemSum:Math.round(p.onUnits.reduce((s,u)=>s+(u.value!=null?u.value:u.price),0)*1000)/1000,itemsTotal:c.itemsTotal}});
-    paymentDoneMsg='✓ تم الدفع '+fmt(p.amt)+' ر.س'+(p.disc>0?' وخصم '+fmt(p.disc)+' ر.س':'')+' — الأصناف دخلت على السيستم، والفاضل عليه مبلغ بدون صنف '+fmt(remaining)+' ر.س';
+      note:'دفعة محتجَزة — ما دخلتش على السيستم، الأصناف لسه غير مدخلة'+(p.disc>0?' — خصم '+fmt(p.disc)+' ر.س':'')+' — المحتجَز الكلي '+fmt(p.held+p.cover)+' ر.س',
+      allocation:{mode:'held',pickMode:p.pickMode,cash:p.amt,discount:p.disc,heldAmount:p.cover,remaining}});
+    paymentDoneMsg='✓ اتسجل دفع '+fmt(p.amt)+' ر.س'+(p.disc>0?' وخصم '+fmt(p.disc)+' ر.س':'')+' محتجَز — الأصناف لسه غير مدخلة على السيستم، والفاضل عليه '+fmt(remaining)+' ر.س';
+  }else if(p.mode==='enter'){
+    mark(p.allUnits);
+    addRemainder(remaining,'متبقي بعد دفعة جزئية');
+    DB.tx.push({id:DB.seq++,cid:p.cid,type:'payment',total:p.amt,disc:p.disc,date:today,
+      note:'دفعة جزئية — كل الأصناف دخلت/اتقفلت على السيستم'+(p.disc>0?' — خصم '+fmt(p.disc)+' ر.س':'')+(p.held>0.005?' — محتجَز سابق اتقفل '+fmt(p.held)+' ر.س':'')+' — المتبقي مبلغ بدون صنف '+fmt(remaining)+' ر.س',
+      allocation:{mode:'enter',pickMode:p.pickMode,cash:p.amt,discount:p.disc,appliedHeld:p.held,remainder:remaining,
+        entry:aggUnits(p.offUnits),entrySum:Math.round(p.offUnits.reduce((s,u)=>s+u.value,0)*1000)/1000,
+        onSystemSum:Math.round(p.onUnits.reduce((s,u)=>s+u.value,0)*1000)/1000,itemsTotal:c.itemsTotal}});
+    paymentDoneMsg='✓ تم الدفع '+fmt(p.amt)+' ر.س'+(p.disc>0?' وخصم '+fmt(p.disc)+' ر.س':'')+' — كل الأصناف دخلت على السيستم، والفاضل عليه مبلغ بدون صنف '+fmt(remaining)+' ر.س';
   }else{
-    mark([...p.coveredOn]); mark([...p.selectedOff]);
+    const sel=selectedUnits();
+    mark(sel);
+    if(c.diff<-0.005)addRemainder(-c.diff,'متبقي بعد إقفال أصناف مختارة');
     DB.tx.push({id:DB.seq++,cid:p.cid,type:'payment',total:p.amt,disc:p.disc,date:today,
-      note:'دفعة'+(p.disc>0?' — خصم '+fmt(p.disc)+' ر.س':'')+(p.held>0.005?' — محتجَز سابق اتقفل '+fmt(p.held)+' ر.س':'')+' — أصناف دخول '+fmt(c.entrySum)+' + مدخل على السيستم '+fmt(c.onSum)+' + فرق تسوية '+fmt(c.diff),
-      allocation:{mode:'close',cash:p.amt,discount:p.disc,appliedHeld:p.held,entry:aggUnits(p.offUnits.filter(u=>p.selectedOff.has(u))),entrySum:c.entrySum,onSystemSum:c.onSum,settlementDiff:c.diff}});
-    paymentDoneMsg='✓ تم الدفع '+fmt(p.amt)+' ر.س'+(p.disc>0?' وخصم '+fmt(p.disc)+' ر.س':'')+' — الأصناف اتشالت من اللي عليه، والفاضل عليه '+fmt(remaining)+' ر.س';
+      note:'دفعة'+(p.disc>0?' — خصم '+fmt(p.disc)+' ر.س':'')+(p.held>0.005?' — محتجَز سابق اتقفل '+fmt(p.held)+' ر.س':'')+' — أصناف مختارة للدخول '+fmt(c.entrySum)+' + مدخل على السيستم '+fmt(c.onSum)+' + فرق تسوية '+fmt(c.diff),
+      allocation:{mode:'selected',pickMode:p.pickMode,cash:p.amt,discount:p.disc,appliedHeld:p.held,
+        heldAmount:c.diff>0.005?c.diff:0,remainder:c.diff<-0.005?-c.diff:0,
+        entry:aggUnits(sel.filter(u=>u.status!=='مدخلة على السيستم')),entrySum:c.entrySum,
+        onSystemSum:c.onSum,selectedSum:c.selSum,settlementDiff:c.diff}});
+    paymentDoneMsg='✓ تم الدفع '+fmt(p.amt)+' ر.س'+(p.disc>0?' وخصم '+fmt(p.disc)+' ر.س':'')+' — الأصناف المختارة اتشالت من اللي عليه، والفاضل عليه '+fmt(remaining)+' ر.س';
   }
   payProposal=null; save(); renderCustomers();
   msg(paymentDoneMsg);
@@ -1303,7 +1365,7 @@ if(syncMeta.uid){syncStatus('🟡 جاري المزامنة…','#fde68a');syncP
 else syncStatus('⚪ مش مسجل دخول');
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.28.18';
+const APP_VERSION='2026.12.28.19';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
