@@ -166,9 +166,47 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
  #printArea .pay{margin:6px 0;padding:5px 0;border-bottom:1px dotted #888}
  #printArea .foot{text-align:center;margin-top:12px;border-top:1px dashed #000;padding-top:8px;font-size:12px}
 }
+
+/* ===== قفل الباسورد ===== */
+#lockScreen{position:fixed;inset:0;background:linear-gradient(160deg,#0f2e2a,#065f57);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}
+#lockScreen[hidden]{display:none!important}
+#lockScreen .lockBox{background:#173f39;border:1px solid #2f7a6e;border-radius:16px;padding:26px 22px;width:min(400px,94vw);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#lockScreen .lockIcon{font-size:46px;line-height:1}
+#lockScreen h2{margin:10px 0 6px;font-size:22px;color:#5eead4}
+#lockScreen p{margin:0 0 16px;opacity:.9;line-height:1.7;font-size:15px}
+#lockScreen label{display:block;text-align:right;margin:10px 0 4px;font-weight:600}
+#lockScreen input{text-align:center;font-size:19px;letter-spacing:2px}
+#lockScreen .lockBtn{width:100%;margin-top:16px;padding:13px;font-size:18px}
+#lockErr{min-height:24px;margin-top:10px;color:#fca5a5;font-weight:700}
+#lockScreen .lockWarn{font-size:13px;opacity:.75;margin-top:8px}
+#pwModal{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+#pwModal[hidden]{display:none!important}
+#pwModal .box{background:#173f39;border:1px solid #2f7a6e;border-radius:14px;padding:18px;width:min(430px,94vw)}
+#pwModal h2{margin:0 0 12px;font-size:19px;color:#5eead4}
+#pwModal label{display:block;margin:10px 0 4px;font-weight:600}
+#pwErr{min-height:24px;margin-top:8px;color:#fca5a5;font-weight:700}
+@keyframes lockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.lockShake{animation:lockShake .28s ease 2}
 </style>
 </head>
 <body>
+<div id="lockScreen">
+  <div class="lockBox" id="lockBox">
+    <div class="lockIcon">🔒</div>
+    <h2 id="lockTitle">حسابات الآجل مقفولة</h2>
+    <p id="lockHint">اكتب الباسورد عشان تفتح البرنامج.</p>
+    <label id="lockPwLabel" for="lockPw">الباسورد</label>
+    <input id="lockPw" type="password" autocomplete="current-password" onkeydown="lockKey(event)">
+    <div id="lockConfirmWrap" hidden>
+      <label for="lockPw2">اكتب الباسورد تاني للتأكيد</label>
+      <input id="lockPw2" type="password" autocomplete="new-password" onkeydown="lockKey(event)">
+    </div>
+    <button class="lockBtn" id="lockBtn" onclick="lockSubmit()">🔓 فتح البرنامج</button>
+    <div id="lockErr"></div>
+    <div class="lockWarn" id="lockWarn"></div>
+  </div>
+</div>
+
 <header>
 <h1 id="appTitle">💊 حساب الآجل</h1>
 <div class="stats">
@@ -190,7 +228,7 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
 <button id="navOffSystem" onclick="showPage('offsystem')">📋 الأصناف غير المدخلة على السيستم</button>
 <button id="btnUpdate" onclick="checkUpdate(true)">🔄 تحديث</button>
 <button id="btnInstall" onclick="installApp()" hidden>📲 تثبيت التطبيق</button>
-<button id="btnUndo" class="ghost" onclick="undoStep()" disabled title="يرجع آخر حاجة عملتها خطوة لورا">↩ تراجع</button><button id="btnSync" onclick="openSync()" title="نفس البيانات على الكمبيوتر والتليفون">☁️ تسجيل الدخول للمزامنة</button><span id="syncStatus" style="align-self:center;font-size:13px">⚪ مش مسجل دخول</span><span id="verLabel" style="align-self:center;opacity:.75;font-size:13px"></span>
+<button id="btnUndo" class="ghost" onclick="undoStep()" disabled title="يرجع آخر حاجة عملتها خطوة لورا">↩ تراجع</button><button id="btnSync" onclick="openSync()" title="نفس البيانات على الكمبيوتر والتليفون">☁️ تسجيل الدخول للمزامنة</button><button id="btnPw" class="ghost" onclick="openPwModal()" title="تغيير باسورد فتح البرنامج أو قفله دلوقتي">🔐 الباسورد</button><span id="syncStatus" style="align-self:center;font-size:13px">⚪ مش مسجل دخول</span><span id="verLabel" style="align-self:center;opacity:.75;font-size:13px"></span>
 </nav>
 <div id="pageCredit">
 <section class="card" id="viewInvoice">
@@ -1400,7 +1438,7 @@ if(syncMeta.uid){syncStatus('🟡 جاري المزامنة…','#fde68a');syncP
 else syncStatus('⚪ مش مسجل دخول');
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.29.20';
+const APP_VERSION='2026.12.29.21';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
@@ -1459,6 +1497,27 @@ checkUpdate(false);
 renderInv(); renderCustomers(); renderManual(); renderExpiry(); renderUndoBtn(); $('invNo').value=nextInvNo(); showPage(location.hash==='#near-expiry'?'expiry':location.hash==='#off-system'?'offsystem':location.hash==='#customers'?'customers':location.hash==='#amount'?'amount':'invoice');
 document.addEventListener('click',e=>{if(!$('newCustModal').hidden||!$('syncModal').hidden)return;if(!$('viewInvoice').hidden&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY')$('barcode').focus();});
 </script>
+
+<div id="pwModal" hidden onclick="if(event.target===this)closePwModal()">
+  <div class="box">
+    <h2>🔐 باسورد البرنامج</h2>
+    <p style="margin:0 0 6px;line-height:1.7">الباسورد بتتطلب كل مرة تفتح فيها البرنامج، وبتتحفظ على الجهاز ده بس بصورة مشفرة. تغييرها هنا بيغيّرها على الجهاز ده بس.</p>
+    <label for="pwCurrent">الباسورد الحالية</label>
+    <input id="pwCurrent" type="password" autocomplete="current-password" onkeydown="pwKey(event)">
+    <label for="pwNew">الباسورد الجديدة (6 حروف أو أرقام على الأقل)</label>
+    <input id="pwNew" type="password" autocomplete="new-password" onkeydown="pwKey(event)">
+    <label for="pwNew2">اكتب الجديدة تاني للتأكيد</label>
+    <input id="pwNew2" type="password" autocomplete="new-password" onkeydown="pwKey(event)">
+    <div id="pwErr"></div>
+    <div class="row" style="margin-top:12px">
+      <button onclick="changePassword()">💾 تغيير الباسورد</button>
+      <button class="ghost" onclick="closePwModal()">إلغاء</button>
+    </div>
+    <div class="row">
+      <button class="warn" onclick="lockNow()">🔒 اقفل البرنامج دلوقتي</button>
+    </div>
+  </div>
+</div>
 <div id="newCustModal" hidden onclick="if(event.target===this)closeNewCust()"><div class="box">
 <h2>➕ عميل جديد</h2>
 <label>اسم العميل</label>
@@ -1490,5 +1549,105 @@ document.addEventListener('click',e=>{if(!$('newCustModal').hidden||!$('syncModa
 </div>
 <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSync()">إغلاق</button></div>
 </div></div>
+
+<script>
+/* ===== قفل الباسورد: بيتطلب كل مرة البرنامج يتفتح =====
+   الباسورد نفسها مش بتتحفظ خالص؛ بيتحفظ على الجهاز ده بس
+   ناتج تشفيرها (PBKDF2 + ملح عشوائي) في مفتاح منفصل تمامًا عن
+   بيانات الحسابات، فمش بيطلع في المزامنة ولا في أي نسخة مصدّرة. */
+const LOCK_LS='creditPC_lock_v1';
+let _lockMode='unlock'; /* unlock | create */
+let _lockFails=0, _lockBusy=false;
+function _lockRec(){try{const r=JSON.parse(localStorage.getItem(LOCK_LS)||'null');return (r&&r.salt&&r.hash)?r:null;}catch(e){return null;}}
+function _b64(buf){let x='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)x+=String.fromCharCode(b[i]);return btoa(x);}
+function _unb64(str){const x=atob(str);const b=new Uint8Array(x.length);for(let i=0;i<x.length;i++)b[i]=x.charCodeAt(i);return b;}
+async function _pwHash(pw,saltB64,iter){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:_unb64(saltB64),iterations:iter,hash:'SHA-256'},key,256);
+  return _b64(bits);
+}
+async function _pwSet(pw){
+  const salt=_b64(crypto.getRandomValues(new Uint8Array(16)));
+  const iter=120000;
+  const hash=await _pwHash(pw,salt,iter);
+  localStorage.setItem(LOCK_LS,JSON.stringify({v:1,algo:'PBKDF2-SHA256',iter:iter,salt:salt,hash:hash}));
+}
+async function _pwCheck(pw){
+  const r=_lockRec(); if(!r)return false;
+  const h=await _pwHash(pw,r.salt,r.iter||120000);
+  if(h.length!==r.hash.length)return false;
+  let diff=0; for(let i=0;i<h.length;i++)diff|=h.charCodeAt(i)^r.hash.charCodeAt(i);
+  return diff===0;
+}
+function _lockErr(t){const e=document.getElementById('lockErr');if(e)e.textContent=t||'';
+  if(t){const b=document.getElementById('lockBox');b.classList.remove('lockShake');void b.offsetWidth;b.classList.add('lockShake');}}
+function showLock(){
+  const has=!!_lockRec();
+  _lockMode=has?'unlock':'create';
+  document.getElementById('lockTitle').textContent=has?'حسابات الآجل مقفولة':'اعمل باسورد للبرنامج';
+  document.getElementById('lockHint').textContent=has
+    ?'اكتب الباسورد عشان تفتح البرنامج. هتتطلب منك كل مرة تفتحه.'
+    :'دي أول مرة تفتح البرنامج بعد إضافة القفل. اختار باسورد (6 حروف أو أرقام على الأقل) وهتتطلب منك كل مرة تفتح البرنامج بعد كده.';
+  document.getElementById('lockPwLabel').textContent=has?'الباسورد':'الباسورد الجديدة';
+  document.getElementById('lockConfirmWrap').hidden=has;
+  document.getElementById('lockBtn').textContent=has?'🔓 فتح البرنامج':'🔐 حفظ الباسورد وفتح البرنامج';
+  document.getElementById('lockWarn').textContent=has?'':'خد بالك: لو نسيت الباسورد مش هنعرف نرجّعها لك، فاختار حاجة فاكرها واحفظها في مكان أمان.';
+  document.getElementById('lockPw').value='';document.getElementById('lockPw2').value='';
+  _lockErr('');
+  document.getElementById('lockScreen').hidden=false;
+  setTimeout(()=>{try{document.getElementById('lockPw').focus();}catch(e){}},60);
+}
+function hideLock(){document.getElementById('lockScreen').hidden=true;
+  document.getElementById('lockPw').value='';document.getElementById('lockPw2').value='';_lockFails=0;
+  const bc=document.getElementById('barcode');if(bc&&!document.getElementById('viewInvoice').hidden)bc.focus();}
+function lockKey(e){if(e.key==='Enter'){e.preventDefault();lockSubmit();}}
+async function lockSubmit(){
+  if(_lockBusy)return;
+  const pw=document.getElementById('lockPw').value;
+  if(_lockMode==='create'){
+    const pw2=document.getElementById('lockPw2').value;
+    if(pw.length<6){_lockErr('الباسورد قصيرة — 6 حروف أو أرقام على الأقل.');return;}
+    if(pw!==pw2){_lockErr('الباسوردين مش زي بعض — اكتبهم تاني.');return;}
+    _lockBusy=true;
+    try{await _pwSet(pw);hideLock();}
+    catch(e){_lockErr('حصلت مشكلة في حفظ الباسورد على الجهاز — جرّب تاني.');}
+    _lockBusy=false;return;
+  }
+  if(!pw){_lockErr('اكتب الباسورد الأول.');return;}
+  _lockBusy=true;
+  let ok=false;
+  try{ok=await _pwCheck(pw);}catch(e){ok=false;}
+  _lockBusy=false;
+  if(ok){hideLock();return;}
+  _lockFails++;
+  document.getElementById('lockPw').value='';
+  _lockErr('الباسورد غلط — جرّب تاني.');
+  document.getElementById('lockPw').focus();
+}
+function lockNow(){closePwModal();showLock();}
+function openPwModal(){
+  document.getElementById('pwCurrent').value='';document.getElementById('pwNew').value='';document.getElementById('pwNew2').value='';
+  document.getElementById('pwErr').textContent='';
+  document.getElementById('pwModal').hidden=false;
+  setTimeout(()=>{try{document.getElementById('pwCurrent').focus();}catch(e){}},60);
+}
+function closePwModal(){document.getElementById('pwModal').hidden=true;}
+function pwKey(e){if(e.key==='Enter'){e.preventDefault();changePassword();}else if(e.key==='Escape')closePwModal();}
+async function changePassword(){
+  const err=t=>{document.getElementById('pwErr').textContent=t;};
+  const cur=document.getElementById('pwCurrent').value;
+  const nw=document.getElementById('pwNew').value;
+  const nw2=document.getElementById('pwNew2').value;
+  if(!(await _pwCheck(cur))){err('الباسورد الحالية غلط.');return;}
+  if(nw.length<6){err('الباسورد الجديدة قصيرة — 6 حروف أو أرقام على الأقل.');return;}
+  if(nw!==nw2){err('الباسورد الجديدة مش متطابقة في الخانتين.');return;}
+  try{await _pwSet(nw);}catch(e){err('حصلت مشكلة في الحفظ — جرّب تاني.');return;}
+  closePwModal();
+  if(typeof msg==='function')msg('✓ اتغيرت الباسورد — من المرة الجاية هتفتح بالجديدة.');
+  alert('✓ اتغيرت الباسورد.\nمن المرة الجاية اللي تفتح فيها البرنامج هتكتب الباسورد الجديدة.');
+}
+showLock();
+</script>
 </body>
 </html>
