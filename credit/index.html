@@ -202,6 +202,8 @@ details.more summary{cursor:pointer;font-weight:700;color:#5eead4;padding:4px}
 <label>رقم الفاتورة <input id="invNo" type="number" min="1"></label>
 </div>
 <div class="row"><input id="barcode" placeholder="اضرب الصنف بالباركود أو الـ QR هنا — هيسمع على طول" autocomplete="off"></div>
+<div class="row"><input id="nameSearch" placeholder="✍️ أو اكتب اسم الصنف يدويًا (حتى جزء منه) — هتطلع لك قائمة اختار منها بالسعر" autocomplete="off"></div>
+<div id="nameRes"></div>
 <div class="msg" id="msg"></div>
 <table><thead><tr><th>الصنف</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>على السيستم؟</th><th></th></tr></thead>
 <tbody id="invBody"></tbody></table>
@@ -599,6 +601,10 @@ $('barcode').addEventListener('keydown',e=>{
   if(p){addItem(p.name,p.price,p.code,p.barcode,null,{expiry:p.expiry,batch:p.batch,serial:p.serial});
     msg('✓ '+p.name+' — '+fmt(p.price)+' ر.س'+(p.expiry?' · الانتهاء '+p.expiry:'')+(p.batch?' · تشغيلة '+p.batch:''));}
   else{
+    const byName=renderNameResults(bc,'nameRes');
+    if(byName.length){const ns=$('nameSearch');if(ns)ns.value=bc;
+      msg('لقيت '+byName.length+' صنف بالاسم ده — اختار اللي تقصده من القائمة تحت، هيدخل الفاتورة بسعره على طول');
+      return;}
     openManual(g.gtin||bc);
     msg('الباركود '+(g.gtin||bc)+' مش موجود — فتحتلك تسجيل الصنف: اكتب اسمه وسعره واحفظه، وبعد كده هيطلع بضرب الباركود أو الـ QR'+(g.expiry?' · الانتهاء '+g.expiry:''));
     return;
@@ -705,21 +711,50 @@ if(!Array.isArray(DB.expirySold))DB.expirySold=[];
     DB.expirySold.slice().sort((a,b)=>(b.soldAt||'')<(a.soldAt||'')?-1:1).map(e=>'<tr><td><b>'+esc(e.name)+'</b></td><td>'+e.qty+'</td><td>'+esc(e.expiry)+'</td><td>'+esc(e.soldAt||'')+'</td><td><button class="ghost" onclick="undoExpSold('+e.id+')">↩ رجوع</button></td></tr>').join('')+'</tbody></table></div>'
     :'<small>لسه مفيش أصناف مباعة مسجلة.</small>';}
 }
-function searchByName(){
-  const q=$('searchName').value.trim().toLowerCase(); if(!q)return;
+
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 99;let prev=Array.from({length:n+1},(_,j)=>j);
+ for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[n];}
+function searchCatalog(qRaw){
+  const q=String(qRaw||'').trim().toLowerCase(); if(q.length<2)return[];
   const seen={},res=[];
-  const push=(name,price,code,barcode)=>{const key=name+'|'+price+'|'+(code||'');if(!seen[key]&&res.length<15){seen[key]=1;res.push([name,price,code||'',barcode||'']);}};
-  const idx=codeIndex();
-  for(const code in idx){const p=idx[code];
-    if(code.toLowerCase()===q||code.toLowerCase().includes(q)||p.name.toLowerCase().includes(q))push(p.name,p.price,code,p.barcode);}
-  for(const k in (DB.custom||{})){const p=DB.custom[k];
-    if(p[0].toLowerCase().includes(q)||k.includes(q)||(p[2]&&String(p[2]).toLowerCase().includes(q)))push(p[0],p[1],p[2]||'',k);}
-  for(const k in PRODUCTS){const p=PRODUCTS[k];
-    if(p[0].toLowerCase().includes(q)||(p[2]&&String(p[2]).toLowerCase()===q))push(p[0],p[1],p[2],k);
-    if(res.length>=15)break;}
-  $('searchRes').innerHTML=res.length?res.map(p=>'<div class="cust" onclick="addItem(\''+p[0].replace(/'/g,"\\'")+'\','+p[1]+',\''+(p[2]||'')+'\',\''+(p[3]||'')+'\')"><span>'+esc(p[0])+(p[2]?' <span class="badge">كود '+esc(p[2])+'</span>':'')+'</span><b>'+fmt(p[1])+' ر.س</b></div>').join(''):'<small>لا نتائج</small>';
+  const push=(name,price,code,barcode,score)=>{const key=name+'|'+price+'|'+(code||'');
+    if(seen[key]!=null){if(barcode&&!res[seen[key]][3])res[seen[key]][3]=barcode;return;}
+    seen[key]=res.length;res.push([name,price,code||'',barcode||'',score]);};
+  const scoreOf=name=>{const n=name.toLowerCase();
+    if(n===q)return 0; if(n.startsWith(q))return 1; if(n.includes(q))return 2;
+    return -1;};
+  const fuzzyOf=name=>{ // typo-tolerant only when nothing matched exactly: tubrex -> tobrex
+    if(q.length<4)return -1; const n=name.toLowerCase(); let best=99;
+    for(const w of n.split(/[^a-z0-9]+/)){if(w&&w[0]===q[0])best=Math.min(best,lev(q,w));}
+    return best<=(q.length<=6?1:2)?3+best:-1;};
+  for(const k in (DB.custom||{})){const p=DB.custom[k];const sc=scoreOf(p[0]);
+    if(sc>=0||k.toLowerCase().includes(q)||(p[2]&&String(p[2]).toLowerCase().includes(q)))push(p[0],p[1],p[2]||'',k,sc<0?2:sc);}
+  for(const k in PRODUCTS){const p=PRODUCTS[k];const sc=scoreOf(p[0]);
+    if(sc>=0||k===q||(p[2]&&String(p[2]).toLowerCase()===q))push(p[0],p[1],p[2],k,sc<0?2:sc);}
+  if(!res.length){for(const k in PRODUCTS){const p=PRODUCTS[k];const sc=fuzzyOf(p[0]);
+    if(sc>=0)push(p[0],p[1],p[2],k,sc);}}
+  res.sort((a,b)=>a[4]-b[4]||a[0].localeCompare(b[0]));
+  return res.slice(0,15);
 }
+function renderNameResults(q,boxId){
+  const res=searchCatalog(q),box=$(boxId||'nameRes'); if(!box)return res;
+  box.innerHTML=String(q||'').trim().length<2?'':(res.length?res.map(p=>
+    '<div class="cust" style="cursor:pointer" onclick="pickNameResult(this)" data-name="'+esc(p[0])+'" data-price="'+p[1]+'" data-code="'+esc(p[2]||'')+'" data-barcode="'+esc(p[3]||'')+'"><span>'+esc(p[0])+(p[2]?' <span class="badge">كود '+esc(p[2])+'</span>':'')+'</span><b>'+fmt(p[1])+' ر.س</b></div>').join('')
+    :'<small>لا نتائج — جرّب جزء تاني من الاسم، أو سجّله يدويًا من «خيارات إضافية»</small>');
+  return res;
+}
+function pickNameResult(el){
+  addItem(el.dataset.name,parseFloat(el.dataset.price)||0,el.dataset.code||'',el.dataset.barcode||'');
+  msg('✓ '+el.dataset.name+' — '+fmt(parseFloat(el.dataset.price)||0)+' ر.س · عدّل الكمية من الفاتورة لو محتاج');
+  const ns=$('nameSearch'); if(ns){ns.value='';} const nr=$('nameRes'); if(nr)nr.innerHTML='';
+  const sn=$('searchName'); if(sn)sn.value=''; const sr=$('searchRes'); if(sr)sr.innerHTML='';
+  if(ns)ns.focus();
+}
+function searchByName(){renderNameResults($('searchName').value,'searchRes');}
 $('searchName').addEventListener('keydown',e=>{if(e.key==='Enter')searchByName();});
+$('nameSearch').addEventListener('input',e=>renderNameResults(e.target.value,'nameRes'));
+$('nameSearch').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();
+  const first=$('nameRes').querySelector('.cust'); if(first)pickNameResult(first);});
 $('expBarcode').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();
   const bc=e.target.value.trim();if(!bc)return;const r=lookupScan(bc),p=r.product,g=r.parsed;
   e.target.value=g.gtin||bc;
@@ -1365,7 +1400,7 @@ if(syncMeta.uid){syncStatus('🟡 جاري المزامنة…','#fde68a');syncP
 else syncStatus('⚪ مش مسجل دخول');
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.28.19';
+const APP_VERSION='2026.12.29.20';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
