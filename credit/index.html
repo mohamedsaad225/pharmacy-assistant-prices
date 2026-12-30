@@ -886,12 +886,12 @@ function renderDetail(){
   '<div class="payTop"><h3>💵 دفع</h3><div class="row"><input id="payAmt" type="number" step="0.01" min="0" placeholder="مبلغ الدفعة — مثال: 400" oninput="payAmtChanged()"><input id="payDisc" type="number" step="0.01" min="0" placeholder="خصم (اختياري) — مثال: 10" oninput="payAmtChanged()">'+
   '<button class="narrow ghost" onclick="printStatement()">🖨 طباعة كشف الحساب</button></div><div id="payAlloc"></div></div>'+
   '<div class="profile"><b>بروفايل العميل</b><br>الاسم: '+esc(c.name)+'<br>الجوال: '+(c.phone?esc(c.phone):'مش مسجل')+'<br>الحالة: '+esc(c.status||(balance(c.id)>0.005?'لسه عليه':'مسدد بالكامل'))+'<br>إجمالي الأخذ: '+fmt(taken)+' ر.س · إجمالي الدفع: '+fmt(paidSum)+' ر.س'+(discSum>0.005?' · إجمالي الخصم: '+fmt(discSum)+' ر.س':'')+' · <b>المستحق: '+fmt(balance(c.id))+' ر.س</b>'+(heldSum>0.005?'<br>💰 مدفوع ومحتجَز لسه ما دخلش على السيستم: <b>'+fmt(heldSum)+' ر.س</b> — الأصناف لسه غير مدخلة، والمبلغ ده هيتقفل معاها لما ييجي الباقي':'')+
-  (unpaid.length?'<br><b>اللي لسه ما ادفعش ('+unpaid.length+' بند):</b><br>'+unpaid.map(t=>esc(t.date)+' — '+t.items.filter(i=>(i.status||t.status)!=='مدفوع').map(i=>esc((i.code?'كود '+i.code+' ':'')+i.name)+' <span class="badge due">'+esc(i.status||t.status)+'</span>').join('، ')+' — '+fmt(t.items.filter(i=>(i.status||t.status)!=='مدفوع').reduce((a,i)=>a+(+i.price||0)*(+i.qty||1),0))+' ر.س').join('<br>'):'<br><span class="badge paid">مفيش بنود لسه ما ادفعتش</span>')+
+  (unpaid.length?'<br><b>اللي لسه ما ادفعش ('+unpaid.length+' بند):</b><br>'+unpaid.map(t=>esc(t.date)+' — '+t.items.map((i,ix)=>({i,ix})).filter(o=>(o.i.status||t.status)!=='مدفوع').map(o=>'<button class="danger" style="padding:0 6px;font-size:12px;line-height:1.4" title="حذف الصنف ده بس" onclick="delItem('+t.id+','+o.ix+')">✕</button> '+esc((o.i.code?'كود '+o.i.code+' ':'')+o.i.name)+' <span class="badge due">'+esc(o.i.status||t.status)+'</span>').join('، ')+' — '+fmt(t.items.filter(i=>(i.status||t.status)!=='مدفوع').reduce((a,i)=>a+(+i.price||0)*(+i.qty||1),0))+' ر.س').join('<br>'):'<br><span class="badge paid">مفيش بنود لسه ما ادفعتش</span>')+
   '<div class="row" style="margin-top:8px"><input id="profPhone" placeholder="رقم الجوال" value="'+esc(c.phone||'')+'"><input id="profNotes" placeholder="ملاحظات عن العميل" value="'+esc(c.notes||'')+'"><button class="narrow" onclick="saveProfile()">حفظ البروفايل</button></div></div>'+
   '<div class="ledger"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>'+
-  txs.map(t=>'<tr><td>'+t.date+'</td><td>'+(t.type==='invoice'?(t.kind==='partialRemainder'?'متبقي مبلغ بدون صنف: ':(t.historical?'':'فاتورة #'+t.no+': '))+t.items.map((i,ix)=>(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' ×'+i.qty+' <select onchange="setItemStatus('+t.id+','+ix+',this.value)"><option value="غير مدخلة على السيستم"'+((i.status||t.status)!=='مدخلة على السيستم'&&(i.status||t.status)!=='مدفوع'?' selected':'')+'>غير مدخلة على السيستم</option><option value="مدخلة على السيستم"'+((i.status||t.status)==='مدخلة على السيستم'?' selected':'')+'>مدخلة على السيستم</option><option value="مدفوع"'+((i.status||t.status)==='مدفوع'?' selected':'')+'>مدفوع</option></select>').join('<br>')+(t.disc?' (خصم '+fmt(t.disc)+')':'')+(t.note?'<br><small>'+esc(t.note)+'</small>':''):'دفعة'+(t.note?'<br><small>'+esc(t.note)+'</small>':''))+'</td>'+
+  txs.map(t=>'<tr><td>'+t.date+'</td><td>'+(t.type==='invoice'?(t.kind==='partialRemainder'?'متبقي مبلغ بدون صنف: ':(t.historical?'':'فاتورة #'+t.no+': '))+t.items.map((i,ix)=>'<button class="danger" style="padding:1px 7px;font-size:13px;line-height:1.4" title="حذف الصنف ده بس من الفاتورة" onclick="delItem('+t.id+','+ix+')">✕</button> '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' ×'+i.qty+' <select onchange="setItemStatus('+t.id+','+ix+',this.value)"><option value="غير مدخلة على السيستم"'+((i.status||t.status)!=='مدخلة على السيستم'&&(i.status||t.status)!=='مدفوع'?' selected':'')+'>غير مدخلة على السيستم</option><option value="مدخلة على السيستم"'+((i.status||t.status)==='مدخلة على السيستم'?' selected':'')+'>مدخلة على السيستم</option><option value="مدفوع"'+((i.status||t.status)==='مدفوع'?' selected':'')+'>مدفوع</option></select>').join('<br>')+(t.disc?' (خصم '+fmt(t.disc)+')':'')+(t.note?'<br><small>'+esc(t.note)+'</small>':''):'دفعة'+(t.note?'<br><small>'+esc(t.note)+'</small>':''))+'</td>'+
   '<td class="'+(t.type==='invoice'?'neg':'pos')+'"><b>'+(t.kind==='partialRemainder'?'—':(t.type==='invoice'?'+':'−')+fmt(t.total))+'</b>'+(t.type==='payment'&&t.disc>0?'<br><small>خصم −'+fmt(t.disc)+'</small>':'')+'</td>'+
-  '<td><button class="danger" onclick="delTx('+t.id+')">✕</button></td></tr>').join('')+
+  '<td><button class="danger" title="'+(t.type==='invoice'?'حذف الفاتورة كلها':'حذف الدفعة')+'" onclick="delTx('+t.id+')">'+(t.type==='invoice'?'✕ الفاتورة':'✕')+'</button></td></tr>').join('')+
   '</tbody></table></div>';
   if(payProposal&&payProposal.cid===c.id)renderPayAlloc();
 }
@@ -1160,7 +1160,34 @@ function confirmPayment(){
   payProposal=null; save(); renderCustomers();
   msg(paymentDoneMsg);
 }
-function delTx(id){if(confirmDelete()){DB.tx=DB.tx.filter(t=>t.id!==id);save();renderCustomers();deletedMsg();}}
+function delTx(id){if(confirmDelete()){DB.tx=DB.tx.filter(t=>t.id!==id);payProposal=null;save();renderCustomers();renderOffSystem();deletedMsg();}}
+function delItem(txId,ix){
+  const t=DB.tx.find(x=>x.id===txId); if(!t||!t.items||!t.items[ix])return;
+  const i=t.items[ix];
+  const val=Math.round((+i.price||0)*(parseQty(i.qty)||1)*1000)/1000;
+  const paid=(i.status||t.status)==='مدفوع';
+  let q='هل أنت متأكد من حذف الصنف؟\n'+i.name+' ×'+i.qty+' = '+fmt(val)+' ر.س';
+  if(t.kind==='partialRemainder')q+='\nده بند «متبقي مبلغ بدون صنف» — هيتشال من الكشف، والرصيد مش هيتغير لأنه مش مبلغ إضافي.';
+  else q+='\nهيتشال من الفاتورة، وإجمالي الفاتورة ورصيد العميل هينقصوا '+fmt(val)+' ر.س.';
+  if(paid&&t.kind!=='partialRemainder')q+='\n⚠️ خلي بالك: الصنف ده حالته «مدفوع» — حذفه هيقلل المستحق على العميل بقيمته رغم إنه اتدفع.';
+  q+='\nوتقدر تتراجع بزر «↩ تراجع».';
+  if(!confirm(q))return;
+  if(t.kind==='partialRemainder'){
+    DB.tx=DB.tx.filter(x=>x.id!==txId);
+  }else{
+    t.items.splice(ix,1);
+    if(!t.items.length){DB.tx=DB.tx.filter(x=>x.id!==txId);}
+    else{
+      t.sub=Math.round(t.items.reduce((a,x)=>a+(+x.price||0)*(parseQty(x.qty)||1),0)*1000)/1000;
+      if((t.disc||0)>t.sub)t.disc=t.sub;
+      t.total=Math.round((t.sub-(t.disc||0))*1000)/1000;
+      const sts=[...new Set(t.items.map(x=>x.status||t.status||'غير مدخلة على السيستم'))];
+      t.status=sts.length===1?sts[0]:'مختلطة';
+    }
+  }
+  payProposal=null; save(); renderCustomers(); renderOffSystem();
+  msg('تم حذف الصنف — '+i.name); alert('تم حذف الصنف');
+}
 function saveInvoice(cash){
   if(!inv.length){alert('الفاتورة فاضية');return;}
   let cust=resolveInvCustomer();
@@ -1442,7 +1469,7 @@ if(syncMeta.uid){syncStatus('🟡 جاري المزامنة…','#fde68a');syncP
 else syncStatus('⚪ مش مسجل دخول');
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.30.22';
+const APP_VERSION='2026.12.30.23';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
