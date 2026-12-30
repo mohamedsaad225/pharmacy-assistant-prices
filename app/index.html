@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pharmacy Assistant</title>
 <script>
   /* v2.9: apply the saved theme before first paint (no flash of the wrong theme) */
@@ -22,7 +22,7 @@
   h1{font-size:24px;margin:16px 0 2px}
   .sub{color:var(--muted);font-size:14px;margin:0 0 30px;text-align:center;line-height:1.7}
   .ask{font-size:17px;font-weight:800;color:var(--teal-dark);margin:0 0 14px}
-  .country{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;background:var(--card);border:2px solid var(--teal);border-radius:16px;padding:18px 20px;margin:8px 0;cursor:pointer;color:var(--ink);text-align:right;font-family:inherit}
+  .country{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;background:var(--card);border:2px solid var(--teal);border-radius:16px;padding:18px 20px;margin:8px 0;cursor:pointer;color:var(--ink);text-align:start;font-family:inherit}
   .country:active{transform:scale(.99)}
   .country .flag{font-size:42px;line-height:1}
   .country .nm{font-size:21px;font-weight:800}
@@ -36,13 +36,13 @@
   (function(){
     try{
       var c=localStorage.getItem('pa_country');
-      if(c==='EG'){location.replace('eg.html');}
-      else if(c==='SA'){location.replace('sa.html');}
+      if(c==='EG'){location.replace('app.html?country=eg');}
+      else if(c==='SA'){location.replace('app.html?country=sa');}
     }catch(e){}
   })();
   function pick(c){
     try{localStorage.setItem('pa_country',c);}catch(e){}
-    location.replace(c==='EG'?'eg.html':'sa.html');
+    location.replace('app.html?country='+(c==='EG'?'eg':'sa'));
   }
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -57,7 +57,7 @@
   <p class="ask">اختر الدولة:</p>
   <button class="country" onclick="pick('SA')">
     <span class="flag">🇸🇦</span>
-    <span><span class="nm">السعودية</span><div class="ds">أدوية مسجلة لدى هيئة الغذاء والدواء (SFDA) بالأسعار الرسمية — ريال سعودي</div></span>
+    <span><span class="nm">السعودية</span><div class="ds">أدوية مسجلة لدى هيئة الغذاء والدواء (SFDA) بالأسعار المسجلة (مرجعية) — ريال سعودي</div></span>
   </button>
   <button class="country" onclick="pick('EG')">
     <span class="flag">🇪🇬</span>
@@ -76,7 +76,7 @@ syncThemeBtn();
 if((function(){try{return localStorage.getItem('pa_lang');}catch(e){return null;}})()==='en'){
  document.documentElement.lang='en';document.documentElement.dir='ltr';
  var m={'مساعد الصيدلي — دليل الأدوية في السعودية ومصر':'Pharmacy Assistant — drug guide for Saudi Arabia & Egypt','اختر الدولة:':'Choose country:','السعودية':'Saudi Arabia','مصر':'Egypt',
- 'أدوية مسجلة لدى هيئة الغذاء والدواء (SFDA) بالأسعار الرسمية — ريال سعودي':'SFDA-registered drugs at official prices — Saudi Riyal',
+ 'أدوية مسجلة لدى هيئة الغذاء والدواء (SFDA) بالأسعار المسجلة (مرجعية) — ريال سعودي':'SFDA-registered drugs at registered (reference) prices — Saudi Riyal',
  'براندات السوق المصري وبدائلها — الأسعار بالجنيه المصري حيثما توفرت موثقة':'Egyptian market brands & alternatives — EGP prices where verified'};
  document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&m[el.textContent.trim()])el.textContent=m[el.textContent.trim()];});
 }

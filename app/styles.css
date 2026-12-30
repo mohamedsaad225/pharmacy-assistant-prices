@@ -1,0 +1,391 @@
+/* Pharmacy Assistant shared styles — merge stage 1 (2026-12-30).
+   Extracted verbatim, in original cascade order, from the 10 <style>
+   blocks formerly duplicated in sa.html and eg.html. Blocks 1-9 were
+   byte-identical in both pages. Block 0 uses the Egypt superset:
+   .aname/.noprice are Egypt-only and scoped below; the remaining
+   order difference (.hsearch/.brand>div) has no competing rules.
+   Country is marked by data-pa-css-country on <html>. */
+
+
+/* ===== former inline style block 0 ===== */
+
+  :root{--teal:#14b8ae;--teal-dark:#63d6cf;--bg:#000;--card:#15181a;--ink:#edf4f4;--muted:#9db2ba;--line:#2b3236;--amber:#e0a83e;--red:#ff7a6e;--chip:#0e2a29;--input:#101314;--drawer:#0b0d0e;--panel:#121517;--dosebox:#10161a;--okbg:#0b2016;--okline:#1e4d33;--goodbg:#0d2b18;--goodink:#7fe0a8;--tealbg:#0b201c;--warnbg:#2b2007;--warnline:#7a5c14;--warnink:#ffcf7d;--errbg:#2e100d;--errline:#7c2d24;--errink:#ffb4ab;--badbg:#33120e;--badink:#ff9d94;--soft:#b9cdd4;--foot:#050505;--dhikr:#ecd28a;--hdr1:#0d3f3d;--hdr2:#010b0a}
+  /* v2.9 light theme: same variables, light values (html.light set pre-paint from localStorage pa_theme) */
+  html.light{--teal:#0d948c;--teal-dark:#0b7c74;--bg:#f2f6f6;--card:#ffffff;--ink:#132a30;--muted:#5b7076;--line:#d3dedf;--amber:#9c6d00;--red:#d92d20;--chip:#dff0ed;--input:#ffffff;--drawer:#ffffff;--panel:#e9f1f0;--dosebox:#edf4f3;--okbg:#e4f6ea;--okline:#a5d6b5;--goodbg:#e4f6ea;--goodink:#177245;--tealbg:#ddf0ed;--warnbg:#fdf3d0;--warnline:#dbb84e;--warnink:#8a5a00;--errbg:#fdecea;--errline:#eda79d;--errink:#a12618;--badbg:#fdecea;--badink:#b3261a;--soft:#476763;--foot:#e7efee;--dhikr:#f7e3a1;--hdr1:#0a6b5e;--hdr2:#064e45}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* v2.7 overflow guard: long unbroken seller URLs in card source lines widened
+     the page past the screen (RTL spill). Wrap anywhere + clip horizontal overflow.
+     v2.8: overflow-x:hidden on html/body creates a scroll container and silently
+     kills position:sticky in Chromium/WebView (the header stopped pinning).
+     overflow-x:clip clips identically but creates NO scroll container, so the
+     sticky header works again. hidden stays first as a fallback for engines
+     too old to know clip (they lose sticky but keep the overflow guard). */
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+  img{max-width:100%}
+  .card,.meta,.bname,.gname,.cact,.note,.about,.brief p,.dosebox p,table.fields td,.altrow .an,.altrow .am,.brandttl,.sheet h2,.sheet .sub,.dres .big,.dres .row,.picksel,.hint,.count{overflow-wrap:anywhere;word-break:break-word}
+  .rowflex>*,.altrow>*,.seg>*,.fstate>*,.ageflex>*{min-width:0}
+  body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,var(--hdr1),var(--hdr2));color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .brand{display:flex;align-items:center;gap:8px;direction:ltr}
+  .brand img{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:#fff;object-fit:cover;border:2px solid rgba(255,255,255,.7)}
+  .brand h1{font-size:calc(17px * var(--pa-fs,1));margin:0;line-height:1.15;text-align:left;white-space:nowrap}
+  .brand>div{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+  .brand p{margin:2px 0 0;font-size:calc(12px * var(--pa-fs,1));opacity:.92}
+  nav.tabs{display:flex;gap:8px;margin-top:12px}
+  nav.tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-size:calc(15px * var(--pa-fs,1));font-weight:700;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+  nav.tabs button.active{background:#fff;color:#06302e}
+  main{padding:12px 12px 90px;max-width:760px;margin:0 auto}
+  .searchbox{position:sticky;top:var(--pa-hdr-h,calc(156px * var(--pa-fs,1)));z-index:20;background:var(--bg);padding:6px 0 8px}
+  .searchbox input{width:100%;padding:13px 14px;font-size:calc(16px * var(--pa-fs,1));border:2px solid var(--teal);border-radius:12px;background:var(--input);color:var(--ink);outline:none}
+  .hint{font-size:calc(12px * var(--pa-fs,1));color:var(--muted);margin:6px 2px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .chip{border:1px solid var(--teal);background:var(--chip);color:var(--teal-dark);border-radius:999px;padding:5px 11px;font-size:calc(13px * var(--pa-fs,1));cursor:pointer;font-weight:600}
+  .chip.active{background:var(--teal);color:#03211f}
+  .chip.letter{min-width:34px;text-align:center;padding:5px 0}
+  .searchrow{display:flex;gap:8px;align-items:stretch}
+  .searchrow input{flex:1;min-width:0}
+  .filterbtn{position:relative;border:2px solid var(--teal);background:var(--input);color:var(--teal-dark);border-radius:12px;font-size:calc(19px * var(--pa-fs,1));line-height:1;padding:0 15px;cursor:pointer;font-weight:700}
+  .filterbtn.on{background:var(--teal);color:#03211f}
+  .filterbtn.on::after{content:'';position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#ffd54f;border:1.5px solid #fff}
+  .fstate{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--teal);color:var(--teal-dark);border-radius:10px;padding:6px 10px;font-size:calc(13px * var(--pa-fs,1));font-weight:700;margin-top:6px}
+  .fstate button{border:0;background:var(--teal);color:#03211f;border-radius:8px;padding:4px 11px;font-size:calc(12.5px * var(--pa-fs,1));font-weight:700;cursor:pointer;white-space:nowrap}
+  .scrim{position:fixed;inset:0;background:rgba(10,30,30,.45);z-index:59;display:none}
+  .scrim.open{display:block}
+  .drawer{position:fixed;top:0;bottom:0;right:0;width:min(330px,86vw);background:var(--drawer);z-index:60;transform:translateX(106%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;overflow:auto;padding:16px 14px 34px;box-shadow:-4px 0 18px rgba(0,0,0,.22)}
+  .drawer.open{transform:translateX(0);visibility:visible;transition:transform .25s ease}
+  .dhead{display:flex;justify-content:space-between;align-items:center;font-size:calc(16px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark);margin-bottom:12px}
+  .dhead .x{background:var(--chip);border:0;width:34px;height:34px;border-radius:50%;font-size:calc(16px * var(--pa-fs,1));cursor:pointer;color:var(--teal-dark)}
+  .clearbtn{width:100%;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);border-radius:10px;padding:9px;font-size:calc(14px * var(--pa-fs,1));font-weight:700;cursor:pointer;margin-bottom:6px}
+  .secttl{font-size:calc(13px * var(--pa-fs,1));color:var(--muted);margin:12px 2px 4px;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,50,.05)}
+  .card:active{transform:scale(.995)}
+  .bname{font-size:calc(16px * var(--pa-fs,1));font-weight:800;line-height:1.35}
+  .gname{font-size:calc(13px * var(--pa-fs,1));color:var(--teal-dark);font-weight:700;margin-top:2px;direction:ltr;text-align:right}
+  .meta{font-size:calc(12.5px * var(--pa-fs,1));color:var(--muted);margin-top:3px;line-height:1.5}
+  .price{font-size:calc(16px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark);white-space:nowrap;flex:0 0 auto}
+  .rowflex{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rowflex>*{min-width:0}.altrow>*{min-width:0}
+  .count{font-size:calc(13px * var(--pa-fs,1));color:var(--muted);margin:8px 2px}
+  .more{width:100%;padding:13px;border:0;border-radius:12px;background:var(--teal);color:#03211f;font-size:calc(15px * var(--pa-fs,1));font-weight:700;cursor:pointer;margin:10px 0}
+  .brandttl{font-size:calc(17px * var(--pa-fs,1));font-weight:800;margin:18px 2px 4px;color:var(--teal-dark)}
+  .cprice{font-size:calc(14px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark);white-space:nowrap;flex:0 0 auto}
+  .cact{font-size:calc(12.5px * var(--pa-fs,1));color:var(--soft);direction:ltr;text-align:right}
+  .modal{position:fixed;inset:0;background:rgba(10,30,30,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .modal.open{display:flex}
+  .sheet{background:var(--input);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 30px}
+  .sheet h2{margin:0 0 2px;font-size:calc(19px * var(--pa-fs,1));line-height:1.35}
+  .sheet .sub{color:var(--teal-dark);font-weight:700;direction:ltr;text-align:right;font-size:calc(14px * var(--pa-fs,1))}
+  .close{position:sticky;top:0;float:left;background:var(--chip);border:0;width:36px;height:36px;border-radius:50%;font-size:calc(18px * var(--pa-fs,1));cursor:pointer;color:var(--teal-dark)}
+  table.fields{width:100%;border-collapse:collapse;margin-top:12px}
+  table.fields td{border-bottom:1px solid var(--line);padding:7px 4px;font-size:calc(13.5px * var(--pa-fs,1));vertical-align:top}
+  table.fields td.k{color:var(--muted);width:38%;font-weight:700}
+  .brief{background:var(--okbg);border:1px solid var(--okline);border-radius:12px;padding:11px 13px;margin:10px 0}
+  .brief h3{margin:0 0 6px;font-size:calc(14.5px * var(--pa-fs,1));color:var(--goodink);direction:ltr;text-align:right}
+  .brief p{margin:4px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65}
+  .brief .lbl{font-weight:800}
+  .warn{color:var(--red);font-weight:700}
+  .note{font-size:calc(11.5px * var(--pa-fs,1));color:var(--muted);line-height:1.6}
+  .dres{background:var(--tealbg);border:1.5px solid var(--teal);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .dres .big{font-size:calc(19px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark);line-height:1.5}
+  .dres .row{font-size:calc(14px * var(--pa-fs,1));margin:3px 0;line-height:1.6}
+  .wbox{background:var(--warnbg);border:1px solid var(--warnline);border-radius:12px;padding:10px 13px;margin:8px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65}
+  .ebox{background:var(--errbg);border:1px solid var(--errline);border-radius:12px;padding:10px 13px;margin:8px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65;color:var(--errink)}
+  .seg{display:flex;gap:8px;margin:10px 0}
+  .seg button{flex:1;border:1.5px solid var(--teal);background:var(--input);color:var(--teal-dark);border-radius:10px;padding:9px;font-size:calc(15px * var(--pa-fs,1));font-weight:700;cursor:pointer}
+  .seg button.active{background:var(--teal);color:#03211f}
+  .fld{margin:8px 0}
+  .fld label{display:block;font-size:calc(13px * var(--pa-fs,1));font-weight:700;color:var(--muted);margin-bottom:4px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+  .fld input,.fld select{width:100%;box-sizing:border-box;min-width:0;padding:11px 12px;font-size:calc(16px * var(--pa-fs,1));border:1.5px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink);outline:none}
+  .fld input:focus,.fld select:focus{border-color:var(--teal)}
+  .ageflex{display:flex;gap:8px;flex-wrap:wrap}
+  .ageflex .fld{flex:1 1 140px;min-width:0}
+  .badge{display:inline-block;font-size:calc(11px * var(--pa-fs,1));font-weight:700;border-radius:999px;padding:2px 9px;margin-inline-start:6px;vertical-align:middle}
+  .badge.calc{background:var(--goodbg);color:var(--goodink)}
+  .badge.sp{background:var(--badbg);color:var(--badink)}
+  .badge.ref{background:var(--chip);color:var(--teal-dark)}
+  .dosebox{background:var(--dosebox);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:10px 0}
+  .dosebox h3{margin:0 0 6px;font-size:calc(14.5px * var(--pa-fs,1));color:var(--teal-dark);direction:ltr;text-align:right}
+  .dosebox p{margin:4px 0;font-size:calc(13.5px * var(--pa-fs,1));line-height:1.65}
+  .calcbtn{margin-top:8px;border:0;background:var(--teal);color:#03211f;border-radius:9px;padding:8px 14px;font-size:calc(13.5px * var(--pa-fs,1));font-weight:700;cursor:pointer}
+  .sig{text-align:center;margin-top:18px;font-weight:700;color:var(--teal-dark);font-size:calc(14px * var(--pa-fs,1))}
+  .altrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:6px 0;cursor:pointer}
+  .altrow .an{font-size:calc(13.5px * var(--pa-fs,1));font-weight:700;line-height:1.4}
+  .altrow .am{font-size:calc(11.5px * var(--pa-fs,1));color:var(--muted)}
+  .cheap{display:inline-block;background:var(--goodbg);color:var(--goodink);font-size:calc(11px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+  .sevA{display:inline-block;background:var(--badbg);color:var(--badink);font-size:calc(11px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 9px}
+  .sevC{display:inline-block;background:var(--warnbg);color:var(--warnink);font-size:calc(11px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 9px}
+  .pvOk{display:inline-block;background:var(--goodbg);color:var(--goodink);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pvCau{display:inline-block;background:var(--warnbg);color:var(--warnink);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pvAvoid{display:inline-block;background:var(--badbg);color:var(--badink);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pvNd{display:inline-block;background:var(--chip);color:var(--muted);font-size:calc(12px * var(--pa-fs,1));font-weight:800;border-radius:999px;padding:2px 10px}
+  .pregcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+  .pregcard .prow{margin:7px 0;font-size:calc(14px * var(--pa-fs,1));line-height:1.65}
+  .packimg{width:100%;max-height:300px;object-fit:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0}html.light .packimg{background:#fff}
+  .picksel{background:var(--tealbg);border:1.5px solid var(--teal);border-radius:12px;padding:10px 13px;margin:6px 0;font-size:calc(14px * var(--pa-fs,1))}
+  .pickres{max-height:260px;overflow:auto}
+  .about{background:var(--input);border:1px solid var(--line);border-radius:12px;padding:14px 16px;line-height:1.8;font-size:calc(14px * var(--pa-fs,1))}
+  .loading{text-align:center;padding:40px 10px;color:var(--muted);font-size:calc(15px * var(--pa-fs,1))}
+  .hidden{display:none}
+  footer{position:fixed;bottom:0;left:0;right:0;background:var(--foot);border-top:1px solid var(--line);padding:7px 12px;font-size:calc(11px * var(--pa-fs,1));color:var(--muted);text-align:center;z-index:25}
+  .dhikr{margin-top:10px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14);text-align:center;font-size:calc(15px * var(--pa-fs,1));font-weight:600;color:var(--dhikr);min-height:22px;transition:opacity .8s ease}
+
+  html[data-pa-css-country="eg"] .aname{font-size:calc(14px * var(--pa-fs,1));font-weight:700;margin-top:1px}
+  html[data-pa-css-country="eg"] .noprice{font-size:calc(13px * var(--pa-fs,1));font-weight:700;color:var(--amber)}
+  .globebtn{margin-inline-start:auto;flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);font-size:calc(20px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .brand>div{min-width:0}
+
+  .hsearch{margin-top:10px}
+  .hsearch input{width:100%;padding:13px 14px;font-size:calc(16px * var(--pa-fs,1));border:2px solid var(--teal);border-radius:12px;background:var(--input);color:var(--ink);outline:none}
+  .themebtn{margin-inline-start:auto;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);font-size:calc(20px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .themebtn + .globebtn{margin-inline-start:8px}
+
+  /* v3.1 test build additions */
+  .fontbtn{margin-inline-start:6px;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);font-size:calc(15px * var(--pa-fs,1));font-weight:800;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .flagline{font-size:calc(16px * var(--pa-fs,1));line-height:1;margin-top:2px;text-align:left}
+  .brand img{cursor:pointer}
+  .searchwrap{position:relative;flex:1;min-width:0;display:block}
+  .searchwrap input{width:100%;min-width:0;padding-inline-end:58px !important;text-overflow:ellipsis}
+  .cambtn{position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:6px;width:40px;height:40px;border:0;border-radius:10px;background:var(--chip);color:var(--teal-dark);font-size:calc(20px * var(--pa-fs,1));line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .actionbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+  .actionbar button{flex:1;min-width:140px;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);border-radius:11px;padding:11px 8px;font-size:calc(14.5px * var(--pa-fs,1));font-weight:800;cursor:pointer}
+  .actionbar button.cheapbtn{background:var(--goodbg);color:var(--goodink);border-color:var(--okline)}
+  .actionbar button.favon{background:var(--teal);color:#03211f}
+  
+  .favtoggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:2px 0}
+  .favtoggle .arr{transition:transform .2s}
+  .favbox.open .favtoggle .arr{transform:rotate(180deg)}
+  .favbody{display:none}
+  .favbox.open .favbody{display:block}
+  .favbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .favbox .secttl{margin-top:2px}
+  .favchip{display:inline-flex;align-items:stretch;border:1px solid var(--teal);background:var(--chip);border-radius:999px;overflow:hidden}
+  .favchip .chip{border:0;border-radius:0;background:transparent}
+  .favchip .favx{border:0;background:transparent;color:#e0655a;font-size:calc(14px * var(--pa-fs,1));font-weight:800;padding:5px 9px 5px 4px;cursor:pointer;line-height:1}
+  .countrytabs{display:flex;gap:8px;margin:10px 0 14px}
+  .countrytabs button{flex:1;border:2px solid var(--teal);background:var(--input);color:var(--teal-dark);border-radius:12px;padding:12px;font-size:calc(16px * var(--pa-fs,1));font-weight:800;cursor:pointer}
+  .countrytabs button.active{background:var(--teal);color:#03211f}
+  .scanov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff;text-align:center}
+  .scanov.open{display:flex}
+  .scanwrap{position:relative;width:min(92vw,460px);height:min(92vw,52vh);border:3px solid var(--teal);border-radius:16px;overflow:hidden;background:#111}
+  .scanwrap video{width:100%;height:100%;display:block;background:#111;object-fit:cover}
+  .scanguide{position:absolute;left:50%;top:50%;width:64%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px dashed #ffd54f;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
+  .scanguide:after{content:'';position:absolute;left:8%;right:8%;top:50%;height:2px;background:rgba(255,60,60,.85)}
+  .scanov input{width:100%;max-width:460px;padding:13px 14px;font-size:calc(17px * var(--pa-fs,1));border:2px solid var(--teal);border-radius:12px;margin-top:12px;text-align:center}
+  .scanov .row{display:flex;gap:8px;margin-top:12px;width:100%;max-width:460px}
+  .scanov .row button{flex:1;border:0;border-radius:11px;padding:12px;font-size:calc(15px * var(--pa-fs,1));font-weight:800;cursor:pointer;background:var(--teal);color:#03211f}
+  .scanov .row button.alt{background:#263238;color:#fff}
+  .toast{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:#102a28;color:#fff;border:1.5px solid var(--teal);border-radius:12px;padding:11px 16px;font-size:calc(14px * var(--pa-fs,1));font-weight:700;z-index:95;display:none;max-width:92vw;text-align:center}
+
+  /* v3.3.0-test: page transitions + settings */
+  main section{animation:paViewIn .32s ease both}
+  main section.view-enter{animation:paViewIn .32s ease both}
+  @keyframes paViewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  nav.tabs button{transition:background .25s ease,color .25s ease,transform .15s ease}
+  nav.tabs button:active{transform:scale(.97)}
+  .card{transition:transform .15s ease,box-shadow .2s ease}
+  .modal.open .sheet{animation:paSheetIn .3s ease both}
+  @keyframes paSheetIn{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:translateY(0)}}
+  .settingsbox{background:var(--panel);border:1.5px solid var(--teal);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .settingsbox h4{margin:4px 0 8px;font-size:calc(15px * var(--pa-fs,1));color:var(--teal-dark)}
+  .settingsbox .seg{margin:6px 0 12px}
+  html[dir=ltr] .gname,html[dir=ltr] .cact,html[dir=ltr] .sheet .sub{text-align:left}
+  html[dir=ltr] .drawer{right:auto;left:0;transform:translateX(-106%)}
+  html[dir=ltr] .drawer.open{transform:translateX(0)}
+  html[dir=ltr] .close{float:right}
+
+  /* v3.3.1: header ordered, font buttons at far end; warning/instruction boxes removed */
+  .brand>div{flex:1 1 auto}
+  .brand{width:100%}
+  .brand>div{flex:1 1 auto;min-width:0}
+  .brand>.fontwrap{margin-left:auto;display:flex!important;flex-direction:row!important;direction:ltr;flex-wrap:nowrap!important;gap:6px;flex:0 0 auto;align-items:center;justify-content:flex-end}
+  .brand>.fontwrap .fontbtn{margin:0;width:42px;height:42px;min-width:42px;font-size:calc(16px * var(--pa-fs,1));flex:0 0 auto}
+  .favbox{display:block!important}
+  .favbox.hidden{display:block!important}
+  .favempty{font-size:calc(12.5px * var(--pa-fs,1));color:var(--muted);margin:2px}
+  .hint{display:none!important} /* aggressive-test fix: .wbox warnings/disclaimers stay VISIBLE */
+  /* v3.3.2: dhikr stays Arabic as-is in both languages (Mohamed 2026-12-15) */
+  html[dir=ltr] .dhikr{display:block!important;direction:rtl}
+  .meta:empty,.note:empty,.gname:empty{display:none}
+
+  /* v3.3.1: tabs roll horizontally, labels complete, not crowded */
+  nav.tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;white-space:nowrap;font-size:calc(14px * var(--pa-fs,1));padding:9px 14px}
+
+  /* v3.3.5 Diaa feedback: alternating card shades (Excel-like), eye-comfortable */
+  :root{--card-alt:#1d2b2a}
+  html.light{--card-alt:#e3f0ee}
+  #dlist>.card:nth-child(even),#clist>.card:nth-child(even),#pglist>.pregcard:nth-child(even),#doselist>.card:nth-child(even){background:var(--card-alt)}
+
+  /* v3.3.6: gear settings submenu in header */
+    .brand>.fontwrap .gearbtn{margin:0;width:42px;height:42px;min-width:42px;border-radius:50%;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);font-size:calc(26px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto;touch-action:manipulation}
+  /* v3.4.1: settings live inside About tab; gear opens About, no popup */
+  .settingsbox .setrow{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+  .settingsbox .seg button{min-height:52px;font-size:calc(16px * var(--pa-fs,1))}
+  .setrow{margin:12px 0}
+  .setrow .secttl{margin:0 0 6px;font-size:calc(14px * var(--pa-fs,1));font-weight:800;color:var(--teal-dark)}
+  .setrow .seg{margin:0}
+  .fontslider{width:100%;accent-color:var(--teal);height:32px;cursor:pointer}
+  .fontends{display:flex;justify-content:space-between;font-size:calc(13px * var(--pa-fs,1));color:var(--muted);font-weight:700}
+  .switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .switch{position:relative;display:inline-block;width:56px;height:32px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .track{position:absolute;inset:0;background:#607d8b;border-radius:32px;transition:.25s;cursor:pointer}
+  .switch .track:before{content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .switch input:checked + .track{background:var(--teal)}
+  .switch input:checked + .track:before{transform:translateX(-24px)}
+  html[dir=ltr] .switch input:checked + .track:before{transform:translateX(24px)}
+  @media (max-width:400px){.brand{gap:6px}.brand img{width:38px;height:38px}.brand h1{font-size:calc(14px * var(--pa-fs,1))}.brand>.fontwrap{gap:4px}.brand>.fontwrap .fontbtn,.brand>.fontwrap .gearbtn{width:38px;height:38px;min-width:38px}}
+:root{--pa-fs:1}body{font-size:calc(16px * var(--pa-fs,1))}input,button,select,textarea{font-size:inherit}.fontpreview{margin-top:6px;text-align:center;opacity:.9}.fontpct{font-weight:700}
+
+  .formchips{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
+  .formchips::-webkit-scrollbar{display:none}
+  .formchips .fchip{flex:0 0 auto;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:calc(12.5px * var(--pa-fs,1));font-weight:700;cursor:pointer}
+  .formchips .fchip.active{background:#fff;color:var(--teal-dark,#0b4f4a);border-color:#fff}
+
+
+/* ===== former inline style block 1 ===== */
+
+  /* v3.4.4: settings slide out as side drawer, same mechanism/style as filter drawer (Mohamed idea) */
+  #paSettingsDrawer .settingsbox{background:transparent;border:0;padding:0;margin:0}
+
+
+/* ===== former inline style block 2 ===== */
+
+/* v3.4.6: flag+country header button removed (Mohamed said no); country switch only in settings drawer (removed from حول v3.4.7) */
+.brand>.fontwrap{position:relative;z-index:6;pointer-events:auto}
+.brand>.fontwrap .gearbtn{width:48px;height:48px;min-width:48px;position:relative;z-index:6;pointer-events:auto}
+
+
+/* ===== former inline style block 3 ===== */
+
+/* v3.4.5: gear moved to end of tabs row, labelled, large tap target (Mohamed suggestion) */
+
+
+/* ===== former inline style block 4 ===== */
+
+/* v3.4.11: gear right, SAME row, footer visible (Mohamed) */
+
+
+/* ===== former inline style block 5 ===== */
+/* v3.4.9 Mohamed: settings drawer RIGHT in Arabic+English; additions LEFT; old zoom font */
+#paSettingsDrawer{right:0!important;left:auto!important;transform:translateX(106%)!important;box-shadow:-4px 0 18px rgba(0,0,0,.22)}
+#paSettingsDrawer.open{transform:translateX(0)!important}
+.fontslider{touch-action:pan-x!important;height:44px!important}
+
+
+/* ===== former inline style block 6 ===== */
+
+/* v3.6.12 Gemini list 2 (verified on v3.6.11; newer features untouched) */
+.price,.cprice,.noprice{flex-shrink:0!important;white-space:nowrap!important;background:rgba(20,184,174,.14);border:1px solid rgba(20,184,174,.45);border-radius:999px;padding:3px 11px}
+.rowflex>:first-child{flex:1;min-width:0}
+.search-shell{display:flex;align-items:stretch;gap:6px;border:1.5px solid var(--brand,var(--teal));border-radius:14px;padding:4px;background:var(--input)}
+.search-shell input{flex:1;min-width:0;border:0!important;outline:none;text-overflow:ellipsis;background:transparent!important}
+.search-shell .filterbtn,.search-shell .voicebtn,.search-shell .clearqbtn{border:0!important;background:transparent!important}
+.search-shell .searchwrap{display:flex;flex:1;min-width:0;align-items:stretch}
+.search-shell .searchwrap input{padding-inline-end:8px!important}
+.search-shell .cambtn{position:static!important;transform:none!important;flex:0 0 auto;width:42px;height:auto}
+.cos-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cos-row .actionbar{flex:1 1 100%}
+.cos-row .bname{word-break:normal;overflow-wrap:break-word}
+.cos-row .cos-thumb{width:78px;height:78px;flex:0 0 78px;object-fit:cover;border-radius:12px}
+.cos-row .cos-main{flex:1;min-width:0}
+.wbox{padding:8px 10px!important;font-size:calc(12.5px * var(--pa-fs,1))!important;line-height:1.55!important}
+bdi{unicode-bidi:isolate}
+.pa-ar{direction:rtl!important;text-align:right!important;unicode-bidi:isolate}
+html[dir=ltr] .wbox,html[dir=ltr] .secttl,html[dir=ltr] .count{text-align:left}
+
+
+/* ===== former inline style block 7 ===== */
+
+/* UI 2026-12-26 real: sticky header, half-screen categories, voice/clear, cards, settings-end, support, back-top */
+header{position:sticky!important;top:0;z-index:40}
+.drawer{width:min(340px,50vw)!important}
+@media(max-width:520px){.drawer{width:50vw!important;min-width:210px}}
+#paSettingsDrawer{width:min(340px,86vw)!important}
+.catlist{display:flex;flex-direction:column;gap:7px;margin:6px 0 4px}
+.catbtn{width:100%;text-align:right;border:1.5px solid var(--teal);background:var(--chip);color:var(--teal-dark);border-radius:12px;padding:12px 13px;font:inherit;font-size:calc(15px * var(--pa-fs,1));font-weight:800;cursor:pointer}
+.catbtn.active{background:var(--teal);color:#03211f}
+.voicebtn,.clearqbtn{flex:0 0 auto;width:46px;border:2px solid var(--teal);background:var(--input);color:var(--teal-dark);border-radius:12px;font-size:calc(20px * var(--pa-fs,1));line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.clearqbtn{display:none;font-weight:900;color:#e0655a}
+.clearqbtn.show{display:flex}
+.card{padding:15px 16px!important;margin:11px 0!important;border-radius:16px!important;line-height:1.55}
+.card .bname{font-size:calc(17px * var(--pa-fs,1))!important}
+.card .gname{margin-top:4px!important}
+.card .meta{margin-top:5px!important;line-height:1.65!important}
+.card .price,.card .cprice{background:var(--chip);border:1px solid var(--teal);border-radius:999px;padding:3px 11px;white-space:nowrap}
+#paTopBtn{position:fixed;bottom:76px;inset-inline-end:12px;z-index:82;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--hdr1),var(--hdr2));border:5px solid var(--teal);padding:0;cursor:pointer;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35);align-items:center;justify-content:center}
+#paTopBtn svg{width:40px;height:40px;display:block;margin:auto}
+#paTopBtn.show{display:flex}
+.supportbtn{width:100%;border:0;background:var(--teal);color:#03211f;border-radius:12px;padding:13px;font:inherit;font-size:calc(15px * var(--pa-fs,1));font-weight:900;cursor:pointer}
+/* v3.6.4: all settings controls like the support button, except country */
+#paSettingsDrawer .btnrow .seg button{background:var(--teal);color:#03211f;border:0;border-radius:12px;padding:13px;font-weight:900}
+#paSettingsDrawer .btnrow .seg button.active{box-shadow:inset 0 0 0 3px #03211f}
+#paSettingsDrawer .btnrow .seg button.active::after{content:' \2713'}
+#paSettingsDrawer .btnrow .fontbtn{background:var(--teal);color:#03211f;border:0;border-radius:12px;width:52px;height:48px;font-weight:900}
+#paSettingsDrawer .btnrow .fontslider{accent-color:var(--teal)}
+#paSettingsDrawer .switchrow.btnrow{background:var(--teal);border:0;border-radius:12px;padding:13px 14px;cursor:pointer}
+#paSettingsDrawer .switchrow.btnrow .secttl{color:#03211f;font-size:calc(15px * var(--pa-fs,1));font-weight:900}
+#paSettingsDrawer .switchrow.btnrow .switch .track{background:rgba(3,33,31,.35)}
+#paSettingsDrawer .switchrow.btnrow .switch input:checked + .track{background:#03211f}
+#paSettingsDrawer .btnrow .verval{background:var(--teal);color:#03211f;border-radius:12px;padding:13px;text-align:center;font-weight:900}
+
+
+/* ===== former inline style block 8 ===== */
+
+/* 2026-12-26 Mohamed: lists bleed to screen edge, rest scrolls; no clipped margin */
+header nav.tabs,header .formchips{margin-left:-16px!important;margin-right:-16px!important;padding-left:0!important;padding-right:0!important}
+header nav.tabs button:first-child,header .formchips .fchip:first-child{margin-inline-start:0}
+.drawer .catlist{margin-left:-14px!important;margin-right:-14px!important;gap:0!important}
+.drawer .catbtn{border-radius:0!important;border-left:0!important;border-right:0!important;border-top:0!important;padding:14px 16px!important}
+.drawer .chips{margin-left:-14px!important;margin-right:-14px!important;padding:0 14px}
+
+
+/* ===== former inline style block 9 ===== */
+
+/* 2026-12-26 Mohamed: while scrolling down, only the search header + dhikr stay */
+header.pa-compact{padding-top:8px!important;padding-bottom:8px!important}
+header.pa-compact .brand,header.pa-compact nav.tabs,header.pa-compact .formchips{display:none!important}
+header.pa-compact .dhikr{margin-top:0!important;padding-top:0!important;border-top:0!important;margin-bottom:6px}
+
+/* ===== Merge stage 2 (2026-12-30): settings = full page, softer top arrow ===== */
+#paSettingsDrawer{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100dvh;background:var(--bg)!important;z-index:65;transform:translateY(102%)!important;visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;overflow:auto;padding:18px 16px calc(34px + env(safe-area-inset-bottom));box-shadow:none}
+#paSettingsDrawer.open{transform:translateY(0)!important;visibility:visible;transition:transform .25s ease}
+#paSettingsDrawer .settingsbox{max-width:720px;margin:0 auto!important}
+#paSettingsDrawer .dhead{position:sticky;top:-18px;background:var(--bg);padding:14px 0 10px;z-index:2}
+#paTopBtn{bottom:calc(76px + env(safe-area-inset-bottom));inset-inline-end:14px;width:44px;height:44px;background:var(--card);border:1.5px solid var(--teal);color:var(--teal-dark);opacity:.94;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+#paTopBtn svg{width:20px;height:20px}
+body:has(#paSettingsDrawer.open) #paTopBtn{display:none!important}
+
+/* Merge stage 3 (2026-12-30, Mohamed): settings gear in the title bar,
+   opposite the logo/name (.brand is direction:ltr, so margin-left:auto
+   pushes it to the far end); removed from the tabs row. Still opens the
+   full-page settings. */
+.brand .pa-settings-gear{margin-left:auto;flex:0 0 auto;width:44px;height:44px;min-width:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);background:rgba(255,255,255,.18);color:#fff;font-size:calc(22px * var(--pa-fs,1));line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.brand .pa-settings-gear:active{transform:scale(.96)}
+@media (max-width:400px){.brand .pa-settings-gear{width:40px;height:40px;min-width:40px}}
+
+/* Pregnancy suggestions layout (Mohamed screenshot 2026-12-30): the shared
+   .pickres inner-scroll cap (260px) hid most suggestions inside a small
+   box over a blank half-screen, its inner scroll clipped the first card,
+   and the generic .card padding made each suggestion oversized. Pregnancy
+   suggestions flow with the page instead, compact and fully visible. */
+#pglist .paPregSug{max-height:none;overflow:visible}
+#pglist .paPregSug .card{padding:10px 13px!important;margin:6px 0!important;border-radius:12px!important;line-height:1.35}
+#pglist .paPregSug .card .gname{margin-top:0!important}
+#pglist .paPregSug .card .meta{margin-top:2px!important;line-height:1.4!important}
+
+/* Settings segmented choices (Mohamed 2026-12-30): language and theme use
+   exactly the country (Egypt/Saudi) style — selected filled teal,
+   unselected input-white with a teal border, no thick black inset frame
+   and no check mark. Overrides the older .btnrow all-teal rule above;
+   font/notification/version rows keep their existing style. */
+#paSettingsDrawer #paLangAr,#paSettingsDrawer #paLangEn,
+#paSettingsDrawer #paThemeDay,#paSettingsDrawer #paThemeDark{
+  background:var(--input);color:var(--teal-dark);
+  border:1.5px solid var(--teal);border-radius:10px;
+  padding:9px;font-weight:700;box-shadow:none}
+#paSettingsDrawer #paLangAr.active,#paSettingsDrawer #paLangEn.active,
+#paSettingsDrawer #paThemeDay.active,#paSettingsDrawer #paThemeDark.active{
+  background:var(--teal);color:#03211f;box-shadow:none}
+#paSettingsDrawer #paLangAr.active::after,#paSettingsDrawer #paLangEn.active::after,
+#paSettingsDrawer #paThemeDay.active::after,#paSettingsDrawer #paThemeDark.active::after{content:none}

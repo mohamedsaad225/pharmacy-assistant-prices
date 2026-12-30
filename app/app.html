@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-pa-css-country="sa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy Assistant</title>
+<script src="config-sa.js"></script>
+<script src="config-eg.js"></script>
+<script src="app.js"></script>
+
+
+<link rel="stylesheet" href="styles.css">
+
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d948c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="icon.png" alt="" role="button" aria-label="حول التطبيق" style="cursor:pointer" onclick="showTab('about')" title="حول التطبيق">
+    <div>
+      <h1 dir="ltr">Pharmacy Assistant</h1>
+    </div>
+    <button type="button" id="paSettingsGear" class="pa-settings-gear" onclick="paOpenSettings()" aria-label="الإعدادات" title="الإعدادات">⚙️</button>
+  </div>
+  <nav class="tabs">
+    <button id="tabDrugs" class="active" onclick="showTab('drugs')">💊 الأدوية</button>
+    <button id="tabDose" onclick="showTab('dose')">🧮 الجرعات</button>
+    <button id="tabInter" onclick="showTab('inter')">🔁 التداخلات</button>
+    <button id="tabPreg" onclick="showTab('preg')">🤰 الحمل والرضاعة</button>
+    <button id="tabCos" onclick="showTab('cos')">💄 التجميل</button>
+  </nav>
+  <div class="dhikr" id="dhikrLine" dir="rtl" lang="ar">اللهم صلِّ وسلِّم على نبينا محمد ﷺ</div>
+  <div class="hsearch" id="hSearchDrugs">
+      <div class="searchrow search-shell">
+        <button class="filterbtn" id="filterBtn" onclick="openDrawer('drug')" aria-label="تصفية وتصفح" title="تصفية وتصفح">☰</button>
+        <input id="q" type="search" placeholder="ابحث باسم الدواء أو المادة الفعالة… (عربي أو إنجليزي)" oninput="onSearch()">
+        <button type="button" class="voicebtn" aria-label="بحث صوتي" title="بحث صوتي" onclick="paVoice('q')">🎤</button><button type="button" class="clearqbtn" id="qClear" aria-label="مسح البحث" title="مسح البحث" onclick="paClearQ('q')">✕</button>
+      </div>
+      <div class="fstate hidden" id="filterState"></div>
+      <div class="formchips" id="formChips" role="group" aria-label="تصفية بالشكل الدوائي">
+        <button class="fchip active" data-form="" onclick="paSetForm('',this)">الكل</button>
+        <button class="fchip" data-form="tab" onclick="paSetForm('tab',this)">أقراص</button>
+        <button class="fchip" data-form="cap" onclick="paSetForm('cap',this)">كبسولات</button>
+        <button class="fchip" data-form="syr" onclick="paSetForm('syr',this)">شراب ومعلق</button>
+        <button class="fchip" data-form="inj" onclick="paSetForm('inj',this)">حقن ومحاليل</button>
+        <button class="fchip" data-form="top" onclick="paSetForm('top',this)">كريم ومرهم</button>
+        <button class="fchip" data-form="drop" onclick="paSetForm('drop',this)">قطرات</button>
+        <button class="fchip" data-form="spray" onclick="paSetForm('spray',this)">بخاخ واستنشاق</button>
+        <button class="fchip" data-form="supp" onclick="paSetForm('supp',this)">لبوس</button>
+      </div>
+  </div>
+  <div class="hsearch hidden" id="hSearchCos">
+      <div class="searchrow search-shell">
+        <button class="filterbtn" id="cosFilterBtn" onclick="openDrawer('cos')" aria-label="تصفية حسب البراند" title="تصفية حسب البراند">☰</button>
+        <input id="cq" type="search" placeholder="ابحث في التجميل: براند أو منتج أو مادة فعالة…" oninput="paDeb('cos',function(){renderCos();})">
+        <button type="button" class="voicebtn" aria-label="بحث صوتي" title="بحث صوتي" onclick="paVoice('cq')">🎤</button><button type="button" class="clearqbtn" id="cqClear" aria-label="مسح البحث" title="مسح البحث" onclick="paClearQ('cq')">✕</button>
+      </div>
+      <div class="fstate hidden" id="cosFilterState"></div>
+  </div>
+</header>
+
+<main>
+  <!-- DRUGS -->
+  <section id="viewDrugs">
+    <div class="wbox">ℹ️ مرجع استرشادي سريع: الأسعار المعروضة مرجعية وغير معتمدة رسميًا وقد تتغير — النشرة الداخلية والطبيب أو الصيدلي المختص هم الأساس دائمًا.</div>
+    <div class="searchbox" style="position:static">
+    </div>
+    <div class="count" id="dcount"></div>
+    <div id="dlist"><div class="loading" data-pa-config-text="drugsLoading"></div></div>
+    <button class="more hidden" id="dmore" onclick="renderDrugs(true)">عرض المزيد</button>
+  </section>
+
+  <!-- DOSING -->
+  <section id="viewDose" class="hidden">
+    <div class="searchbox" style="position:static">
+      <input id="bq" type="search" data-pa-config-placeholder="brandPlaceholder" placeholder="" oninput="paDeb('brand',function(){renderBrandPick();})">
+      <div class="hint"><span data-pa-config-text="brandHint"></span></div>
+    </div>
+    <div id="brandpick"></div>
+    <div id="dosecalc"></div>
+    <div class="searchbox">
+      <input id="dq" type="search" placeholder="ابحث عن مادة فعالة… (paracetamol، amoxicillin)" oninput="paDeb('dose',function(){renderDoseList();})">
+      <div class="hint">أو اختر المادة الفعالة مباشرة لحساب جرعة الأطفال بالعمر (يُقدَّر الوزن من العمر تلقائيًا بمعادلات APLS إذا لم تعرف الوزن الفعلي)، أو لعرض جرعة البالغ المرجعية وحدّها الأقصى. ⭐ النجمة (*) تنفع هنا كمان — مثال: amox* أو *cillin.</div>
+    </div>
+    <div class="count" id="dcount2"></div>
+    <div id="doselist"><div class="loading">جارٍ التحميل…</div></div>
+    <button class="more hidden" id="dmore2" onclick="renderDoseList(true)">عرض المزيد</button>
+  </section>
+
+  <!-- INTERACTIONS -->
+  <section id="viewInter" class="hidden" style="padding-bottom:110px">
+    <div class="secttl">المادة الفعالة الأولى:</div>
+    <div class="searchbox" style="position:static">
+      <input id="iq1" type="search" placeholder="ابحث باسم المادة الفعالة… (warfarin، ibuprofen)" oninput="paDeb('iq1',function(){renderPick(1);})">
+      <div class="hint"><span data-pa-config-text="interHint"></span></div>
+    </div>
+    <div id="ipick1"></div>
+    <div class="secttl">المادة الفعالة الثانية:</div>
+    <div class="searchbox" style="position:static">
+      <input id="iq2" type="search" placeholder="ابحث باسم المادة الفعالة… (warfarin، ibuprofen)" oninput="paDeb('iq2',function(){renderPick(2);})">
+    </div>
+    <div id="ipick2"></div>
+    <div id="iresult" style="margin-top:14px"></div>
+    <div class="secttl" style="margin-top:22px">🍽️ تداخل الدواء مع الأكل:</div>
+    <div class="searchbox" style="position:static">
+      <input id="fq" type="search" placeholder="ابحث بمادة فعالة أو أكل… (warfarin، جريب فروت، ألبان)" oninput="paDeb('fq',function(){renderFood();})">
+      <div class="hint">قواعد موثقة لأشهر تداخلات الدواء مع الأكل والمشروبات. عدم ظهور قاعدة لا يعني أن الجمع آمن — راجع نشرة المنتج.</div>
+    </div>
+    <div class="count" id="fcount"></div>
+    <div id="fresult"></div>
+  </section>
+
+
+  <!-- PREGNANCY & BREASTFEEDING (v3.0) -->
+  <section id="viewPreg" class="hidden">
+    <div class="searchbox" style="position:static">
+      <input id="pq" type="search" placeholder="ابحث باسم البراند أو المادة الفعالة… (بانادول، paracetamol)" oninput="paDeb('preg',function(){renderPregSuggest();})" onkeydown="paPregEnter(event)">
+      <div class="hint">اكتب اسم البراند التجاري أو المادة الفعالة (عربي أو إنجليزي) واختر من الاقتراحات اللي هتظهر تحت، وستظهر بطاقة لكل مادة فعالة: 🤰 حكم الحمل و🤱 حكم الرضاعة. ⭐ النجمة (*) تنفع مكان الجزء اللي مش فاكره من الاسم.</div>
+    </div>
+    <div class="count" id="pcount"></div>
+    <div id="pglist"><div class="loading">اكتب اسم دواء أو مادة فعالة للبحث</div></div>
+  </section>
+  <!-- COSMETICS -->
+  <section id="viewCos" class="hidden">
+    <div class="wbox">ℹ️ مرجع استرشادي سريع: الأسعار المعروضة مرجعية وغير معتمدة رسميًا وقد تتغير — النشرة الداخلية والطبيب أو الصيدلي المختص هم الأساس دائمًا.</div>
+    <div class="searchbox" style="position:static">
+      <div class="hint"><span data-pa-config-text="cosHint"></span></div>
+    </div>
+    <div class="count" id="ccount"></div>
+    <div id="clist"><div class="loading">جارٍ التحميل…</div></div>
+    <button class="more hidden" id="cmore" onclick="renderCos(true)">عرض المزيد</button>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="viewAbout" class="hidden">
+    
+    
+        <div class="about" id="paAboutBox"></div>
+  </section>
+</main>
+
+
+<!-- FILTER DRAWERS -->
+<div class="scrim" id="scrim" onclick="closeDrawers()"></div>
+<aside class="drawer" id="drugDrawer">
+  <div class="dhead"><span>🔎 تصفية وتصفح الأدوية</span><button class="x" onclick="closeDrawers()">✕</button></div>
+  <button class="clearbtn" onclick="clearDrugFilters()">↺ عرض الكل — مسح التصفية</button>
+  <div class="secttl">🗂️ التصنيفات:</div>
+  <div class="catlist">
+    <button class="catbtn active" onclick="paSetCat('',this)">📋 الكل</button>
+    <button class="catbtn" onclick="paSetCat('acid',this)">🔥 حموضة</button>
+    <button class="catbtn" onclick="paSetCat('cold',this)">🤧 برد</button>
+    <button class="catbtn" onclick="paSetCat('allergy',this)">🌼 حساسية</button>
+    <button class="catbtn" onclick="paSetCat('pain',this)">💊 مسكنات</button>
+    <button class="catbtn" onclick="paSetCat('stomach',this)">🍽️ معدة</button>
+    <button class="catbtn" onclick="paSetCat('chest',this)">🫁 صدر</button>
+    <button class="catbtn" onclick="paSetCat('diabetes',this)">🩸 سكر</button>
+    <button class="catbtn" onclick="paSetCat('eyeear',this)">👁️ عين وأذن</button>
+  </div>
+
+  <div class="secttl">الحالة القانونية:</div>
+  <div class="chips" id="legalChipsDrawer">
+    <button class="chip active" data-legal="" onclick="selLegalDrawer(this)">الكل</button>
+    <button class="chip" data-legal="OTC" onclick="selLegalDrawer(this)">بدون وصفة (OTC)</button>
+    <button class="chip" data-legal="Prescription" onclick="selLegalDrawer(this)">بوصفة طبية</button>
+  </div>
+  <div class="secttl">تصفح حسب المجموعة العلاجية (ATC):</div>
+  <div class="chips" id="atcChips"></div>
+  <div class="secttl">تصفح حسب الحرف الأول من الاسم التجاري:</div>
+  <div class="chips" id="letterChips"></div>
+</aside>
+<aside class="drawer" id="cosDrawer">
+  <div class="dhead"><span>🔎 تصفية حسب البراند</span><button class="x" onclick="closeDrawers()">✕</button></div>
+  <button class="clearbtn" onclick="clearCosBrand()">↺ كل البراندات — مسح التصفية</button>
+  <div class="secttl">اختر البراند:</div>
+  <div class="chips" id="brandChips"></div>
+</aside>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>paApplyCountryConfig();</script>
+<!-- Merge stage 2: country logic blocks are kept verbatim (stage 3 extracts
+     shared app.js). Only the selected country's block is injected/executed;
+     the other stays inert text. -->
+<script type="text/pa-country" data-pa-country-block="SA">
+let DRUGS=[], BRIEFS={}, COS=[], DOSING={}, shown=[], shownN=0, curFilter={type:'all',val:''}, legalFilter='';
+let doseSel=null, dmode='kid', DOSEPRODS={}, doseEst=null, doseBrand=null, doseBrandConc=null;
+const PAGE=40;
+/* ===== v1.5: online price updates — v1.9: FULL data updates =====
+   PRICE_UPDATE_URL / DATA_UPDATE_URL: fixed raw-file URLs on Mohamed's dedicated
+   public GitHub repo "pharmacy-assistant-prices" (data files only; app source stays private).
+   prices.json format:  {"date":"YYYY-MM-DD","prices":{"<Registration Number>": <price SAR>, ...}}
+   updates.json format: {"date":"YYYY-MM-DD","products":[ <full registry records, same schema as
+     drugs_full.json> ],"interactions":[ {"a","b","sev","txt","act"} rules, same schema as
+     interactions.json ],"cosmetics":[ <cosmetic records, same schema as cosmetics.json> ]}
+   v2.4: the "cosmetics" section is optional — a file that omits a section leaves the
+   stored overlay for that section untouched, so a cosmetics-only update never wipes
+   previously downloaded products/interactions (and vice versa).
+   The bundled December 2026 SFDA snapshot remains the offline fallback. Each file has its own
+   independent date gate. A failed/missing/malformed fetch changes NOTHING: the price update
+   succeeds even if updates.json is absent, and a failed download never corrupts stored data. */
+const PRICE_UPDATE_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/prices.json';
+const DATA_UPDATE_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/updates.json';
+const BUNDLED_PRICE_DATE='2026-12-17';
+let PRICE_DATE=BUNDLED_PRICE_DATE, PRICE_OVR={};
+try{const _pu=JSON.parse(localStorage.getItem('sfda_price_update_v1')||'null');if(_pu&&paValidUpdDate(_pu.date)&&_pu.prices&&Object.keys(_pu.prices).length>=500&&paIsNewerDate(_pu.date,PRICE_DATE)){PRICE_DATE=_pu.date;PRICE_OVR=_pu.prices;}}catch(e){}
+let DATA_DATE=null, DATA_OVR={products:[],interactions:[],cosmetics:[],pregnancy:{}};
+try{const _du=JSON.parse(localStorage.getItem('sfda_data_update_v1')||'null');if(_du&&paValidUpdDate(_du.date)){DATA_DATE=String(_du.date);DATA_OVR={products:Array.isArray(_du.products)?_du.products:[],interactions:Array.isArray(_du.interactions)?_du.interactions:[],cosmetics:Array.isArray(_du.cosmetics)?_du.cosmetics:[],pregnancy:validPregMap(_du.pregnancy)||{}};}}catch(e){}
+/* v3.1.7: readable Arabic update dates + cache-busting so the GitHub raw CDN
+   never serves a stale data file after a publish. */
+function paIsEn(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){return false;}}
+function paCurSA(){return paIsEn()?'SAR':'ر.س';}function paCurEG(){return paIsEn()?'EGP':'ج.م';}function paCur(){return paCurSA();}function paLbl(ar,en){return paIsEn()?en:ar;}
+/* ===== aggressive-test fixes (2026-12-24) =====
+   PA_APP_VERSION/_CODE mirror AndroidManifest versionName/versionCode at
+   patch time (3.5.0/84) — whoever bumps the manifest must bump these too,
+   or expose the version via a JS bridge. The remote manifest.json (the
+   existing data-manifest on the prices repo) currently carries only file
+   dates/sizes; the app-update dialog reads app.version/app.versionCode
+   (or latestVersion/latestVersionCode) from that same manifest when the
+   publisher adds them, and stays silent otherwise/offline. */
+const PA_APP_VERSION='3.6.31',PA_APP_VERSION_CODE=125;
+/* Merge stage 3 batch 1: shared utilities live in app.js. */
+function ruleKeyOf(r){const a=String((r&&r.a)||''),b=String((r&&r.b)||'');return a<b?a+'\u0001'+b:b+'\u0001'+a;}
+function paVerCmp(a,b){
+  const pa=String(a).split(/[^0-9]+/).filter(Boolean).map(Number);
+  const pb=String(b).split(/[^0-9]+/).filter(Boolean).map(Number);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}
+  return 0;}
+let _paUpdShown=false,_paUpdForced=false;
+window.paCloseAppUpdate=function(){if(_paUpdForced)return;const o=document.getElementById('paAppUpd');if(o)o.remove();};
+window.paOpenPlayUpdate=function(){window.open('https://play.google.com/store/apps/details?id=com.saudidrugindex.app','_blank');};
+function paMaybeAppUpdate(man){
+  try{
+    if(_paUpdShown||!man||typeof man!=='object')return;
+    const app=(man.app&&typeof man.app==='object')?man.app:{};
+    const rv=app.version||app.versionName||man.latestVersion||man.appVersion||null;
+    const rc=parseInt(app.versionCode||man.latestVersionCode||man.appVersionCode||'',10);
+    const diff=(!isNaN(rc)&&rc>0)?(rc-PA_APP_VERSION_CODE):null;
+    let newer=false;
+    if(diff!==null)newer=diff>0;
+    else if(rv)newer=paVerCmp(rv,PA_APP_VERSION)>0;
+    /* Phase 2 item 1: forced ONLY by explicit valid minSupportedVersionCode
+       in manifest.json; absent/invalid = optional, however far behind. */
+    _paUpdForced=paForcedUpdate(man,PA_APP_VERSION_CODE);
+    if(!newer&&!_paUpdForced)return;
+    _paUpdShown=true;
+    const en=paIsEn();
+    const ov=document.createElement('div');ov.id='paAppUpd';ov.className='modal open';
+    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');if(_paUpdForced)ov.dataset.forced='1';
+    ov.innerHTML='<div class="sheet" style="max-width:480px;margin:auto;border-radius:16px">'
+      +'<h3 style="margin-top:0">'+(en?'⬆️ A new app version is available':'⬆️ فيه نسخة أحدث من التطبيق')+'</h3>'
+      +'<p>'+(en?('Version <b dir="ltr">'+esc(String(rv||rc||paMinSupportedVersionCode(man)))+'</b> is available on Google Play. You are on <b dir="ltr">'+PA_APP_VERSION+'</b>.')
+                :('النسخة <b dir="ltr">'+esc(String(rv||rc||paMinSupportedVersionCode(man)))+'</b> متاحة على Google Play، وانت على <b dir="ltr">'+PA_APP_VERSION+'</b>.'))+'</p>'
+      +(_paUpdForced?('<p>'+(en?'This update is required to continue using the app.':'التحديث ده إجباري عشان تكمل استخدام التطبيق.')+'</p>'):'')
+      +'<div style="display:flex;gap:10px;margin-top:14px">'
+      +'<button class="calcbtn" style="flex:1" onclick="paOpenPlayUpdate()">'+(en?'Update':'تحديث')+'</button>'
+      +(_paUpdForced?'':('<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseAppUpdate()">'+(en?'Later':'لاحقًا')+'</button>'))
+      +'</div></div>';
+    ov.addEventListener('click',function(e){if(e.target===ov&&!_paUpdForced)paCloseAppUpdate();});
+    document.body.appendChild(ov);
+  }catch(e){}}
+/* Rating prompt (Mohamed 2026-12-27): every 3 days on open, never on first
+   open; pressing Rate stops it forever, Later snoozes 3 days. */
+window.paCloseRate=function(){const o=document.getElementById('paRate');if(o)o.remove();};
+window.paDoRate=function(){try{localStorage.setItem('pa_rate_done','1');}catch(e){}paCloseRate();window.open('https://play.google.com/store/apps/details?id=com.saudidrugindex.app','_blank');};
+function paMaybeRate(){
+  try{
+    if(localStorage.getItem('pa_rate_done')==='1')return;
+    const now=Date.now(),DAY=864e5;
+    let first=parseInt(localStorage.getItem('pa_rate_first')||'',10);
+    if(!first||isNaN(first)){localStorage.setItem('pa_rate_first',String(now));return;}
+    if(now-first<3*DAY)return;
+    const last=parseInt(localStorage.getItem('pa_rate_last')||'0',10)||0;
+    if(now-last<3*DAY)return;
+    if(document.getElementById('paAppUpd')||document.getElementById('paRate'))return;
+    localStorage.setItem('pa_rate_last',String(now));
+    const en=paIsEn();
+    const ov=document.createElement('div');ov.id='paRate';ov.className='modal open';
+    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="sheet" style="max-width:480px;margin:auto;border-radius:16px;text-align:center">'
+      +'<div style="font-size:34px">⭐⭐⭐⭐⭐</div>'
+      +'<h3 style="margin:8px 0">'+(en?'Enjoying Pharmacy Assistant?':'عجبك مساعد الصيدلي؟')+'</h3>'
+      +'<p>'+(en?'Your rating on Google Play helps other pharmacists find the app. Thank you!':'تقييمك على Google Play بيساعد صيادلة تانيين يوصلوا للتطبيق. شكرًا ليك!')+'</p>'
+      +'<div style="display:flex;gap:10px;margin-top:14px">'
+      +'<button class="calcbtn" style="flex:1" onclick="paDoRate()">'+(en?'Rate the app':'قيّم التطبيق')+'</button>'
+      +'<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseRate()">'+(en?'Later':'لاحقًا')+'</button>'
+      +'</div></div>';
+    ov.addEventListener('click',function(e){if(e.target===ov)paCloseRate();});
+    document.body.appendChild(ov);
+  }catch(e){}}
+setTimeout(paMaybeRate,2500);
+/* Reset downloaded data overlays (both partitions) back to the bundled
+   snapshot. Favourites/history/language/theme/font/country are kept. */
+window.paResetLocalData=async function(){
+  const en=paIsEn();
+  if(!confirm(en?'Delete all downloaded data updates (Saudi + Egypt + barcodes) and return to the data bundled in the app? Favourites and history stay.'
+                 :'حذف كل تحديثات البيانات المنزلة (السعودية + مصر + الباركودات) والرجوع للبيانات المدمجة في التطبيق؟ المفضلة والتاريخ هيفضلوا زي ما هما.'))return;
+  try{
+    await Promise.all(['sfda_price_update_v1','sfda_data_update_v1','egypt_data_update_v1','egypt_cos_update_v1','egypt_preg_update_v1','pa_gtin_update_v1']
+      .map(function(k){return paBigDel(k);}));
+    try{localStorage.removeItem('pa_updates_date_v1');}catch(e){}
+    location.reload();
+  }catch(e){
+    alert(en?'Could not confirm deleting the downloaded data (storage unavailable) — nothing was reset. Try again.'
+            :'تعذّر تأكيد حذف البيانات المنزلة (التخزين غير متاح) — ما اتعملش إعادة تعيين. حاول تاني.');}};
+/* Manual update also refreshes the OTHER partition's stored data (validated,
+   store-only; applied when that partition opens).
+   Phase 2 item 1: manifest.json is checked FIRST and dates compared with
+   Date.parse; a big file is downloaded only when the manifest date is
+   actually newer than the stored (or bundled) date for that file. Every
+   write is awaited via paBigSet; a file counts as done only after its
+   IDB transaction confirms. Returns {codes,status,msg} with per-file
+   codes (1 updated, 0 up to date, -1 failed) — no silent swallowing. */
+async function paCrossUpdate(prog,man){
+  const en=paIsEn();const R='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/';
+  const stored=async function(k){const v=await paBigGet(k);return v?JSON.parse(v):null;};
+  let mf=null;
+  try{if(!man)man=await fetchManifest();
+      mf=(man&&man.files&&typeof man.files==='object')?man.files:null;}catch(e){mf=null;}
+  const manD=function(key){return mf?manDate(mf,key):null;};
+  const codes=[];
+  if(typeof EG_DATA_URL==='undefined'){
+    /* Saudi page -> refresh Egypt stores */
+    codes.push(...await (async function(){try{
+      const cur=await stored('egypt_data_update_v1');
+      const curDate=(cur&&cur.date)||'2026-12-25'; /* bundled Egypt date */
+      const md=manD('egypt');if(!md)return [-1];
+      if(!paIsNewerDate(md,curDate))return [0];
+      const d=await fetchJsonT(R+'egypt.json','أدوية مصر',prog);
+      if(!d||!paValidUpdDate(d.date))return [-1];
+      if(!paIsNewerDate(d.date,curDate))return [0];
+      const curN=(cur&&Array.isArray(cur.records))?cur.records.length:1290;
+      const clean=validEgRecords(d.records,curN);if(!clean)return [-1];
+      await paBigSet('egypt_data_update_v1',JSON.stringify({date:String(d.date),records:clean}));
+      const out=[1];
+      if(d.pregnancy!==undefined){const pm=validPregMap(d.pregnancy);
+        if(pm){try{await paBigSet('egypt_preg_update_v1',JSON.stringify({date:String(d.date),entries:pm}));out.push(1);}
+               catch(e){out.push(-1);}}}
+      return out;
+    }catch(e){return [-1];}})());
+    codes.push(await (async function(){try{
+      const cur=await stored('egypt_cos_update_v1');
+      const curDate=(cur&&cur.date)||'2026-12-25';
+      const md=manD('egyptCosmetics');if(!md)return -1;
+      if(!paIsNewerDate(md,curDate))return 0;
+      const d=await fetchJsonT(R+'egypt-cosmetics.json','تجميل مصر',prog);
+      if(!d||!paValidUpdDate(d.date))return -1;
+      if(!paIsNewerDate(d.date,curDate))return 0;
+      const curN=(cur&&Array.isArray(cur.products))?cur.products.length:476;
+      const clean=validEgCos(d.products,curN);if(!clean)return -1;
+      await paBigSet('egypt_cos_update_v1',JSON.stringify({date:String(d.date),products:clean}));
+      return 1;
+    }catch(e){return -1;}})());
+  }else{
+    /* Egypt page -> refresh Saudi stores */
+    codes.push(await (async function(){try{
+      const cur=await stored('sfda_price_update_v1');
+      const curDate=(cur&&cur.date)||'2026-12-17'; /* bundled Saudi price date */
+      const md=manD('prices');if(!md)return -1;
+      if(!paIsNewerDate(md,curDate))return 0;
+      const d=await fetchJsonT(R+'prices.json','الأسعار',prog);
+      if(!d||!paValidUpdDate(d.date)||!d.prices||typeof d.prices!=='object')return -1;
+      if(!paIsNewerDate(d.date,curDate))return 0;
+      const curN=(cur&&cur.prices)?Object.keys(cur.prices).length:0;
+      const clean={};Object.keys(d.prices).forEach(k=>{const v=parseFloat(d.prices[k]);if(!isNaN(v)&&v>0&&v<=1000000)clean[k]=v;});
+      if(Object.keys(clean).length<paMinCount(curN,500))return -1;
+      await paBigSet('sfda_price_update_v1',JSON.stringify({date:String(d.date),prices:clean}));
+      return 1;
+    }catch(e){return -1;}})());
+    codes.push(...await (async function(){try{
+      const cur=await stored('sfda_data_update_v1');
+      let curDate=(cur&&cur.date)||null;
+      if(!curDate){try{curDate=localStorage.getItem('pa_updates_date_v1');}catch(e){}}
+      const md=manD('updates');if(!md)return [-1];
+      if(curDate&&!paIsNewerDate(md,curDate))return [0];
+      const d=await fetchJsonT(R+'updates.json','بيانات السعودية',prog);
+      if(!d||!paValidUpdDate(d.date))return [-1];
+      if(curDate&&!paIsNewerDate(d.date,curDate))return [0];
+      const base=cur||{};
+      const mergeArr=function(oldL,newL,keyFn){const m={};(oldL||[]).forEach(x=>{m[keyFn(x)]=x;});
+        (newL||[]).forEach(x=>{m[keyFn(x)]=x;});return Object.keys(m).map(k=>m[k]);};
+      const prods=Array.isArray(d.products)?mergeArr((base.products||[]).filter(p=>p&&p['Registration Number']!=='OWNER-06939964032199'),d.products.filter(p=>p&&p['Registration Number']&&p['Registration Number']!=='OWNER-06939964032199'),p=>p['Registration Number']):(base.products||[]).filter(p=>p&&p['Registration Number']!=='OWNER-06939964032199');
+      const rules=Array.isArray(d.interactions)?mergeArr(base.interactions,d.interactions.filter(r=>r&&r.a&&r.b),r=>ruleKeyOf(r)):(base.interactions||[]);
+      const cosms=Array.isArray(d.cosmetics)?mergeArr(base.cosmetics,d.cosmetics.filter(c=>c&&c.brand&&c.name),c=>cosKeyOf(c)):(base.cosmetics||[]);
+      let preg=validPregMap(base.pregnancy)||{};
+      if(d.pregnancy!==undefined){const pm=validPregMap(d.pregnancy);if(pm)preg=Object.assign({},preg,pm);}
+      await paBigSet('sfda_data_update_v1',JSON.stringify({date:String(d.date),products:prods,interactions:rules,cosmetics:cosms,pregnancy:preg}));
+      try{localStorage.setItem('pa_updates_date_v1',String(d.date));}catch(e){}
+      const out=[1];
+      if(d.gtin!==undefined){
+        if(d.gtin&&typeof d.gtin==='object'&&window.paSetGtin){
+          try{await paSetGtin(d.gtin);out.push(1);}catch(e){out.push(-1);}}
+        else out.push(-1);}
+      return out;
+    }catch(e){return [-1];}})());
+  }
+  const status=paClassifyUpdate(codes);
+  const other=(typeof EG_DATA_URL==='undefined')
+    ?(en?'Egypt data':'بيانات مصر'):(en?'Saudi data':'بيانات السعودية');
+  const msg=status==='updated'?(en?' • '+other+' also refreshed.':' • واتحدّثت '+other+' كمان.')
+    :status==='uptodate'?(en?' • '+other+' already up to date.':' • و'+other+' محدثة بالفعل.')
+    :status==='partial'?(en?' • '+other+' only partially refreshed — part failed.':' • و'+other+' اتحدّثت جزئيًا — جزء فشل.')
+    :(en?' • '+other+' could not be refreshed.':' • وتعذّر تحديث '+other+'.');
+  return {codes:codes,status:status,msg:msg};}
+
+function fmtUpdDate(s){
+  if(!s)return '—';
+  const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if(!m)return '—';
+  const _en=(function(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){return false;}})();
+  const months=_en?['January','February','March','April','May','June','July','August','September','October','November','December']:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  let out=parseInt(m[3],10)+' '+months[parseInt(m[2],10)-1]+' '+m[1];
+  if(m[4]!==undefined){
+    let h=parseInt(m[4],10);const ap=h<12?(_en?'AM':'صباحًا'):(_en?'PM':'مساءً');h=h%12;if(h===0)h=12;
+    out+=(_en?', ':'، ')+h+':'+m[5]+' '+ap;}
+  return out;}
+
+function validEgRecords(recs,curN){let cap=40000;try{cap=PA_COUNT_CAPS.records;}catch(e){}if(!Array.isArray(recs)||!paCountOk(recs.length,cap))return null;const clean=recs.filter(r=>r&&typeof r==='object'&&r['Drug Name']&&r['Scientific Name']);return clean.length>=paMinCount(curN||1290,500)?clean:null;}
+function priceOf(r){if(!r)return null;const o=PRICE_OVR[r['Registration Number']];if(o!=null&&o!==''){const v=parseFloat(o);if(!isNaN(v)&&v>0)return v;}const p=parseFloat(r['Price (SAR)']);return (isNaN(p)||p<=0)?null:p;}
+function fmtP(x){return (Math.round(x*100)/100).toFixed(2);}
+function priceDateLbl(){var en=false;try{en=localStorage.getItem('pa_lang')==='en';}catch(e){}return PRICE_DATE===BUNDLED_PRICE_DATE?(en?'17 December 2026 (data bundled in the app)':'17 ديسمبر 2026 (البيانات المدمجة في التطبيق)'):fmtUpdDate(PRICE_DATE);}
+function refreshPriceLabels(){const t=priceDateLbl();const a=$('priceUpdLbl');if(a)a.textContent=t;const f=$('footPriceDate');if(f)f.textContent=t;}
+function refreshDataLabels(){const a=$('dataUpdLbl');if(a)a.textContent=DATA_DATE?fmtUpdDate(DATA_DATE):'—';}
+function ruleKeyOf(r){const a=String((r&&r.a)||''),b=String((r&&r.b)||'');return a<b?a+''+b:b+''+a;}
+/* v2.4: a cosmetic product is identified by brand+name+size. */
+/* Merge the stored data overlay on top of the bundled data: a product whose Registration
+   Number matches a bundled product REPLACES it; a new Registration Number is ADDED.
+   Interaction rules are appended, deduped by unordered ingredient pair. Cosmetics are
+   merged by brand+name+size: a match REPLACES (price corrections), a new key is APPENDED,
+   then the brand chips are rebuilt and the cosmetics tab re-rendered. Idempotent —
+   safe to call again after a newer overlay is downloaded in the same session. */
+function applyDataOverlay(){
+  if(!DATA_OVR)return;
+  const prods=Array.isArray(DATA_OVR.products)?DATA_OVR.products:[];
+  if(prods.length&&typeof DRUGS!=='undefined'){
+    const byReg={};
+    DRUGS.forEach((r,i)=>{const reg=r&&r['Registration Number'];if(reg&&byReg[reg]==null)byReg[reg]=i;});
+    prods.forEach(p=>{
+      if(!p||typeof p!=='object')return;
+      const reg=p['Registration Number'];if(!reg||reg==='OWNER-06939964032199')return; /* deleted test record: never re-add from old overlays */
+      const rec={};Object.keys(p).forEach(k=>{rec[k]=p[k];});
+      if(rec.photo){if(typeof PHOTOS!=='undefined'&&!PHOTOS[reg])PHOTOS[reg]=rec.photo;delete rec.photo;}
+      if(rec.Photo){if(typeof PHOTOS!=='undefined'&&!PHOTOS[reg])PHOTOS[reg]=rec.Photo;delete rec.Photo;}
+      rec._hay=norm((rec['Drug Name']||'')+' '+(rec['Scientific Name']||'')+' '+(rec['Manufacturing Company']||''));
+      if(byReg[reg]!=null)DRUGS[byReg[reg]]=rec;else{byReg[reg]=DRUGS.length;DRUGS.push(rec);}});}
+  const rules=Array.isArray(DATA_OVR.interactions)?DATA_OVR.interactions:[];
+  if(rules.length&&typeof INTER!=='undefined'&&INTER&&Array.isArray(INTER.rules)){
+    const byPair={};INTER.rules.forEach((r,i)=>{byPair[ruleKeyOf(r)]=i;});
+    rules.forEach(r=>{
+      if(!r||!r.a||!r.b)return;const k=ruleKeyOf(r);
+      const rec={a:r.a,b:r.b,sev:r.sev||'caution',txt:r.txt||'',act:r.act||''};
+      if(byPair[k]!=null)INTER.rules[byPair[k]]=rec; /* correction wins over bundled */
+      else{byPair[k]=INTER.rules.length;INTER.rules.push(rec);}});}
+  /* v2.4: cosmetics overlay — merge into COS keyed by brand+name+size (replace on
+     match so prices can be corrected, append new), then rebuild the brand chips
+     and re-render the cosmetics tab if it is on screen. */
+  const cosms=Array.isArray(DATA_OVR.cosmetics)?DATA_OVR.cosmetics:[];
+  if(cosms.length&&typeof COS!=='undefined'&&Array.isArray(COS)){
+    const byKey={};
+    COS.forEach((c,i)=>{if(c&&typeof c==='object'){const k=cosKeyOf(c);if(byKey[k]==null)byKey[k]=i;}});
+    let cosChanged=false;
+    cosms.forEach(c=>{
+      if(!c||typeof c!=='object'||!c.brand||!c.name)return;
+      const rec={};Object.keys(c).forEach(k=>{rec[k]=c[k];});
+      const k=cosKeyOf(rec);
+      if(byKey[k]!=null)COS[byKey[k]]=rec;else{byKey[k]=COS.length;COS.push(rec);}
+      cosChanged=true;});
+    if(cosChanged&&typeof buildBrandChips==='function'){
+      buildBrandChips();
+      window.__paCosDirty=true;var _vc=document.getElementById('viewCos');if(_vc&&!_vc.classList.contains('hidden')&&typeof renderCos==='function')renderCos();
+      if(typeof updateCosUI==='function')updateCosUI();}}
+  /* v3.0: pregnancy overlay — entries replace bundled ones per active ingredient. */
+  PREG_OVR=validPregMap(DATA_OVR.pregnancy)||{};
+  applyPreg();}
+/* Fetch updates.json only. Silent on ANY failure (404/malformed/offline): returns true
+   only when a strictly newer overlay was downloaded and stored. */
+/* Returns 1 = newer overlay applied, 2 = same-date overlay re-downloaded and
+   re-applied (manual force refresh), 0 = failure or server file older than stored.
+   force=true (manual button) always re-downloads and re-applies; the date gate
+   applies only to the silent auto-check at startup. */
+/* v3.1.8: update robustness — per-file timeout (25s stall / 120s hard abort),
+   streamed download with MB progress, one cache-bust token per update run,
+   parallel downloads, error + retry instead of an infinite spinner. */
+let _updBust=0,_updBusy=false;
+function bustUrl(u){if(!_updBust)_updBust=Date.now();return u+(u.indexOf('?')>=0?'&':'?')+'t='+_updBust;}
+function updTick(){return new Promise(r=>setTimeout(r,30));}
+
+/* Merge stage 3 batch 1: shared utilities live in app.js. */
+/* Section load failures are VISIBLE with retry (never silently swallowed). */
+window.__paSectionRetry={};
+function paSectionError(key,labelAr,labelEn,viewId){
+  try{
+    paClearSectionError(key);
+    const host=document.getElementById(viewId)||document.body;if(!host)return;
+    const en=(typeof paIsEn==='function')&&paIsEn();
+    const d=document.createElement('div');
+    d.id='paSecErr-'+key;d.setAttribute('role','alert');
+    d.style.cssText='margin:10px;padding:12px;border:1.5px solid #c62828;border-radius:12px;background:var(--card);color:var(--ink)';
+    d.innerHTML='<b>'+(en?'⚠️ Could not load ':'⚠️ تعذّر تحميل ')+esc(en?labelEn:labelAr)+'</b><br>'
+      +(en?'This section is incomplete right now — do not rely on it until it loads.':'القسم ده ناقص دلوقتي — ما تعتمدش عليه لحد ما يتحمّل.')
+      +' <button class="calcbtn" data-pa-retry="'+esc(key)+'">'+(en?'🔄 Retry':'🔄 إعادة المحاولة')+'</button>';
+    host.insertBefore(d,host.firstChild);
+  }catch(e){}}
+function paClearSectionError(key){const d=document.getElementById('paSecErr-'+key);if(d)d.remove();}
+document.addEventListener('click',function(e){
+  const b=e.target&&e.target.closest?e.target.closest('[data-pa-retry]'):null;if(!b)return;
+  const fn=window.__paSectionRetry[b.getAttribute('data-pa-retry')];
+  if(fn){b.disabled=true;Promise.resolve().then(fn).catch(function(){});}});
+async function fetchJsonT(url,label,onProg){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let stall=null,hard=null;
+  const arm=()=>{if(!ctrl)return;clearTimeout(stall);stall=setTimeout(()=>{try{ctrl.abort();}catch(e){}},25000);};
+  arm();if(ctrl)hard=setTimeout(()=>{try{ctrl.abort();}catch(e){}},120000);
+  try{
+    const res=await fetch(bustUrl(url),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+    if(!res||!res.ok)throw new Error('http '+(res?res.status:'?'));
+    let total=0;try{total=parseInt(res.headers.get('content-length')||'0',10)||0;}catch(e){}
+    if(res.body&&res.body.getReader&&typeof TextDecoder!=='undefined'){
+      const rd=res.body.getReader(),dec=new TextDecoder();let txt='',got=0;
+      for(;;){const part=await rd.read();if(part.done)break;arm();
+        got+=part.value.length;txt+=dec.decode(part.value,{stream:true});
+        if(onProg)onProg(label,got,total);}
+      txt+=dec.decode();return JSON.parse(txt);}
+    return await res.json();
+  }finally{clearTimeout(stall);clearTimeout(hard);}}
+function updProg(st){return function(label,got,total){if(!st)return;
+  const mb=x=>(x/1048576).toFixed(1);
+  if(paIsEn()){const L={'الأسعار':'prices','بيانات السعودية':'Saudi data','فحص التحديثات':'update check','أدوية مصر':'Egypt drugs','تجميل مصر':'Egypt cosmetics','الباركودات':'barcodes'};
+    st.textContent='⏳ Downloading '+(L[label]||label)+'… '+mb(got)+((total&&got<=total)?' of '+mb(total):'')+' MB';}
+  else st.textContent='⏳ جاري تنزيل '+label+'… '+mb(got)+((total&&got<=total)?' من '+mb(total):'')+' ميجا';};}
+const MANIFEST_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/manifest.json';
+async function fetchManifest(){
+  try{const m=await fetchJsonT(MANIFEST_URL,'فحص التحديثات',null);
+    if(m)paMaybeAppUpdate(m);
+    if(m&&m.files&&typeof m.files==='object'){window.__paManifestFiles=m.files;return m;}return null;}
+  catch(e){return null;}}
+function manDate(mf,key){return (mf&&mf[key]&&mf[key].date)?paValidUpdDate(mf[key].date):null;}
+
+async function checkDataUpdate(force,onProg){
+  try{
+    const data=await fetchJsonT(DATA_UPDATE_URL,'بيانات السعودية',onProg);
+    if(!data||!paValidUpdDate(data.date))return -1;
+    if((data.products!==undefined&&!Array.isArray(data.products))||
+       (data.interactions!==undefined&&!Array.isArray(data.interactions))||
+       (data.cosmetics!==undefined&&!Array.isArray(data.cosmetics))||
+       (data.pregnancy!==undefined&&(typeof data.pregnancy!=='object'||Array.isArray(data.pregnancy)))||
+       (data.gtin!==undefined&&(typeof data.gtin!=='object'||Array.isArray(data.gtin))))return -1;
+    if(!paCountOk((data.products||[]).length,PA_COUNT_CAPS.products)||
+       !paCountOk((data.interactions||[]).length,PA_COUNT_CAPS.interactions)||
+       !paCountOk((data.cosmetics||[]).length,PA_COUNT_CAPS.cosmetics)||
+       !paCountOk(Object.keys(data.pregnancy||{}).length,PA_COUNT_CAPS.pregnancy)||
+       !paCountOk(Object.keys(data.gtin||{}).length,PA_COUNT_CAPS.gtin))return -1;
+    const _newer=paIsNewerDate(data.date,DATA_DATE);
+    if(DATA_DATE&&paDateCmp(data.date,DATA_DATE)<0)return 0;
+    if(!_newer&&!force)return 0;
+    /* Merge over the stored overlay (new wins per key) so a small/partial
+       file can never wipe previously downloaded additions or corrections. */
+    const _merge=(oldL,newL,keyFn)=>{const m={};(oldL||[]).forEach(x=>{m[keyFn(x)]=x;});
+      (newL||[]).forEach(x=>{m[keyFn(x)]=x;});return Object.keys(m).map(k=>m[k]);};
+    const prods=data.products===undefined?(Array.isArray(DATA_OVR.products)?DATA_OVR.products:[])
+      :_merge(DATA_OVR.products,data.products.filter(p=>p&&typeof p==='object'&&p['Registration Number']),p=>p['Registration Number']);
+    const rules=data.interactions===undefined?(Array.isArray(DATA_OVR.interactions)?DATA_OVR.interactions:[])
+      :_merge(DATA_OVR.interactions,data.interactions.filter(r=>r&&typeof r==='object'&&r.a&&r.b),r=>ruleKeyOf(r));
+    let cosms=Array.isArray(DATA_OVR.cosmetics)?DATA_OVR.cosmetics:[];
+    if(Array.isArray(data.cosmetics)){
+      const clean=data.cosmetics.filter(c=>c&&typeof c==='object'&&c.brand&&c.name);
+      if(clean.length)cosms=_merge(cosms,clean,c=>cosKeyOf(c));}
+    let preg=validPregMap(DATA_OVR.pregnancy)||{};
+    if(data.pregnancy!==undefined){const pm=validPregMap(data.pregnancy);if(pm)preg=Object.assign({},preg,pm);}
+    /* Success only after the IDB write confirms; on failure nothing
+       in memory changes and the caller reports failure. */
+    await paBigSet('sfda_data_update_v1',JSON.stringify({date:String(data.date),products:prods,interactions:rules,cosmetics:cosms,pregnancy:preg}));
+    if(data.gtin!==undefined){
+      if(!window.paSetGtin)return -1;
+      await paSetGtin(data.gtin);}
+    DATA_DATE=String(data.date);DATA_OVR={products:prods,interactions:rules,cosmetics:cosms,pregnancy:preg,gtin:(data.gtin&&typeof data.gtin==='object')?data.gtin:DATA_OVR.gtin};
+    try{localStorage.setItem('pa_updates_date_v1',DATA_DATE);}catch(e){}
+    return _newer?1:2;
+  }catch(e){return -1;}}
+
+async function checkPriceUpdate(manual){
+  if(_updBusy)return false;
+  _updBusy=true;_updBust=Date.now();
+  const st=$('updStatus'),btn=$('updBtn');
+  let priceCode=0,dataCode=0;
+  try{
+    if(manual){
+      if(st)st.textContent=paIsEn()?'⏳ Checking for updates…':'⏳ جاري فحص التحديثات…';
+      if(btn){btn.disabled=true;btn.textContent=paIsEn()?'⏳ Updating…':'⏳ جاري التحديث…';}}
+    const prog=manual?updProg(st):null;
+    const man=await fetchManifest();const mf=man?man.files:null;
+    let _hasGtin=false;try{_hasGtin=!!localStorage.getItem('pa_gtin_update_v1');}catch(e){}
+    const _mp=manDate(mf,'prices'),_mu=manDate(mf,'updates');
+    const needPrices=!mf||!_mp||paIsNewerDate(_mp,PRICE_DATE);
+    const needData=!mf||!_mu||!DATA_DATE||paIsNewerDate(_mu,DATA_DATE)||!_hasGtin;
+    const priceP=!needPrices?Promise.resolve(manual?2:0):(async()=>{
+      try{
+        const data=await fetchJsonT(PRICE_UPDATE_URL,'الأسعار',prog);
+        if(!data||!paValidUpdDate(data.date)||!data.prices||typeof data.prices!=='object')throw new Error('format');
+        const cmp=paDateCmp(data.date,PRICE_DATE);
+        if(cmp>0||(manual&&cmp===0)){
+          const clean={};Object.keys(data.prices).forEach(k=>{const v=parseFloat(data.prices[k]);if(!isNaN(v)&&v>0&&v<=1000000)clean[k]=v;});
+          if(!paCountOk(Object.keys(clean).length,PA_COUNT_CAPS.prices)||Object.keys(clean).length<paMinCount(Object.keys(PRICE_OVR).length,500))throw new Error('too-small');
+          const merged=Object.assign({},PRICE_OVR,clean);
+          await paBigSet('sfda_price_update_v1',JSON.stringify({date:String(data.date),prices:merged}));
+          PRICE_OVR=merged;PRICE_DATE=String(data.date);
+          return cmp>0?1:2;}
+        return 0;
+      }catch(e){return -1;}})();
+    const dataP=!needData?Promise.resolve(manual?2:0):checkDataUpdate(!!manual,prog).catch(()=>-1);
+    const both=await Promise.all([priceP,dataP]);
+    priceCode=both[0];dataCode=both[1];
+    if(dataCode>0){
+      if(manual&&st)st.textContent=paIsEn()?'⏳ Applying data…':'⏳ جاري تطبيق البيانات…';
+      await updTick();
+      applyDataOverlay();buildAlt();buildDoseProds();buildIngList();
+      const ac=$('aboutCount');if(ac)ac.textContent=DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());}
+    if(priceCode>0||dataCode>0){refreshPriceLabels();refreshDataLabels();applyFilter();}
+    if(!manual)return priceCode===1||dataCode===1;
+    const cross=await paCrossUpdate(prog,man);
+    const status=paClassifyUpdate([priceCode,dataCode].concat(cross.codes));
+    if(btn)btn.textContent=(status==='partial'||status==='failed')?(paIsEn()?'🔄 Retry':'🔄 إعادة المحاولة'):(paIsEn()?'🔄 Update data & prices':'🔄 تحديث البيانات والأسعار');
+    if(st){
+      const counts=(paIsEn()?' • Drugs: ':' • الأدوية: ')+((typeof DRUGS!=='undefined'&&DRUGS.length)?DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})()):'—')+(paIsEn()?' • Cosmetics: ':' • التجميل: ')+((typeof COS!=='undefined'&&COS.length)?COS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})()):'—');
+      if(status==='updated')
+        st.textContent=(paIsEn()?'✅ Data updated — last update: ':'✅ اتحدّثت البيانات — آخر تحديث: ')+fmtUpdDate(DATA_DATE||PRICE_DATE)+counts;
+      else if(status==='uptodate')
+        st.textContent=(paIsEn()?'✅ Already up to date (':'✅ محدثة بالفعل (')+fmtUpdDate(DATA_DATE||PRICE_DATE)+')'+counts;
+      else if(status==='partial')
+        st.textContent=(paIsEn()?'⚠️ Update only partially succeeded — part was updated and part failed. Tap "Retry".':'⚠️ التحديث نجح جزئيًا — جزء اتحدّث وجزء فشل، دوس «إعادة المحاولة».')+counts;
+      else
+        st.textContent=paIsEn()?'⚠️ Update failed — saved data is unchanged. Tap "Retry".':'⚠️ فشل التحديث — البيانات المحفوظة زي ما هي، دوس «إعادة المحاولة».';
+      st.textContent+=cross.msg;}
+    return priceCode===1||dataCode===1;
+  }catch(e){
+    if(manual&&st)st.textContent=paIsEn()?'⚠️ An error occurred during the update — your saved data is unchanged. Tap "Retry".':'⚠️ حصل خطأ أثناء التحديث — البيانات المحفوظة زي ما هي، دوس «إعادة المحاولة».';
+    if(btn)btn.textContent=paIsEn()?'🔄 Retry':'🔄 إعادة المحاولة';
+    return false;
+  }finally{
+    _updBusy=false;
+    if(btn){btn.disabled=false;
+      if(btn.textContent.indexOf('جاري')>=0||btn.textContent.indexOf('Updating')>=0)btn.textContent=paIsEn()?'🔄 Update data & prices':'🔄 تحديث البيانات والأسعار';}}}
+
+const $=id=>document.getElementById(id);
+
+const FLBL={'Drug Name':'الاسم التجاري','Scientific Name':'المادة الفعالة (الاسم العلمي)','Strength':'التركيز','Strength Unit':'وحدة التركيز','Dosage Form':'الشكل الصيدلاني','Price (SAR)':'السعر المسجل (ر.س)','Package Type':'نوع العبوة','Package Size':'حجم العبوة','Volume / Size':'الحجم','Size Unit':'وحدة الحجم','Administration Route':'طريقة الإعطاء','Manufacturing Company':'الشركة المصنّعة','Country of Manufacture':'بلد التصنيع','Marketing Company / Saudi Agent':'الشركة المسوّقة / الوكيل السعودي','Company Name':'اسم الشركة','Company Country':'بلد الشركة','Additional Manufacturer':'مصنّع إضافي','Additional Manufacturer Country':'بلد المصنّع الإضافي','Registration Number':'رقم التسجيل','Registration Year':'سنة التسجيل','Drug Type':'نوع الدواء','Drug Domain':'المجال','Legal Status':'الحالة القانونية','Marketing Status':'حالة التسويق','Authorization Status':'حالة الترخيص','Product Control':'الرقابة','Distribution Area':'منطقة التوزيع','Storage Conditions':'ظروف التخزين (حسب التسجيل)','Shelf Life (months)':'مدة الصلاحية (شهر)','ATC Code 1':'كود ATC الرئيسي','ATC Code 2':'كود ATC الفرعي','GTIN':'الباركود (GTIN)','Barcode':'الباركود'};
+const ORDER=['Drug Name','Scientific Name','Strength','Strength Unit','Dosage Form','Price (SAR)','Package Type','Package Size','Volume / Size','Size Unit','Administration Route','Manufacturing Company','Country of Manufacture','Marketing Company / Saudi Agent','Legal Status','Drug Type','ATC Code 1','ATC Code 2','Registration Number','Registration Year','Marketing Status','Authorization Status','Product Control','Distribution Area','Storage Conditions','Shelf Life (months)','Company Name','Company Country','Additional Manufacturer','Additional Manufacturer Country','Drug Domain'];
+const ATCN={A:'الجهاز الهضمي والأيض',B:'الدم وتكوين الدم',C:'القلب والأوعية الدموية',D:'الأدوية الجلدية',G:'الجهاز البولي التناسلي',H:'الهرمونات الجهازية',J:'مضادات العدوى الجهازية',L:'مضادات الأورام والمناعة',M:'الجهاز العضلي الهيكلي',N:'الجهاز العصبي',P:'مضادات الطفيليات',R:'الجهاز التنفسي',S:'أعضاء الحواس (العين والأذن)',V:'متنوعات'};
+
+/* Merge stage 3 batch 1: shared utilities live in app.js. */
+
+
+function showTab(t){
+  closeDrawers();
+  ['drugs','dose','inter','preg','cos','about'].forEach(x=>{
+    $('view'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t);
+    var tb=$('tab'+x.charAt(0).toUpperCase()+x.slice(1));if(tb)tb.classList.toggle('active',x===t);});
+  var hd=$('hSearchDrugs'),hc=$('hSearchCos');
+  if(hd)hd.classList.toggle('hidden',t!=='drugs');
+  if(hc)hc.classList.toggle('hidden',t!=='cos');
+  var _v=$('view'+t.charAt(0).toUpperCase()+t.slice(1));if(_v){_v.classList.remove('view-enter');void _v.offsetWidth;_v.classList.add('view-enter');}window.scrollTo(0,0);if(t==='cos'&&window.__paCosDirty&&typeof renderCos==='function')renderCos();if(t==='dose'&&window.__paDoseDirty&&typeof renderDoseList==='function')renderDoseList();if(typeof renderFavRecent==='function')try{renderFavRecent();}catch(e){}}
+
+function packOf(r){const p=[];if(r['Package Type'])p.push(r['Package Type']);if(r['Package Size'])p.push('× '+r['Package Size']);if(r['Volume / Size'])p.push(r['Volume / Size']+(r['Size Unit']?' '+r['Size Unit']:''));return p.join(' · ');}
+
+
+
+function applyFilter(){
+  const q=norm($('q').value);
+  shown=DRUGS.filter(r=>{
+    if(!paFormMatch(r))return false;
+    if(!paCatMatch(r))return false;
+    if(legalFilter&&r['Legal Status']!==legalFilter)return false;
+    if(curFilter.type==='atc'&&(r['ATC Code 1']||'').charAt(0)!==curFilter.val)return false;
+    if(curFilter.type==='letter'){const c=(r['Drug Name']||'').charAt(0).toUpperCase();if(curFilter.val==='ع'){if(c>='A'&&c<='Z')return false;}else if(c!==curFilter.val)return false;}
+    if(q){const hay=r._hay;return qMatch(hay,q);}
+    return true;});
+  if(q)shown.sort((a,b)=>paScore(b._hay,q)-paScore(a._hay,q));
+  shownN=0;$('dlist').innerHTML='';renderDrugs(false);}
+
+function renderDrugs(more){
+  const slice=shown.slice(shownN,shownN+PAGE);shownN+=slice.length;
+  const html=slice.map(r=>{
+    const i=(r._i!=null&&DRUGS[r._i]===r)?r._i:(r._i=DRUGS.indexOf(r));
+    return `<div class="card" onclick="openDrug(${i})">
+      <div class="rowflex"><div class="bname">${bdi(r['Drug Name'])}</div><div class="price">${priceOf(r)!=null?fmtP(priceOf(r))+' '+paCurSA():''}</div></div>
+      <div class="gname">${bdi(r['Scientific Name'])}</div>
+      <div class="meta">${bdi(strengthOf(r))} • ${esc(r['Dosage Form']||'')} ${packOf(r)?'• '+bdi(packOf(r)):''}</div>
+      <div class="meta">${bdi(r['Manufacturing Company']||'')}${r['Country of Manufacture']?' — '+esc(r['Country of Manufacture']):''}</div>
+    </div>`;}).join('');
+  $('dlist').insertAdjacentHTML('beforeend',html||(shownN===0?'<div class="loading">لا توجد نتائج مطابقة</div>':''));
+  $('dcount').textContent=paLbl('النتائج: ','Results: ')+shown.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})())+(paIsEn()?' products':' منتجًا');
+  $('dmore').classList.toggle('hidden',shownN>=shown.length);}
+
+
+function setFilter(type,val,el){
+  curFilter={type,val};
+  document.querySelectorAll('#atcChips .chip,#letterChips .chip').forEach(c=>c.classList.remove('active'));
+  if(el)el.classList.add('active');applyFilter();updateFilterUI();closeDrawers();}
+
+function closeDrawers(){
+  $('scrim').classList.remove('open');
+  $('drugDrawer').classList.remove('open');
+  $('cosDrawer').classList.remove('open');
+  var sd=document.getElementById('paSettingsDrawer');if(sd)sd.classList.remove('open');
+  document.body.style.overflow='';}
+function selLegalDrawer(el){
+  document.querySelectorAll('#legalChipsDrawer .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  legalFilter=el.getAttribute('data-legal')||'';
+  applyFilter();updateFilterUI();closeDrawers();}
+function filterLabel(){
+  const parts=[];
+  if(legalFilter)parts.push(legalFilter==='OTC'?'بدون وصفة':'بوصفة طبية');
+  if(curFilter.type==='atc')parts.push('المجموعة العلاجية '+curFilter.val+' — '+(ATCN[curFilter.val]||''));
+  if(curFilter.type==='letter')parts.push(curFilter.val==='ع'?'أسماء تبدأ بحرف عربي':'أسماء تبدأ بحرف '+curFilter.val);
+  return parts.join(' • ');}
+function updateFilterUI(){
+  const on=!!legalFilter||curFilter.type!=='all';
+  $('filterBtn').classList.toggle('on',on);
+  const st=$('filterState');
+  st.classList.toggle('hidden',!on);
+  if(on)st.innerHTML='<span>🔎 التصفية الحالية: '+esc(filterLabel())+'</span><button onclick="clearDrugFilters()">✕ مسح التصفية</button>';}
+function clearDrugFilters(){window.paCatFilter='';document.querySelectorAll('.catbtn').forEach(function(b,i){b.classList.toggle('active',i===0);});
+  curFilter={type:'all',val:''};legalFilter='';
+  document.querySelectorAll('#legalChipsDrawer .chip').forEach(c=>c.classList.toggle('active',!(c.getAttribute('data-legal')||'')));
+  document.querySelectorAll('#atcChips .chip,#letterChips .chip').forEach(c=>c.classList.remove('active'));
+  const all=document.querySelector('#atcChips .chip');if(all)all.classList.add('active');
+  applyFilter();updateFilterUI();closeDrawers();}
+
+function openDrug(i){
+  const r=DRUGS[i];
+  let rows='';
+  ORDER.forEach(k=>{if(r[k])rows+=`<tr><td class="k">${FLBL[k]||k}</td><td>${k==='Price (SAR)'?'<b>'+(priceOf(r)!=null?fmtP(priceOf(r)):esc(r[k]))+' '+paCurSA()+'</b>':esc(k==='Strength Unit'?String(r[k]).trim().replace(/,+$/,''):r[k])}</td></tr>`;});
+  Object.keys(r).filter(k=>!ORDER.includes(k)&&!k.startsWith('_')).forEach(k=>{rows+=`<tr><td class="k">${FLBL[k]||k}</td><td>${esc(k==='Strength Unit'?String(r[k]).trim().replace(/,+$/,''):r[k])}</td></tr>`;});
+  // ingredient briefs
+  const comps=(r['Scientific Name']||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean);
+  let briefsHtml='';
+  comps.forEach(c=>{
+    const b=briefFor(c);if(!b)return;
+    if(typeof monoFor==='function'&&typeof MONO_IDX!=='undefined'&&MONO_IDX&&monoFor(c))return;
+    briefsHtml+=`<div class="brief" data-pa-brief="${esc(c.toUpperCase())}"><h3>${esc(c)}</h3>
+      <p><span class="lbl">ما هو؟</span> ${esc(b.u||'')}</p>
+      ${b.kids?`<p><span class="lbl">👶 الأطفال:</span> ${esc(b.kids)}</p>`:''}
+      ${b.tip?`<p><span class="lbl">💡 نصيحة صرف:</span> ${esc(b.tip)}</p>`:''}
+      ${b.preg?`<p><span class="lbl warn">🤰 الحمل:</span> ${esc(b.preg)}</p>`:''}
+      ${b.store?`<p><span class="lbl">🧊 التخزين:</span> ${esc(b.store)}</p>`:''}
+    </div>`;});
+  if(briefsHtml)briefsHtml=`<div class="secttl" style="margin-top:16px">ملخص سريع للمادة الفعالة (مرجع سريع — النشرة الداخلية للمنتج هي المرجع الأساسي):</div>`+briefsHtml;
+  // dosing info (combination key first, then per-component)
+  let doseHtml='';
+  const fullKey=(r['Scientific Name']||'').trim().toUpperCase();
+  if(DOSING[fullKey]){doseHtml=doseSummaryHtml(r['Scientific Name'],fullKey);}
+  else{const seen=new Set();comps.forEach(c=>{const k=doseKeyFor(c);if(k&&!seen.has(k)){seen.add(k);doseHtml+=doseSummaryHtml(c,k);}});}
+  if(doseHtml)doseHtml=`<div class="secttl" style="margin-top:16px">الجرعات المرجعية (مرجع سريع — النشرة الداخلية هي المرجع الأساسي):</div>`+doseHtml;
+  const _ph=PHOTOS[r['Registration Number']];const photoHtml=(_ph&&/^(https:\/\/|packs\/)/.test(_ph))?`<img class="packimg" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" src="${esc(_ph)}" alt=""><p class="note" style="margin-top:2px">صورة العبوة لأشهر المنتجات — قد يختلف شكل العبوة أو حجمها حسب الدفعة والسوق.</p>`:'';
+  $('sheet').innerHTML=`<button type="button" onclick="closeModal()" style="position:sticky;top:0;float:right;margin-inline-end:8px;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:8px 14px;font-size:calc(14px * var(--pa-fs,1));font-weight:800;cursor:pointer;z-index:2">رجوع للقائمة ←</button>
+    <h2>${bdi(r['Drug Name'])}</h2><div class="sub">${esc(r['Scientific Name']||'')}</div>
+    ${photoHtml}
+    <table class="fields">${rows}</table>${productInfoHtml(comps)}${briefsHtml}${doseHtml}${altHtml(i)}${interDetailHtml(r)}
+    <p class="note" style="margin-top:12px">البيانات من قاعدة الأدوية المسجلة لدى هيئة الغذاء والدواء السعودية (SFDA)، ديسمبر 2026. السعر المعروض مرجعي وغير معتمد رسميًا وقد يتغير — النشرة الداخلية والطبيب أو الصيدلي المختص هم الأساس.</p>`;
+  $('modal').classList.add('open');$('sheet').scrollTop=0;}
+
+
+
+/* Merge stage 3 batch 6: interactions/pregnancy/monographs live in app.js; altHtml stays per-country. */
+function altHtml(i){
+  const r=DRUGS[i];const group=(ALT[altKeyOf(r)]||[]).filter(j=>j!==i);
+  if(!group.length)return '';
+  const sorted=group.slice().sort((a,b)=>pvOf(DRUGS[a])-pvOf(DRUGS[b]));
+  const cheapest=sorted.find(j=>priceOf(DRUGS[j])!=null);
+  const forms={};sorted.forEach(j=>{const f=DRUGS[j]['Dosage Form']||'أخرى';(forms[f]=forms[f]||[]).push(j);});
+  const formList=Object.keys(forms).sort((a,b)=>Math.min(...forms[a].map(j=>pvOf(DRUGS[j])))-Math.min(...forms[b].map(j=>pvOf(DRUGS[j]))));
+  const CAP=40;let shownC=0,rowsHtml='';
+  formList.forEach(f=>{
+    if(shownC>=CAP)return;
+    rowsHtml+='<div class="secttl">'+esc(f)+':</div>';
+    forms[f].forEach(j=>{
+      if(shownC>=CAP)return;shownC++;
+      const a=DRUGS[j];
+      rowsHtml+='<div class="altrow" onclick="openDrug('+j+')"><div><div class="an">'+bdi(a['Drug Name'])+(j===cheapest?'<span class="cheap">'+paLbl('⭐ الأرخص رسميًا','⭐ Cheapest (official)')+'</span>':'')+'</div><div class="am">'+bdi(a['Manufacturing Company']||'')+' • '+esc(packOf(a)||'')+'</div></div><div class="price" style="font-size:calc(14px * var(--pa-fs,1))">'+(priceOf(a)!=null?fmtP(priceOf(a))+' '+paCurSA():'—')+'</div></div>';});});
+  let h='<div class="secttl" style="margin-top:16px">🔄 بدائل مسجلة بنفس المادة الفعالة والتركيز ('+group.length+') — مرتبة بالسعر المسجل تصاعديًا:</div>'+rowsHtml;
+  if(group.length>CAP)h+='<p class="note">يُعرض أول '+CAP+' بديلًا من أصل '+group.length+' — جميعها بنفس المادة الفعالة والتركيز.</p>';
+  return h;}
+/* Progressive loading (2026-12-30): drugs render first; every other
+   section loads in background / on first need, failures are VISIBLE. */
+async function paFetchLocalJson(file){
+  const r=await fetch(file);if(!r||!r.ok)throw new Error('http '+(r?r.status:'?'));
+  return r.json();}
+window.__paLoaders={
+  dose:async function(){
+    const [b,ds]=await Promise.all([paFetchLocalJson('briefs.json'),paFetchLocalJson('dosing.json')]);
+    if(!b||typeof b!=='object'||!ds||typeof ds!=='object'||!Object.keys(ds).length)throw new Error('dose-data');
+    BRIEFS=b;DOSING=ds;buildDoseProds();window.__paDoseDirty=true;
+    if(!$('viewDose').classList.contains('hidden'))renderDoseList();},
+  cos:async function(){
+    const c=await paFetchLocalJson('cosmetics.json');
+    if(!Array.isArray(c)||!c.length)throw new Error('cos-data');
+    COS=c;applyDataOverlay();buildBrandChips();window.__paCosDirty=true;
+    if(!$('viewCos').classList.contains('hidden'))renderCos();},
+  inter:async function(){
+    const d=await paFetchLocalJson('interactions.json');
+    if(!d||!Array.isArray(d.rules)||!d.rules.length)throw new Error('inter-data');
+    INTER=d;applyDataOverlay();buildIngList();try{renderFood();}catch(e){}},
+  photos:async function(){
+    const d=await paFetchLocalJson('photos.json');
+    if(!d||typeof d!=='object')throw new Error('photos-data');
+    PHOTOS=d;applyDataOverlay();applyFilter();},
+  preg:async function(){
+    const pj=await paFetchLocalJson('pregnancy.json');
+    const entries=validPregMap(pj&&pj.entries);
+    if(!entries||!Object.keys(entries).length)throw new Error('preg-data');
+    PREG_BASE=entries;
+    if(pj.aliases&&typeof pj.aliases==='object'){PREG_ALIAS={};Object.keys(pj.aliases).forEach(a=>{const v=pj.aliases[a];PREG_ALIAS[a]=Array.isArray(v)?v:[v];});}
+    applyPreg();}
+};
+window.__paLoaded={};
+window.paEnsureSection=function(key){
+  if(window.__paLoaded[key])return window.__paLoaded[key];
+  const meta={dose:['الجرعات','dosing','viewDose'],cos:['التجميل','cosmetics','viewCos'],
+    inter:['التداخلات','interactions','viewInter'],photos:['صور العبوات','pack photos','viewDrugs'],
+    preg:['الحمل والرضاعة','pregnancy & breastfeeding','viewPreg']}[key];
+  window.__paSectionRetry[key]=function(){window.__paLoaded[key]=null;return window.paEnsureSection(key);};
+  window.__paLoaded[key]=Promise.resolve().then(window.__paLoaders[key])
+    .then(function(){paClearSectionError(key);return true;})
+    .catch(function(){window.__paLoaded[key]=null;
+      if(meta)paSectionError(key,meta[0],meta[1],meta[2]);return false;});
+  return window.__paLoaded[key];};
+
+window.paRetryInit=function(){if(window.__paInitBusy)return;var dl=document.getElementById('dlist');if(dl)dl.innerHTML='<div class="loading">جارٍ تحميل بيانات الأدوية…</div>';init();};
+async function init(){
+  if(window.__paInitBusy)return;window.__paInitBusy=true;
+  try{await paInitInner();}finally{window.__paInitBusy=false;}}
+async function paInitInner(){
+  try{await window.paBigReady;
+    try{const _pu=JSON.parse(localStorage.getItem('sfda_price_update_v1')||'null');if(_pu&&paValidUpdDate(_pu.date)&&_pu.prices&&Object.keys(_pu.prices).length>=500&&paIsNewerDate(_pu.date,PRICE_DATE)){PRICE_DATE=_pu.date;PRICE_OVR=_pu.prices;}}catch(e){}
+    try{const _du=JSON.parse(localStorage.getItem('sfda_data_update_v1')||'null');if(_du&&paValidUpdDate(_du.date)){DATA_DATE=String(_du.date);DATA_OVR={products:Array.isArray(_du.products)?_du.products:[],interactions:Array.isArray(_du.interactions)?_du.interactions:[],cosmetics:Array.isArray(_du.cosmetics)?_du.cosmetics:[],pregnancy:validPregMap(_du.pregnancy)||{}};}}catch(e){}
+  }catch(e){}
+  try{
+    /* Drugs FIRST (~8.8MB): render before cosmetics/interactions/pregnancy. */
+    const d=await paFetchLocalJson('drugs_full.json');
+    if(!d||!Array.isArray(d.records)||!d.records.length)throw new Error('drugs-data');
+    DRUGS=d.records.filter(r=>r&&r['Registration Number']!=='OWNER-06939964032199');DRUGS.forEach(r=>{r._hay=norm((r['Drug Name']||'')+' '+(r['Scientific Name']||'')+' '+(r['Manufacturing Company']||''));});
+    applyDataOverlay();buildAlt();refreshPriceLabels();refreshDataLabels();
+    $('aboutCount').textContent=DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());
+    const atcs=[...new Set(DRUGS.map(r=>(r['ATC Code 1']||'').charAt(0)).filter(x=>ATCN[x]))].sort();
+    $('atcChips').innerHTML='<button class="chip active" onclick="setFilter(\'all\',\'\',this)">الكل</button>'+atcs.map(a=>`<button class="chip" onclick="setFilter('atc','${a}',this)">${a} — ${ATCN[a]}</button>`).join('');
+    const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    $('letterChips').innerHTML=letters.map(l=>`<button class="chip letter" onclick="setFilter('letter','${l}',this)">${l}</button>`).join('')+'<button class="chip" onclick="setFilter(\'letter\',\'ع\',this)">عربي</button>';
+    applyFilter();
+    /* Background sections; each failure shows its own banner + retry. */
+    Promise.allSettled(['dose','cos','inter','photos','preg'].map(k=>window.paEnsureSection(k)))
+      .then(function(){checkPriceUpdate(false);});
+  }catch(e){
+    $('dlist').innerHTML='<div class="loading" role="alert">⚠️ حدث خطأ أثناء تحميل بيانات الأدوية — ما تعتمدش على القائمة دي. <button class="calcbtn" onclick="paRetryInit()">🔄 إعادة المحاولة</button></div>';}
+}
+init();
+</script>
+<script type="text/pa-country" data-pa-country-block="EG">
+
+const $=id=>document.getElementById(id);
+let DRUGS=[], BRIEFS={}, COS=[], DOSING={}, shown=[], shownN=0, legalFilter='';
+let doseSel=null, dmode='kid', DOSEPRODS={}, doseEst=null, doseBrand=null, doseBrandConc=null;
+const PAGE=40;
+
+/* ===== v2.2: Egypt online data updates — mirrors the Saudi mechanism in sa.html =====
+   EG_DATA_URL / EG_COS_URL: fixed raw-file URLs on Mohamed's dedicated public GitHub
+   repo "pharmacy-assistant-prices" (data files only; app source stays private).
+   egypt.json format:          {"date":"YYYY-MM-DD","fields":[...],"records":[ <Egypt drug records, same schema as the bundled egypt.json> ]}
+   egypt-cosmetics.json format:{"date":"YYYY-MM-DD","products":[ <Egypt cosmetics records, same schema as the bundled egypt-cosmetics.json> ]}
+   Unlike the Saudi overlay, an Egypt update REPLACES the whole Egypt dataset — drugs
+   and cosmetics independently, each with its own date gate. The bundled dataset (or the
+   last successfully stored update) remains the fallback: a failed/missing/malformed
+   fetch changes NOTHING, and this mechanism never touches the Saudi partition. */
+const EG_DATA_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/egypt.json';
+const EG_COS_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/egypt-cosmetics.json';
+const BUNDLED_EG_DATE='2026-12-25';
+let EG_DATA_DATE=BUNDLED_EG_DATE, EG_STORED_RECORDS=null;
+try{const _eu=JSON.parse(localStorage.getItem('egypt_data_update_v1')||'null');const _clean=(_eu&&paValidUpdDate(_eu.date))?validEgRecords(_eu.records,1290):null;if(_clean&&paIsNewerDate(_eu.date,EG_DATA_DATE)){EG_DATA_DATE=String(_eu.date);EG_STORED_RECORDS=_clean;}}catch(e){}
+let EG_COS_DATE=BUNDLED_EG_DATE, EG_STORED_COS=null;
+try{const _ec=JSON.parse(localStorage.getItem('egypt_cos_update_v1')||'null');const _cleanC=(_ec&&paValidUpdDate(_ec.date))?validEgCos(_ec.products,476):null;if(_cleanC&&paIsNewerDate(_ec.date,EG_COS_DATE)){EG_COS_DATE=String(_ec.date);EG_STORED_COS=_cleanC;}}catch(e){}
+/* v3.0: stored pregnancy overlay for Egypt — rides inside egypt.json's "pregnancy"
+   section, kept under its own localStorage key and date gate (the egypt.json date). */
+let EG_PREG_DATE=null, EG_STORED_PREG=null;
+/* v3.1.7: readable Arabic update dates + cache-busting so the GitHub raw CDN
+   never serves a stale data file after a publish. */
+function paIsEn(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){return false;}}
+function paCurSA(){return paIsEn()?'SAR':'ر.س';}function paCurEG(){return paIsEn()?'EGP':'ج.م';}function paCur(){return paCurEG();}function paLbl(ar,en){return paIsEn()?en:ar;}
+/* ===== aggressive-test fixes (2026-12-24) =====
+   PA_APP_VERSION/_CODE mirror AndroidManifest versionName/versionCode at
+   patch time (3.5.0/84) — whoever bumps the manifest must bump these too,
+   or expose the version via a JS bridge. The remote manifest.json (the
+   existing data-manifest on the prices repo) currently carries only file
+   dates/sizes; the app-update dialog reads app.version/app.versionCode
+   (or latestVersion/latestVersionCode) from that same manifest when the
+   publisher adds them, and stays silent otherwise/offline. */
+const PA_APP_VERSION='3.6.31',PA_APP_VERSION_CODE=125;
+/* Merge stage 3 batch 1: shared utilities live in app.js. */
+function ruleKeyOf(r){const a=String((r&&r.a)||''),b=String((r&&r.b)||'');return a<b?a+'\u0001'+b:b+'\u0001'+a;}
+function paVerCmp(a,b){
+  const pa=String(a).split(/[^0-9]+/).filter(Boolean).map(Number);
+  const pb=String(b).split(/[^0-9]+/).filter(Boolean).map(Number);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}
+  return 0;}
+let _paUpdShown=false,_paUpdForced=false;
+window.paCloseAppUpdate=function(){if(_paUpdForced)return;const o=document.getElementById('paAppUpd');if(o)o.remove();};
+window.paOpenPlayUpdate=function(){window.open('https://play.google.com/store/apps/details?id=com.saudidrugindex.app','_blank');};
+function paMaybeAppUpdate(man){
+  try{
+    if(_paUpdShown||!man||typeof man!=='object')return;
+    const app=(man.app&&typeof man.app==='object')?man.app:{};
+    const rv=app.version||app.versionName||man.latestVersion||man.appVersion||null;
+    const rc=parseInt(app.versionCode||man.latestVersionCode||man.appVersionCode||'',10);
+    const diff=(!isNaN(rc)&&rc>0)?(rc-PA_APP_VERSION_CODE):null;
+    let newer=false;
+    if(diff!==null)newer=diff>0;
+    else if(rv)newer=paVerCmp(rv,PA_APP_VERSION)>0;
+    /* Phase 2 item 1: forced ONLY by explicit valid minSupportedVersionCode
+       in manifest.json; absent/invalid = optional, however far behind. */
+    _paUpdForced=paForcedUpdate(man,PA_APP_VERSION_CODE);
+    if(!newer&&!_paUpdForced)return;
+    _paUpdShown=true;
+    const en=paIsEn();
+    const ov=document.createElement('div');ov.id='paAppUpd';ov.className='modal open';
+    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');if(_paUpdForced)ov.dataset.forced='1';
+    ov.innerHTML='<div class="sheet" style="max-width:480px;margin:auto;border-radius:16px">'
+      +'<h3 style="margin-top:0">'+(en?'⬆️ A new app version is available':'⬆️ فيه نسخة أحدث من التطبيق')+'</h3>'
+      +'<p>'+(en?('Version <b dir="ltr">'+esc(String(rv||rc||paMinSupportedVersionCode(man)))+'</b> is available on Google Play. You are on <b dir="ltr">'+PA_APP_VERSION+'</b>.')
+                :('النسخة <b dir="ltr">'+esc(String(rv||rc||paMinSupportedVersionCode(man)))+'</b> متاحة على Google Play، وانت على <b dir="ltr">'+PA_APP_VERSION+'</b>.'))+'</p>'
+      +(_paUpdForced?('<p>'+(en?'This update is required to continue using the app.':'التحديث ده إجباري عشان تكمل استخدام التطبيق.')+'</p>'):'')
+      +'<div style="display:flex;gap:10px;margin-top:14px">'
+      +'<button class="calcbtn" style="flex:1" onclick="paOpenPlayUpdate()">'+(en?'Update':'تحديث')+'</button>'
+      +(_paUpdForced?'':('<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseAppUpdate()">'+(en?'Later':'لاحقًا')+'</button>'))
+      +'</div></div>';
+    ov.addEventListener('click',function(e){if(e.target===ov&&!_paUpdForced)paCloseAppUpdate();});
+    document.body.appendChild(ov);
+  }catch(e){}}
+/* Rating prompt (Mohamed 2026-12-27): every 3 days on open, never on first
+   open; pressing Rate stops it forever, Later snoozes 3 days. */
+window.paCloseRate=function(){const o=document.getElementById('paRate');if(o)o.remove();};
+window.paDoRate=function(){try{localStorage.setItem('pa_rate_done','1');}catch(e){}paCloseRate();window.open('https://play.google.com/store/apps/details?id=com.saudidrugindex.app','_blank');};
+function paMaybeRate(){
+  try{
+    if(localStorage.getItem('pa_rate_done')==='1')return;
+    const now=Date.now(),DAY=864e5;
+    let first=parseInt(localStorage.getItem('pa_rate_first')||'',10);
+    if(!first||isNaN(first)){localStorage.setItem('pa_rate_first',String(now));return;}
+    if(now-first<3*DAY)return;
+    const last=parseInt(localStorage.getItem('pa_rate_last')||'0',10)||0;
+    if(now-last<3*DAY)return;
+    if(document.getElementById('paAppUpd')||document.getElementById('paRate'))return;
+    localStorage.setItem('pa_rate_last',String(now));
+    const en=paIsEn();
+    const ov=document.createElement('div');ov.id='paRate';ov.className='modal open';
+    ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    ov.innerHTML='<div class="sheet" style="max-width:480px;margin:auto;border-radius:16px;text-align:center">'
+      +'<div style="font-size:34px">⭐⭐⭐⭐⭐</div>'
+      +'<h3 style="margin:8px 0">'+(en?'Enjoying Pharmacy Assistant?':'عجبك مساعد الصيدلي؟')+'</h3>'
+      +'<p>'+(en?'Your rating on Google Play helps other pharmacists find the app. Thank you!':'تقييمك على Google Play بيساعد صيادلة تانيين يوصلوا للتطبيق. شكرًا ليك!')+'</p>'
+      +'<div style="display:flex;gap:10px;margin-top:14px">'
+      +'<button class="calcbtn" style="flex:1" onclick="paDoRate()">'+(en?'Rate the app':'قيّم التطبيق')+'</button>'
+      +'<button class="calcbtn" style="flex:1;background:var(--input);color:var(--teal-dark);border:1.5px solid var(--teal)" onclick="paCloseRate()">'+(en?'Later':'لاحقًا')+'</button>'
+      +'</div></div>';
+    ov.addEventListener('click',function(e){if(e.target===ov)paCloseRate();});
+    document.body.appendChild(ov);
+  }catch(e){}}
+setTimeout(paMaybeRate,2500);
+/* Reset downloaded data overlays (both partitions) back to the bundled
+   snapshot. Favourites/history/language/theme/font/country are kept. */
+window.paResetLocalData=async function(){
+  const en=paIsEn();
+  if(!confirm(en?'Delete all downloaded data updates (Saudi + Egypt + barcodes) and return to the data bundled in the app? Favourites and history stay.'
+                 :'حذف كل تحديثات البيانات المنزلة (السعودية + مصر + الباركودات) والرجوع للبيانات المدمجة في التطبيق؟ المفضلة والتاريخ هيفضلوا زي ما هما.'))return;
+  try{
+    await Promise.all(['sfda_price_update_v1','sfda_data_update_v1','egypt_data_update_v1','egypt_cos_update_v1','egypt_preg_update_v1','pa_gtin_update_v1']
+      .map(function(k){return paBigDel(k);}));
+    try{localStorage.removeItem('pa_updates_date_v1');}catch(e){}
+    location.reload();
+  }catch(e){
+    alert(en?'Could not confirm deleting the downloaded data (storage unavailable) — nothing was reset. Try again.'
+            :'تعذّر تأكيد حذف البيانات المنزلة (التخزين غير متاح) — ما اتعملش إعادة تعيين. حاول تاني.');}};
+/* Manual update also refreshes the OTHER partition's stored data (validated,
+   store-only; applied when that partition opens).
+   Phase 2 item 1: manifest.json is checked FIRST and dates compared with
+   Date.parse; a big file is downloaded only when the manifest date is
+   actually newer than the stored (or bundled) date for that file. Every
+   write is awaited via paBigSet; a file counts as done only after its
+   IDB transaction confirms. Returns {codes,status,msg} with per-file
+   codes (1 updated, 0 up to date, -1 failed) — no silent swallowing. */
+async function paCrossUpdate(prog,man){
+  const en=paIsEn();const R='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/';
+  const stored=async function(k){const v=await paBigGet(k);return v?JSON.parse(v):null;};
+  let mf=null;
+  try{if(!man)man=await fetchManifest();
+      mf=(man&&man.files&&typeof man.files==='object')?man.files:null;}catch(e){mf=null;}
+  const manD=function(key){return mf?manDate(mf,key):null;};
+  const codes=[];
+  if(typeof EG_DATA_URL==='undefined'){
+    /* Saudi page -> refresh Egypt stores */
+    codes.push(...await (async function(){try{
+      const cur=await stored('egypt_data_update_v1');
+      const curDate=(cur&&cur.date)||'2026-12-25'; /* bundled Egypt date */
+      const md=manD('egypt');if(!md)return [-1];
+      if(!paIsNewerDate(md,curDate))return [0];
+      const d=await fetchJsonT(R+'egypt.json','أدوية مصر',prog);
+      if(!d||!paValidUpdDate(d.date))return [-1];
+      if(!paIsNewerDate(d.date,curDate))return [0];
+      const curN=(cur&&Array.isArray(cur.records))?cur.records.length:1290;
+      const clean=validEgRecords(d.records,curN);if(!clean)return [-1];
+      await paBigSet('egypt_data_update_v1',JSON.stringify({date:String(d.date),records:clean}));
+      const out=[1];
+      if(d.pregnancy!==undefined){const pm=validPregMap(d.pregnancy);
+        if(pm){try{await paBigSet('egypt_preg_update_v1',JSON.stringify({date:String(d.date),entries:pm}));out.push(1);}
+               catch(e){out.push(-1);}}}
+      return out;
+    }catch(e){return [-1];}})());
+    codes.push(await (async function(){try{
+      const cur=await stored('egypt_cos_update_v1');
+      const curDate=(cur&&cur.date)||'2026-12-25';
+      const md=manD('egyptCosmetics');if(!md)return -1;
+      if(!paIsNewerDate(md,curDate))return 0;
+      const d=await fetchJsonT(R+'egypt-cosmetics.json','تجميل مصر',prog);
+      if(!d||!paValidUpdDate(d.date))return -1;
+      if(!paIsNewerDate(d.date,curDate))return 0;
+      const curN=(cur&&Array.isArray(cur.products))?cur.products.length:476;
+      const clean=validEgCos(d.products,curN);if(!clean)return -1;
+      await paBigSet('egypt_cos_update_v1',JSON.stringify({date:String(d.date),products:clean}));
+      return 1;
+    }catch(e){return -1;}})());
+  }else{
+    /* Egypt page -> refresh Saudi stores */
+    codes.push(await (async function(){try{
+      const cur=await stored('sfda_price_update_v1');
+      const curDate=(cur&&cur.date)||'2026-12-17'; /* bundled Saudi price date */
+      const md=manD('prices');if(!md)return -1;
+      if(!paIsNewerDate(md,curDate))return 0;
+      const d=await fetchJsonT(R+'prices.json','الأسعار',prog);
+      if(!d||!paValidUpdDate(d.date)||!d.prices||typeof d.prices!=='object')return -1;
+      if(!paIsNewerDate(d.date,curDate))return 0;
+      const curN=(cur&&cur.prices)?Object.keys(cur.prices).length:0;
+      const clean={};Object.keys(d.prices).forEach(k=>{const v=parseFloat(d.prices[k]);if(!isNaN(v)&&v>0&&v<=1000000)clean[k]=v;});
+      if(Object.keys(clean).length<paMinCount(curN,500))return -1;
+      await paBigSet('sfda_price_update_v1',JSON.stringify({date:String(d.date),prices:clean}));
+      return 1;
+    }catch(e){return -1;}})());
+    codes.push(...await (async function(){try{
+      const cur=await stored('sfda_data_update_v1');
+      let curDate=(cur&&cur.date)||null;
+      if(!curDate){try{curDate=localStorage.getItem('pa_updates_date_v1');}catch(e){}}
+      const md=manD('updates');if(!md)return [-1];
+      if(curDate&&!paIsNewerDate(md,curDate))return [0];
+      const d=await fetchJsonT(R+'updates.json','بيانات السعودية',prog);
+      if(!d||!paValidUpdDate(d.date))return [-1];
+      if(curDate&&!paIsNewerDate(d.date,curDate))return [0];
+      const base=cur||{};
+      const mergeArr=function(oldL,newL,keyFn){const m={};(oldL||[]).forEach(x=>{m[keyFn(x)]=x;});
+        (newL||[]).forEach(x=>{m[keyFn(x)]=x;});return Object.keys(m).map(k=>m[k]);};
+      const prods=Array.isArray(d.products)?mergeArr(base.products,d.products.filter(p=>p&&p['Registration Number']),p=>p['Registration Number']):(base.products||[]);
+      const rules=Array.isArray(d.interactions)?mergeArr(base.interactions,d.interactions.filter(r=>r&&r.a&&r.b),r=>ruleKeyOf(r)):(base.interactions||[]);
+      const cosms=Array.isArray(d.cosmetics)?mergeArr(base.cosmetics,d.cosmetics.filter(c=>c&&c.brand&&c.name),c=>cosKeyOf(c)):(base.cosmetics||[]);
+      let preg=validPregMap(base.pregnancy)||{};
+      if(d.pregnancy!==undefined){const pm=validPregMap(d.pregnancy);if(pm)preg=Object.assign({},preg,pm);}
+      await paBigSet('sfda_data_update_v1',JSON.stringify({date:String(d.date),products:prods,interactions:rules,cosmetics:cosms,pregnancy:preg}));
+      try{localStorage.setItem('pa_updates_date_v1',String(d.date));}catch(e){}
+      const out=[1];
+      if(d.gtin!==undefined){
+        if(d.gtin&&typeof d.gtin==='object'&&window.paSetGtin){
+          try{await paSetGtin(d.gtin);out.push(1);}catch(e){out.push(-1);}}
+        else out.push(-1);}
+      return out;
+    }catch(e){return [-1];}})());
+  }
+  const status=paClassifyUpdate(codes);
+  const other=(typeof EG_DATA_URL==='undefined')
+    ?(en?'Egypt data':'بيانات مصر'):(en?'Saudi data':'بيانات السعودية');
+  const msg=status==='updated'?(en?' • '+other+' also refreshed.':' • واتحدّثت '+other+' كمان.')
+    :status==='uptodate'?(en?' • '+other+' already up to date.':' • و'+other+' محدثة بالفعل.')
+    :status==='partial'?(en?' • '+other+' only partially refreshed — part failed.':' • و'+other+' اتحدّثت جزئيًا — جزء فشل.')
+    :(en?' • '+other+' could not be refreshed.':' • وتعذّر تحديث '+other+'.');
+  return {codes:codes,status:status,msg:msg};}
+
+function fmtUpdDate(s){
+  if(!s)return '—';
+  const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if(!m)return '—';
+  const _en=(function(){try{return localStorage.getItem('pa_lang')==='en';}catch(e){return false;}})();
+  const months=_en?['January','February','March','April','May','June','July','August','September','October','November','December']:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  let out=parseInt(m[3],10)+' '+months[parseInt(m[2],10)-1]+' '+m[1];
+  if(m[4]!==undefined){
+    let h=parseInt(m[4],10);const ap=h<12?(_en?'AM':'صباحًا'):(_en?'PM':'مساءً');h=h%12;if(h===0)h=12;
+    out+=(_en?', ':'، ')+h+':'+m[5]+' '+ap;}
+  return out;}
+
+try{const _ep=JSON.parse(localStorage.getItem('egypt_preg_update_v1')||'null');if(_ep&&paValidUpdDate(_ep.date)&&validPregMap(_ep.entries)){EG_PREG_DATE=String(_ep.date);EG_STORED_PREG=_ep.entries;}}catch(e){}
+function egDateLbl(d){var en=false;try{en=localStorage.getItem('pa_lang')==='en';}catch(e){}return d===BUNDLED_EG_DATE?(en?'25 December 2026 (data bundled in the app)':'25 ديسمبر 2026 (البيانات المدمجة في التطبيق)'):fmtUpdDate(d);}
+function refreshEgLabels(){const a=$('egDataUpdLbl');if(a)a.textContent=egDateLbl(EG_DATA_DATE);const b=$('egCosUpdLbl');if(b)b.textContent=egDateLbl(EG_COS_DATE);}
+/* Strict shape validation for downloaded Egypt files: a file that fails validation is
+   rejected wholesale and the current data stays untouched. */
+function validEgRecords(recs,curN){let cap=40000;try{cap=PA_COUNT_CAPS.records;}catch(e){}if(!Array.isArray(recs)||!paCountOk(recs.length,cap))return null;const clean=recs.filter(r=>r&&typeof r==='object'&&r['Drug Name']&&r['Scientific Name']);return clean.length>=paMinCount(curN||1290,500)?clean:null;}
+function applyEgyptDrugs(records){
+  DRUGS=records;
+  DRUGS.forEach(r=>{r._hay=norm((r['Drug Name']||'')+' '+(r['Drug Name (Arabic)']||'')+' '+(r['Scientific Name']||'')+' '+(r['Manufacturing Company']||''));});
+  buildAlt();buildDoseProds();buildIngList();
+  const ac=$('aboutCount');if(ac)ac.textContent=DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());
+  applyFilter();}
+function applyEgyptCos(list){
+  COS=list;
+  buildBrandChips(true);
+  const cc=$('aboutCosCount');if(cc)cc.textContent=COS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());
+  window.__paCosDirty=true;var _vc=document.getElementById('viewCos');if(_vc&&!_vc.classList.contains('hidden')&&typeof renderCos==='function')renderCos();}
+/* Each fetcher returns 1 = newer data downloaded+stored+applied, 0 = already up to
+   date, -1 = any failure (offline / HTTP error / malformed / invalid shape). */
+/* v3.1.8: update robustness — per-file timeout (25s stall / 120s hard abort),
+   streamed download with MB progress, one cache-bust token per update run,
+   parallel downloads, error + retry instead of an infinite spinner. */
+let _updBust=0,_updBusy=false;
+function bustUrl(u){if(!_updBust)_updBust=Date.now();return u+(u.indexOf('?')>=0?'&':'?')+'t='+_updBust;}
+function updTick(){return new Promise(r=>setTimeout(r,30));}
+
+/* Merge stage 3 batch 1: shared utilities live in app.js. */
+/* Section load failures are VISIBLE with retry (never silently swallowed). */
+window.__paSectionRetry={};
+function paSectionError(key,labelAr,labelEn,viewId){
+  try{
+    paClearSectionError(key);
+    const host=document.getElementById(viewId)||document.body;if(!host)return;
+    const en=(typeof paIsEn==='function')&&paIsEn();
+    const d=document.createElement('div');
+    d.id='paSecErr-'+key;d.setAttribute('role','alert');
+    d.style.cssText='margin:10px;padding:12px;border:1.5px solid #c62828;border-radius:12px;background:var(--card);color:var(--ink)';
+    d.innerHTML='<b>'+(en?'⚠️ Could not load ':'⚠️ تعذّر تحميل ')+esc(en?labelEn:labelAr)+'</b><br>'
+      +(en?'This section is incomplete right now — do not rely on it until it loads.':'القسم ده ناقص دلوقتي — ما تعتمدش عليه لحد ما يتحمّل.')
+      +' <button class="calcbtn" data-pa-retry="'+esc(key)+'">'+(en?'🔄 Retry':'🔄 إعادة المحاولة')+'</button>';
+    host.insertBefore(d,host.firstChild);
+  }catch(e){}}
+function paClearSectionError(key){const d=document.getElementById('paSecErr-'+key);if(d)d.remove();}
+document.addEventListener('click',function(e){
+  const b=e.target&&e.target.closest?e.target.closest('[data-pa-retry]'):null;if(!b)return;
+  const fn=window.__paSectionRetry[b.getAttribute('data-pa-retry')];
+  if(fn){b.disabled=true;Promise.resolve().then(fn).catch(function(){});}});
+async function fetchJsonT(url,label,onProg){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let stall=null,hard=null;
+  const arm=()=>{if(!ctrl)return;clearTimeout(stall);stall=setTimeout(()=>{try{ctrl.abort();}catch(e){}},25000);};
+  arm();if(ctrl)hard=setTimeout(()=>{try{ctrl.abort();}catch(e){}},120000);
+  try{
+    const res=await fetch(bustUrl(url),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+    if(!res||!res.ok)throw new Error('http '+(res?res.status:'?'));
+    let total=0;try{total=parseInt(res.headers.get('content-length')||'0',10)||0;}catch(e){}
+    if(res.body&&res.body.getReader&&typeof TextDecoder!=='undefined'){
+      const rd=res.body.getReader(),dec=new TextDecoder();let txt='',got=0;
+      for(;;){const part=await rd.read();if(part.done)break;arm();
+        got+=part.value.length;txt+=dec.decode(part.value,{stream:true});
+        if(onProg)onProg(label,got,total);}
+      txt+=dec.decode();return JSON.parse(txt);}
+    return await res.json();
+  }finally{clearTimeout(stall);clearTimeout(hard);}}
+function updProg(st){return function(label,got,total){if(!st)return;
+  const mb=x=>(x/1048576).toFixed(1);
+  if(paIsEn()){const L={'الأسعار':'prices','بيانات السعودية':'Saudi data','فحص التحديثات':'update check','أدوية مصر':'Egypt drugs','تجميل مصر':'Egypt cosmetics','الباركودات':'barcodes'};
+    st.textContent='⏳ Downloading '+(L[label]||label)+'… '+mb(got)+((total&&got<=total)?' of '+mb(total):'')+' MB';}
+  else st.textContent='⏳ جاري تنزيل '+label+'… '+mb(got)+((total&&got<=total)?' من '+mb(total):'')+' ميجا';};}
+const MANIFEST_URL='https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/manifest.json';
+async function fetchManifest(){
+  try{const m=await fetchJsonT(MANIFEST_URL,'فحص التحديثات',null);
+    if(m)paMaybeAppUpdate(m);
+    if(m&&m.files&&typeof m.files==='object'){window.__paManifestFiles=m.files;return m;}return null;}
+  catch(e){return null;}}
+function manDate(mf,key){return (mf&&mf[key]&&mf[key].date)?paValidUpdDate(mf[key].date):null;}
+
+async function fetchEgDrugs(force,onProg){
+  try{
+    const data=await fetchJsonT(EG_DATA_URL,'أدوية مصر',onProg);
+    if(!data||!paValidUpdDate(data.date))return -1;
+    const _newer=paIsNewerDate(data.date,EG_DATA_DATE);
+    if(paDateCmp(data.date,EG_DATA_DATE)<0)return 0;
+    if(!_newer&&!force)return 0;
+    const clean=validEgRecords(data.records,(typeof DRUGS!=='undefined'&&DRUGS.length)?DRUGS.length:1290);
+    if(!clean)return -1;
+    /* Success only after IDB confirms; failure changes nothing in memory. */
+    await paBigSet('egypt_data_update_v1',JSON.stringify({date:String(data.date),records:clean}));
+    let preg=null;
+    if(data.pregnancy!==undefined){preg=validPregMap(data.pregnancy);
+      if(preg)await paBigSet('egypt_preg_update_v1',JSON.stringify({date:String(data.date),entries:preg}));}
+    EG_DATA_DATE=String(data.date);EG_STORED_RECORDS=clean;
+    if(preg){EG_PREG_DATE=String(data.date);EG_STORED_PREG=preg;PREG_OVR=preg;applyPreg();}
+    applyEgyptDrugs(clean);
+    return _newer?1:2;
+  }catch(e){return -1;}}
+async function fetchEgCos(force,onProg){
+  try{
+    const data=await fetchJsonT(EG_COS_URL,'تجميل مصر',onProg);
+    if(!data||!paValidUpdDate(data.date))return -1;
+    const _newer=paIsNewerDate(data.date,EG_COS_DATE);
+    if(paDateCmp(data.date,EG_COS_DATE)<0)return 0;
+    if(!_newer&&!force)return 0;
+    const clean=validEgCos(data.products,(typeof COS!=='undefined'&&COS.length)?COS.length:476);
+    if(!clean)return -1;
+    await paBigSet('egypt_cos_update_v1',JSON.stringify({date:String(data.date),products:clean}));
+    EG_COS_DATE=String(data.date);EG_STORED_COS=clean;
+    applyEgyptCos(clean);
+    return _newer?1:2;
+  }catch(e){return -1;}}
+/* v3.1.4: Egypt GTIN mappings ride in updates.json "gtin" section (egypt part).
+   Returns 1 only after the GTIN store confirms, -1 on any failure. */
+async function fetchEgGtin(onProg,manUpdDate){
+  try{
+    const data=await fetchJsonT('https://raw.githubusercontent.com/mohamedsaad225/pharmacy-assistant-prices/main/data/updates.json','الباركودات',onProg);
+    if(!data||!paValidUpdDate(data.date))return -1;
+    if(!data.gtin||typeof data.gtin!=='object'||!window.paSetGtin)return -1;
+    await paSetGtin(data.gtin);
+    try{localStorage.setItem('pa_updates_date_v1',String(paValidUpdDate(manUpdDate)||data.date));}catch(e){}
+    return 1;
+  }catch(e){return -1;}}
+
+async function checkEgyptUpdate(manual){
+  if(_updBusy)return false;
+  _updBusy=true;_updBust=Date.now();
+  const st=$('egUpdStatus'),btn=$('egUpdBtn');
+  try{
+    if(manual){
+      if(st)st.textContent=paIsEn()?'⏳ Checking for updates…':'⏳ جاري فحص التحديثات…';
+      if(btn){btn.disabled=true;btn.textContent=paIsEn()?'⏳ Updating…':'⏳ جاري التحديث…';}}
+    const prog=manual?updProg(st):null;
+    const man=await fetchManifest();const mf=man?man.files:null;
+    let _hasGtin=false,_updDate=null;
+    try{_hasGtin=!!localStorage.getItem('pa_gtin_update_v1');
+        _updDate=localStorage.getItem('pa_updates_date_v1');}catch(e){}
+    const _me=manDate(mf,'egypt'),_mc=manDate(mf,'egyptCosmetics'),_mu=manDate(mf,'updates');
+    const needDrugs=!mf||!_me||paIsNewerDate(_me,EG_DATA_DATE);
+    const needCos=!mf||!_mc||paIsNewerDate(_mc,EG_COS_DATE);
+    const needGtin=(manual||!_hasGtin)&&(!mf||!_mu||!_updDate||paIsNewerDate(_mu,_updDate));
+    const jobs=[needDrugs?fetchEgDrugs(!!manual,prog).catch(()=>-1):Promise.resolve(manual?2:0),
+                needCos?fetchEgCos(!!manual,prog).catch(()=>-1):Promise.resolve(manual?2:0),
+                needGtin?fetchEgGtin(prog,_mu).catch(()=>-1):Promise.resolve(0)];
+    const res=await Promise.all(jobs);
+    const dNew=res[0],cNew=res[1],gNew=res[2];
+    if(dNew>0||cNew>0)refreshEgLabels();
+    if(!manual)return dNew===1||cNew===1;
+    const cross=await paCrossUpdate(prog,man);
+    const status=paClassifyUpdate([dNew,cNew,gNew].concat(cross.codes));
+    if(btn)btn.textContent=(status==='partial'||status==='failed')?(paIsEn()?'🔄 Retry':'🔄 إعادة المحاولة'):(paIsEn()?'🔄 Update data & prices':'🔄 تحديث البيانات والأسعار');
+    if(st){
+      const counts=(paIsEn()?' • Drugs: ':' • الأدوية: ')+DRUGS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})())+(paIsEn()?' • Cosmetics: ':' • التجميل: ')+COS.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})());
+      const latest=paDateCmp(EG_DATA_DATE,EG_COS_DATE)>=0?EG_DATA_DATE:EG_COS_DATE;
+      if(status==='updated')
+        st.textContent=(paIsEn()?'✅ Egypt data updated — last update: ':'✅ اتحدّثت بيانات مصر — آخر تحديث: ')+fmtUpdDate(latest)+counts;
+      else if(status==='uptodate')
+        st.textContent=(paIsEn()?'✅ Already up to date (':'✅ محدثة بالفعل (')+fmtUpdDate(latest)+')'+counts;
+      else if(status==='partial')
+        st.textContent=(paIsEn()?'⚠️ Update only partially succeeded — part was updated and part failed. Tap "Retry".':'⚠️ التحديث نجح جزئيًا — جزء اتحدّث وجزء فشل، دوس «إعادة المحاولة».')+counts;
+      else
+        st.textContent=paIsEn()?'⚠️ Update failed — saved data is unchanged. Tap "Retry".':'⚠️ فشل التحديث — البيانات المحفوظة زي ما هي، دوس «إعادة المحاولة».';
+      st.textContent+=cross.msg;}
+    return dNew===1||cNew===1;
+  }catch(e){
+    if(manual&&st)st.textContent=paIsEn()?'⚠️ An error occurred during the update — your saved data is unchanged. Tap "Retry".':'⚠️ حصل خطأ أثناء التحديث — البيانات المحفوظة زي ما هي، دوس «إعادة المحاولة».';
+    if(btn)btn.textContent=paIsEn()?'🔄 Retry':'🔄 إعادة المحاولة';
+    return false;
+  }finally{
+    _updBusy=false;
+    if(btn){btn.disabled=false;
+      if(btn.textContent.indexOf('جاري')>=0||btn.textContent.indexOf('Updating')>=0)btn.textContent=paIsEn()?'🔄 Update data & prices':'🔄 تحديث البيانات والأسعار';}}}
+
+/* PRICE RULE (Mohamed): a price is shown ONLY when the record carries a verified
+   numeric price in 'Price (EGP)'. 'unverified'/missing/non-numeric => NO price. */
+function priceOf(r){
+  if(!r)return null;
+  const raw=String(r['Price (EGP)']||'').replace(/,/g,'').trim();
+  if(!raw||raw.toLowerCase()==='unverified')return null;
+  const p=parseFloat(raw);
+  return (isFinite(p)&&p>0)?p:null;
+}
+function fmtP(x){return (Math.round(x*100)/100).toString();}
+function priceHtml(r){
+  const p=priceOf(r);
+  if(p===null)return '<span class="noprice">'+paLbl('السعر غير معروف','Price unavailable')+'</span>';
+  return '<span class="price">'+esc(fmtP(p))+' '+paCurEG()+'</span>';
+}
+function packOf(r){const p=[];if(r['Package Size'])p.push(r['Package Size']);else if(r['Pack Description'])p.push(r['Pack Description']);return p.join(' · ');}
+function legalBadge(r){
+  if(r['Legal Status']==='OTC')return '<span class="badge calc">OTC</span>';
+  if(r['Legal Status']==='Prescription')return '<span class="badge sp">بوصفة</span>';
+  return '';
+}
+let letterFilter='';
+function closeDrawers(){
+  const sc=$('scrim');if(sc)sc.classList.remove('open');
+  const cd=$('cosDrawer');if(cd)cd.classList.remove('open');
+  const dd=$('drugDrawer');if(dd)dd.classList.remove('open');
+  const sd=document.getElementById('paSettingsDrawer');if(sd)sd.classList.remove('open');
+  document.body.style.overflow='';}
+
+/* Egypt ATC browse: egypt records carry no ATC field, so the therapeutic
+   group is derived from the active ingredient via a map built from the
+   Saudi SFDA registry (ingredient -> ATC first letter, majority vote,
+   salt forms normalised). Unmapped ingredients simply do not appear
+   under any ATC group; they remain searchable normally. */
+const ATCN={A:'الجهاز الهضمي والأيض',B:'الدم وتكوين الدم',C:'القلب والأوعية الدموية',D:'الأدوية الجلدية',G:'الجهاز البولي التناسلي',H:'الهرمونات الجهازية',J:'مضادات العدوى الجهازية',L:'مضادات الأورام والمناعة',M:'الجهاز العضلي الهيكلي',N:'الجهاز العصبي',P:'مضادات الطفيليات',R:'الجهاز التنفسي',S:'أعضاء الحواس (العين والأذن)',V:'متنوعات'};
+const ATCMAP={"SODIUM CHLORIDE":"B","SODIUM HYALURONATE":"M","POTASSIUM CHLORIDE":"B","TRI":"A","DEXTROSE":"B","ABATACEPT":"L","CEFPODOXIME":"J","OSELTAMIVIR":"J","PHENOXYMETHYLPENICILLIN":"J","SUMATRIPTAN":"N","PREDNISOLONE":"S","TIMOLOL":"S","IOVERSOL":"V","SODIUM":"B","ANTAZOLINE":"S","TETRAHYDROZOLINE":"S","FLUOROMETHOLONE":"S","PARACETAMOL":"N","CAFFEINE":"N","PSEUDOEPHEDRINE":"R","DIPHENHYDRAMINE":"R","PANTOPRAZOLE":"A","CHLORAMPHENICOL":"S","BENZOCAINE":"R","CHLORPHENIRAMINE":"R","CHORIOGONADOTROPIN ALFA":"G","XYLOMETAZOLINE":"R","MENTHOL":"R","CLOTRIMAZOLE":"D","OXALIPLATIN":"L","SODIUM BICARBONATE":"A","CLOPIDOGREL":"B","CARBETOCIN":"H","MELOXICAM":"M","AMOXICILLIN":"J","CLAVULANIC ACID":"J","FLUOXETINE":"N","CHLORZOXAZONE":"M","FUSIDIC ACID":"D","OFLOXACIN":"S","PIOGLITAZONE":"A","DICLOFENAC":"M","FUROSEMIDE":"C","NAPHAZOLINE":"S","HYPROMELLOSE 2208 (750 MPA.S)":"N","FACTOR IX":"B","OLANZAPINE":"N","OLOPATADINE":"S","OLMESARTAN MEDOXOMIL":"C","HYDROCHLOROTHIAZIDE":"C","LIDOCAINE":"N","HUMAN COAGULATION FACTOR VIII":"B","REPAGLINIDE":"A","INSULIN ASPART":"A","INSULIN ASPART PROTAMINE":"A","ACYCLOVIR":"J","ALLOPURINOL":"M","RECOMBINAT DNA COAGULATING FACTOR VLLA EPTACOG ALFA ACTIVATED":"B","NORMAL HUMAN IMMUNOGLOBULIN":"J","EPINEPHRINE":"N","ETONOGESTREL":"G","ETHINYLESTRADIOL":"G","IBUPROFEN":"M","POLYVINYL ALCOHOL":"N","POVIDONE":"N","LISINOPRIL":"C","SOMATROPIN":"H","GADODIAMIDE":"V","IOHEXOL":"V","ALFACALCIDOL":"A","CROMOGLICATE":"S","TOBRAMYCIN":"S","DEXAMETHASONE":"S","TETRACYCLINE":"S","CIPROFLOXACIN":"J","OMEPRAZOLE":"A","BETAMETHASONE":"D","CETIRIZINE":"R","ERYTHROMYCIN":"J","OMEGA-3 POLYUNSATURATED FATTY ACIDS":"C","ALUMINUM HYDROXIDE":"A","MAGNESIUM HYDROXIDE":"A","METFORMIN":"A","CEFDINIR":"J","TAMSULOSIN":"G","DENOSUMAB":"M","DOMPERIDONE":"A","FINASTERIDE":"G","TACROLIMUS":"L","KETOTIFEN":"R","CLOBETASOL":"D","PROMETHAZINE":"R","ALPROSTADIL":"C","DINOPROSTONE":"G","PROPOFOL":"N","PROTAMINE":"V","TRIBENOSIDE":"C","PREGABALIN":"N","PERINDOPRIL ARGININE":"C","INDAPAMIDE":"C","PRILOCAINE":"N","NORETHISTERONE":"G","GADOXETIC ACID":"V","IVABRADINE":"C","PIPERACILLIN":"J","TAZOBACTAM":"J","HUMAN IMMUNOGLOBULIN G":"J","MEASLES VIRUS (SCHWARZ) LIVE ATTENUATED":"J","METOCLOPRAMIDE":"A","DESVENLAFAXINE":"N","CEFEPIME":"J","RAMIPRIL":"C","ALFENTANIL":"N","PYRAZINAMIDE":"J","TINIDAZOLE":"P","BUDESONIDE":"R","ANTHRAQUINONE GLYCOSIDE":"A","SALICYLIC ACID":"D","FOLLITROPIN BETA":"G","CALCIUM CHLORIDE":"B","MAGNESIUM CHLORIDE":"B","CYPROHEPTADINE":"R","FOLLITROPIN ALFA":"G","LUTROPIN ALFA":"G","LANSOPRAZOLE":"A","CYCLOPENTOLATE":"S","GUAIFENESIN":"R","PAROXETINE":"N","RABEPRAZOLE":"A","PEGINTERFERON ALFA-2A":"L","MESALAZINE":"A","PLASMA PROTEIN FRACTION":"J","MEFENAMIC ACID":"M","ANTIVENUM IMMUNOGLOBULIN AGAINST SIX TYPES OF SNAKES AMP":"J","COAL TAR":"D","JUNIPER":"D","PINE":"D","POTASSIUM":"B","DEXMEDETOMIDINE":"N","DABIGATRAN ETEXILATE":"B","PHENYTOIN":"N","PERTUZUMAB":"L","HYDROQUINONE":"D","ALBUMIN HUMAN":"B","AMANTADINE":"N","HYDROCORTISONE":"D","TRETINOIN":"D","CITRIC ACID":"N","MAGNESIUM OXIDE":"A","SODIUM PICOSULFATE":"A","MOXONIDINE":"C","INTERFERON BETA-1A":"L","HYOSCINE BUTYLBROMIDE":"A","RITUXIMAB":"L","SIMETHICONE":"N","SERTRALINE":"N","ATOVAQUONE":"P","PROGUANIL":"P","MAGNESIUM":"A","BIMATOPROST":"S","CEFIXIME":"J","LEVODOPA":"N","BENSERAZIDE":"N","DESLORATADINE":"R","LORATADINE":"R","ATORVASTATIN":"C","LAMOTRIGINE":"N","AMLODIPINE BESILATE":"C","VALSARTAN":"C","CEFTRIAXONE":"J","CEFDITOREN PIVOXIL":"J","MEFLOQUINE":"P","DEXTROMETHORPHAN":"R","FOLLICLE STIMULATING HORMONE (FSH)":"G","LUTEINIZING HORMONE (LH)":"G","MENINGOCOCCAL GROUP A (NEISSERIA MENINGITIDIS) POLYSACCHARIDE VACCINE":"J","MENINGOCOCCAL GROUP C (NEISSERIA MENINGITIDIS) POLYSACCHARIDE":"J","MENINGOCOCCAL GROUP W (NEISSERIA MENINGITIDIS) POLYSACCHARIDE":"J","MENINGOCOCCAL GROUP Y (NEISSERIA MENINGITIDIS) POLYSACCHARIDE":"J","DIPHTHERIA TOXOID":"J","MANNITOL":"B","METHYLPREDNISOLONE":"H","MEPIVACAINE":"N","ADRENALINE":"C","CEFUROXIME":"J","DESOGESTREL":"G","MOXIFLOXACIN":"J","MEBEVERINE":"A","CLINDAMYCIN":"D","CEFACLOR":"J","CITALOPRAM":"N","GEMFIBROZIL":"C","DAPOXETINE":"G","LACTULOSE":"A","POLYETHYLENE GLYCOL":"A","LATANOPROST":"S","ALENDRONIC ACID":"M","LERCANIDIPINE":"C","LEVOCETIRIZINE":"R","LEVOFLOXACIN":"J","NOREPINEPHRINE BITARTRATE":"C","VARDENAFIL":"G","INSULIN DETEMIR":"A","MONTELUKAST":"R","TERBINAFINE":"D","ENALAPRIL":"C","INSULIN GLARGINE":"A","LEVOCABASTINE":"R","TIBOLONE":"G","PITAVASTATIN":"C","AMOROLFINE":"D","LEVONORGESTREL":"G","BROMAZEPAM":"N","TRIGLYCERIDES MEDIUM CHAIN":"B","SOYA OIL":"B","BACLOFEN":"M","MINOXIDIL":"D","SALBUTAMOL":"R","ACITRETIN":"D","NEOSTIGMINE METHYLSULFATE":"S","THIAMINE":"A","PYRIDOXINE":"A","CYANOCOBALAMIN":"A","SORAFENIB":"L","POLYMYXIN B":"S","NEOMYCIN":"D","GABAPENTIN":"N","ROPIVACAINE":"N","NAPROXEN":"M","PHENIRAMINE":"S","VINORELBINE":"L","NEBIVOLOL":"C","TESTOSTERONE UNDECANOATE":"G","NALOXONE":"N","SPIRONOLACTONE":"C","QUINAGOLIDE":"G","NORFLOXACIN":"J","ATENOLOL":"C","NIMODIPINE":"C","NICOTINE DITATRATE":"N","NITROGLYCERIN":"C","TRAMADOL":"N","TAMOXIFEN":"L","KETOCONAZOLE":"D","MYCOPHENOLATE":"L","TROPICAMIDE":"S","PHENYLEPHRINE":"S","CEFADROXIL":"J","CEFALEXIN":"J","MICONAZOLE":"D","TETRACAINE":"N","OXYBUPROCAINE":"S","FLUORESCEIN":"S","METHOTREXATE":"L","METHYLERGONOVINE":"G","TENECTEPLASE":"B","TELMISARTAN":"C","AMIKACIN":"J","CALCITONIN SALMON":"H","CHLOROTHIAZIDE":"C","METRONIDAZOLE":"P","METHYLCOBALAMIN":"B","DESMOPRESSIN":"H","PSYLLIUM HUSK":"A","FOSFOMYCIN":"J","BROMHEXINE":"R","OXETHAZAINE":"A","AMBROXOL":"R","HEPARIN":"B","NYSTATIN":"D","MICAFUNGIN":"J","MITOXANTRONE":"L","MIRTAZAPINE":"N","METHOXY POLYETHYLENE GLYCOL-EPOETIN BETA":"B","INSULIN ISOPHANE":"A","INSULIN HUMAN":"A","MOMETASONE FUROATE":"D","AMILORIDE":"J","MYCOPHENOLATE MOFETIL":"L","TRIPROLIDINE":"R","CARBOXYMETHYLCELLULOSE":"S","AMPICILLIN":"J","SULBACTAM":"J","IOPROMIDE":"N","DOXAZOSIN":"C","BENZYDAMINE":"M","PHOSPHORUS":"A","CALCIUM":"A","POTASSIUM IODIDE":"B","ZINC OXIDE":"M","MANGANESE":"M","COPPER":"M","SODIUM MOLYBDATE":"B","BIOTIN":"A","NICOTINAMIDE":"A","ASCORBIC ACID":"A","PYRIDOXINE (VITAMIN B6)":"A","RIBOFLAVIN (VITAMIN B2)":"A","TOCOPHEROL":"M","GINSENG":"A","FERROUS":"B","CHOLECALCIFEROL":"A","FOLIC ACID":"B","CALCIUM PANTOTHENATE":"A","PHOSPHOLIPIDS":"A","NITROFURANTOIN":"J","URSODEOXYCHOLIC ACID":"A","MESNA":"V","ALFUZOSIN":"G","SOLIFENACIN":"G","POTASSIUM SODIUM HYDROGEN":"A","DL-ALPHA TOCOFERIL":"A","RETINOL":"A","GATIFLOXACIN":"S","TIGECYCLINE":"J","HEPATITIS A VIRUS":"J","HEPATITIS B VIRUS HBSAG SURFACE ANTIGEN":"J","CHLORPROTHIXENE":"N","PIRIBEDIL":"N","POLYSACCHARIDES OF SALMONELLA TYPHI (TY2 STRAIN)":"J","TRIAMCINOLONE ACETONIDE":"D","GRAMICIDIN":"D","CEFUROXIME AXETIL":"J","VALGANCICLOVIR":"J","DIAZEPAM":"N","SILDENAFIL":"G","MEBENDAZOLE":"P","LIRAGLUTIDE":"A","CAMPHOR":"M","TURPENTINE OIL":"M","EUCALYPTUS OIL":"M","OXYMETAZOLINE":"R","VENLAFAXINE":"N","AGOMELATINE":"N","HEPATITIS A VIRUS STRAIN CR 326F ANTIGEN (FORMALDEHYDE INACTIVATED)":"J","VALACICLOVIR":"J","VALPROATE":"N","VARICELLA ZOSTER VIRUS OKA STRAIN LIVE ATTENUATED":"J","BORTEZOMIB":"L","PANITUMUMAB":"L","TROXERUTIN":"C","SIMVASTATIN":"C","TRIMETAZIDINE":"C","CARBAMAZEPINE":"N","CEFAZOLIN":"J","KETAMINE":"N","ISOFLURANE":"N","CHLORTHALIDONE":"C","TESTOSTERONE":"G","DOXYCYCLINE":"J","MEMANTINE":"N","LAMIVUDINE":"J","HUMAN FIBRINOGEN":"B","HUMAN THROMBIN":"B","NILOTINIB":"L","TETANUS TOXOID":"J","EPROSARTAN MESILATE":"C","ATOSIBAN":"G","BOSENTAN":"C","CEFOTAXIME":"J","IRON CHLORIDE TETRAHYDRATE":"B","ZINC CHLORIDE":"B","SODIUM FLUORIDE":"B","SODIUM SELENITE PENTAHYDRATE":"B","CHROMIUM CHLORIDE HEXAHYDRATE":"B","LINAGLIPTIN":"A","ACELLULAR PERTUSSIS":"J","PENTOXIFYLLINE":"C","METHYL":"D","FLUTICASONE":"R","THEOPHYLLINE":"R","TIZANIDINE":"M","TENOXICAM":"M","TOPIRAMATE":"N","IMIPRAMINE":"N","DOLUTEGRAVIR":"J","COLECALCIFEROL":"A","AZITHROMYCIN":"J","GOSERELIN":"L","CEFTAZIDIME":"J","LORNOXICAM":"M","ONDANSETRON":"A","ESCITALOPRAM":"N","ABACAVIR":"J","EZETIMIBE":"C","ZOLPIDEM":"N","DORZOLAMIDE":"S","FLUDARABINE":"L","ORAL REHYDRATION SALTS":"A","TRABECTEDIN":"L","IRBESARTAN":"C","SEVELAMER CARBONATE":"V","REGORAFENIB":"L","CINACALCET":"H","LINEZOLID":"J","MECLOZINE":"R","WATER":"V","WATER FOR INJECTIONS":"V","DICLOFENAC DIETHYLAMINE":"M","ADAPALENE":"D","PODOPHYLLOTOXIN":"D","AMMONIUM CHLORIDE":"R","DIENOGEST":"G","IODIXANOL":"V","NIACINAMIDE":"A","RIBOFLAVIN":"A","DIFLUCORTOLONE":"D","ISOCONAZOLE":"D","CETRIMIDE":"N","OMALIZUMAB":"R","MOROCTOCOG ALFA":"N","ISOTRETINOIN":"D","DOCUSATE":"A","ALPRAZOLAM":"N","ORLISTAT":"A","IOBITRIDOL":"V","CAPECITABINE":"L","RIVAROXABAN":"B","18C":"J","19F":"J","CLONAZEPAM":"N","METHYLPHENIDATE":"N","RISPERIDONE":"N","CALCIPOTRIOL":"D","RIFAMPICIN":"J","BECLOMETHASONE":"R","MEROPENEM":"J","OCTREOTIDE":"H","GRANISETRON":"A","LOSARTAN":"C","BISOPROLOL":"C","AMIODARONE":"C","SECNIDAZOLE":"P","ANTIVENOM IMMUNOGLOBULIN (AGAINST SCORPION VENOM)":"N","LOXOPROFEN":"M","G1 REASSORTANT":"J","G2 REASSORTANT":"J","G3 REASSORTANT":"J","G4 REASSORTANT":"J","PIA 8 REASSORTANT":"J","HUMAN ROTAVIRUS":"J","LIVE ATTENUATED VACCINE":"J","DIETHYLAMINE":"M","AESCIN":"M","ROSUVASTATIN":"C","GALANTAMINE":"N","CLARITHROMYCIN":"J","EPOETIN BETA":"B","INFLIXIMAB":"L","EPINASTINE":"S","ZANAMIVIR":"J","CARMELLOSE":"S","RIBAVIRIN":"J","ATROPINE":"A","LEFLUNOMIDE":"L","ZIDOVUDINE":"J","BENZATHINE PENICILLIN":"J","CARBOCISTEINE":"R","CARVEDILOL":"C","ANTI-D (RH0) IMMUNOGLOBULIN":"J","CARBOCYSTEINE":"R","ARTICAINE":"N","SORBITOL":"A","TROSPIUM":"G","ALLERGEN EXTRACT \"MITES MAINTENANCE\"":"V","ALLERGEN EXTRACT \"MITES INITIAL\"":"V","ALLERGEN EXTRACT \"ANIMAL ORIGIN INITIAL\"":"V","ALLERGEN EXTRACT \"ORIGIN MAINTENANCE\"":"V","ENTACAPONE":"N","CARBIDOPA":"N","TIOTROPIUM":"R","ALLERGEN EXTRACT -MOULDS INITIAL":"V","CODEINE":"N","SEVOFLURANE":"N","ALLERGEN EXTRACT- MOULDS MAINTENANCE":"V","ALLERGENIC EXTRACTS":"V","SUFENTANIL":"N","CINNARIZINE":"N","FORMTEROL":"R","SUNITINIB":"L","ALLERGEN EXTRACT - POLLENS INITIAL":"V","TRIFLUOPERAZINE":"N","USTEKINUMAB":"L","CICLOPIROX OLAMINE":"D","STERILIZED APYROGENIC DISTILLED WATER":"V","TRYPTOPHAN":"B","LYSINE":"B","GLUCOSE":"B","VALINE":"B","TYROSINE":"B","THREONINE":"B","GLYCINE":"B","SERINE":"B","PROLINE":"B","PHENYLALANINE":"B","METHIONINE":"B","LEUCINE":"B","ISOLEUCINE5":"B","HISTIDINE":"B","TAURINE":"B","ARGININE":"B","ALANINE":"B","FISH OIL":"B","OLIVE OIL":"B","ZINC":"B","SODIUM GLYCEROPHOSPHATE HYDRATED":"B","TADALAFIL":"G","QUETIAPINE":"N","NICERGOLINE":"C","SALMETEROL":"R","PRAMIPEXOLE":"N","ACETATE":"B","CYPROTERONE":"G","ESTRADIOL":"G","CLIOQUINOL":"D","ZUCLOPENTHIXOL":"N","ZUCLOPENTHIXOL DECANOATE":"N","CLOBETASONE":"D","FELYPRESSIN":"N","CISPLATIN":"L","LIQUID EXTRACT FROM ONION":"C","ALLANTOIN":"C","IRON DEXTRAN":"B","LACTATED RINGER(S)":"B","PEPPERMINT OIL":"N","KHELLIN":"P","METHENAMINE":"P","PIPERAZINE":"P","BRIMONIDINE":"S","CEFPROZIL":"J","MARAVIROC":"J","CALCIUM CARBONATE":"A","CEFTIZOXIME":"J","PROTEIN C":"B","CETRORELIX":"H","EVEROLIMUS":"L","MULTIVITAMINS":"A","VARENICLINE":"N","GONADOTROPHIN CHORIONIC HUMAN":"G","CHLOROQUINE":"P","DEXTRAN 70":"B","DEXTRAN 40":"B","RINGER(S) SOLUTION":"B","CALCIPOTRIENE":"D","DIOSMIN":"C","HESPERIDIN":"C","GLIBENCLAMIDE":"A","CROTAMITON":"D","SODIUM CROMOGLICATE":"S","TRANEXAMIC ACID":"B","SERTACONAZOLE":"D","DEXPANTHENOL":"D","TOLTERODINE":"G","DEFEROXAMINE":"V","TRIPTORELIN":"L","CALCIUM LEVULINATE":"A","HYDROXOCOBALAMIN":"B","MEDROXYPROGESTERONE":"L","DONEPEZIL":"N","MAGALDRATE":"A","FLUMAZENIL":"V","DIPYRIDAMOLE":"B","PACLITAXEL":"L","GENTAMICIN":"S","CROMOLYN":"S","PILOCARPINE":"S","INSULIN GLULISINE":"A","AMINO ACIDS":"B","GLUTAMIC ACID":"B","ASPARTIC ACID":"B","ACETYLCYSTEINE":"R","AMINOPHYLLINE":"R","CANDESARTAN CILEXETIL":"C","ACETYLSALICYLIC ACID":"N","ATRACURIUM BESILATE":"M","DARBEPOETIN ALFA":"B","PIZOTIFEN":"N","EXEMESTANE":"L","ANASTROZOLE":"L","PERTUSSIS TOXOID":"J","HAEMOPHILUS INFLUENZAE TYPE B":"J","TOCILIZUMAB":"L","BENZOYL PEROXIDE":"D","ZOLEDRONIC ACID":"M","ALTEPLASE":"B","ADENOSINE":"C","NIFEDIPINE":"C","INSULIN NEUTRAL":"A","KETOROLAC TROMETHAMINE":"S","CAPTOPRIL":"C","ACETIC ACID":"N","DIHYDROXYALUMINIUM SODIUM CARBONATE":"N","TARTARIC ACID":"N","CYTARABINE":"L","AZELASTINE":"R","AMPHOTERICIN B":"J","GLIMEPIRIDE":"A","ALENDRONATE":"M","PANCURONIUM BROMIDE":"M","METHYLDOPA":"C","TIROFIBAN":"B","FEBUXOSTAT":"M","IMIQUIMOD":"D","POLICRESULEN":"D","HUMAN PLASMA COAGULATION FACTOR IX":"B","TICAGRELOR":"B","CLOSTRIDIUM BOTULINUM NEUROTOXIN A COMPLEX":"M","IBANDRONIC ACID":"M","TERBUTALINE":"R","BUPIVACAINE":"N","BILASTINE":"R","PRAZIQUANTEL":"P","CARBOPLATIN":"L","FOLINIC ACID":"V","FLUCONAZOLE":"J","CALCIUM GLUBIONATE":"A","CALCIUM LACTOBIONATE":"A","LACTIC ACID":"B","MUPIROCIN":"D","SULFAMETHOXAZOLE":"J","TRIMETHOPRIM":"J","DUTASTERIDE":"G","HEPATITIS A GBM STRAIN":"J","BEVACIZUMAB":"L","MOCLOBEMIDE":"N","BETAHISTINE":"N","BENZYL":"P","BELIMUMAB":"L","INTERFERON BETA-1B":"L","COAGULATION FACTOR IX RECOMBINANT HUMAN":"B","BACITRACIN":"D","PIRFENOXONE":"N","BISACODYL":"A","SENNA FRUITS":"N","SENNA LEAVES":"N","SENNA FRUITS DRY EXTRACT":"N","COLECALCIFEROL (VITAMIN D3)":"A","MYCOBACTERIUM BOVIS (M. BOVIS) BACILLUS CALMETTE-GUÉRIN (BCG)":"L","TERLIPRESSIN DIACETATE PENTAHYDRATE":"H","ECONAZOLE":"G","GESTODENE":"G","MIDODRINE":"C","GLUCAGON":"H","ACARBOSE":"A","DILOXANIDE FUROATE":"P","VILDAGLIPTIN":"A","GADOBUTROL":"V","CEFOXITIN":"J","UROFOLLITROPIN":"G","FORMOTEROL":"R","GLICLAZIDE":"A","IMATINIB MESILATE":"L","SITAGLIPTIN":"A","GLIPIZIDE":"A","FINGOLIMOD":"L","FLAVOXATE":"G","SODIUM ALGINATE":"A","POTASSIUM BICARBONATE":"A","SUCRALFATE":"A","HUMAN PAPILLOMAVIRUS TYPE 6 L1":"J","HUMAN PAPILLOMAVIRUS TYPE 11 L1":"J","HUMAN PAPILLOMAVIRUS TYPE 16 L1 PROTEIN":"J","HUMAN PAPILLOMAVIRUS TYPE 18 L1 PROTEIN":"J","SODIUM HYDROGEN CARBONATE":"B","SULPIRIDE":"N","GEMCITABINE":"L","VERAPAMIL":"C","ISOSORBIDE DINITRATE":"C","IRON POLYMALTOSE":"B","GLUCOSAMINE":"M","COLLAGEN TYPE II":"M","CHONDROITIN":"M","GINGER EXTRACT":"M","SELENIUM SULFIDE":"M","COD LIVER OIL":"M","FISH COLLAGEN":"M","HEXAMINE":"P","EFFERVESCENT BASE":"A","ITRACONAZOLE":"J","TINZAPARIN":"B","VICTORIA":"J","2019 (H1N1)PDM09- LIKE VIRUS":"J","DARWIN":"J","2021 (H3N2)-LIKE VIRUS":"J","AUSTRIA":"J","ETRAVIRINE":"J","PALIPERIDONE":"N","PHYTOMENADIONE":"B","ANTIHEMOPHILIC FACTOR":"B","HUMAN RECOMBINANT":"B","KETOPROFEN":"M","DEXKETOPROFEN":"M","KAOLIN":"A","PECTIN":"A","MIDAZOLAM":"N","BEMIPARIN":"B","IFOSFAMIDE":"L","INSULIN LISPRO":"A","HALOPERIDOL":"N","FERRIC HYDROXIDE":"B","TRASTUZUMAB":"L","HUMAN HEPATITIS B IMMUNOGLOBULIN":"J","ORNITHINE":"B","OMFILOCTOCOG ALFA":"B","LOPERAMIDE":"A","HUMAN VON WILLEBRAND FACTOR":"B","CALFACTANT":"N","INACTIVATED POLIO VIRUS (IPV) TYPE 1":"J","INACTIVATED POLIO VIRUS (IPV) TYPE 3":"J","INACTIVATED POLIO VIRUS (IPV) TYPE 2":"J","INDOMETACIN":"M","PROPRANOLOL":"C","RABIES VIRUS STRAIN PM-1503-3M ANTIGEN (PROPIOLACTONE INACTIVATED)":"J","HYALURONIC ACID":"S","RETINOIC ACID":"D","ICHTHAMMOL":"D","DOBUTAMINE":"C","PIROXICAM":"M","ETHAMSYLATE":"B","ALANYL GLUTAMINE":"B","DILTIAZEM":"C","PHENAZONE":"N","FENTANYL":"N","WOOL FAT HYDROUS":"S","ANIDULAFUNGIN":"J","DOXORUBICIN":"L","CALCIUM DOBESILATE":"C","GADOTERIC ACID":"V","GADOLINIUM OXIDE":"V","DOTA":"V","CABERGOLINE":"G","GINKGO BILOBA":"M","MAGNESIUM CHLORIDE 6H2O":"B","DISODIUM":"B","PINAVERIUM BROMIDE":"A","CLOMIFENE":"G","DEFERIPRONE":"V","IRON SUCROSE":"B","NIZATIDINE":"A","DEGARELIX":"L","FEXOFENADINE":"R","DYDROGESTERONE":"G","FACTOR VIII INHIBITOR BYPASSING FRACTION":"B","DIMETHINDENE":"D","FENOFIBRATE":"C","FLUVOXAMINE":"N","SULFADIAZINE SILVER":"D","FLUPENTIXOL":"N","FLUOROURACIL":"L","PHOSPHATE SODIUM MONOBASIC":"A","DICLOFENAC EPOLAMINE":"M","THIOPENTAL":"N","CYCLOPHOSPHAMIDE":"L","ALUMINIUM HYDROXIDE DRIED":"A","DIMETHICONE":"A","EPIRUBICIN":"L","APIXABAN":"B","PIMECROLIMUS":"D","DARIFENACIN":"G","EPOETIN ALFA":"B","DEFERASIROX":"V","RIVASTIGMINE":"N","FAMPRIDINE":"N","NORELGESTROMIN":"G","GEMIFLOXACIN MESILATE":"J","ALPHA TOCOFERIL":"A","ROCURONIUM BROMIDE":"M","ETOPOSIDE":"L","LEVOTHYROXINE":"H","CHARCOAL":"A","ETORICOXIB":"M","IRINOTECAN":"L","ROFLUMILAST":"R","APREMILAST":"L","AZACITIDINE":"L","CEFTAROLINE FOSAMIL":"J","LEVETIRACETAM":"N","PATIROMER SORBITEX":"V","VARICELLA VIRUS VACCINE LIVE (OKA-MERCK)":"J","CLOXACILLIN":"J","OMEGA-3-ACID ETHYL ESTERS":"C","LETROZOLE":"L","ABIRATERONE":"L","OXYCODONE":"N","CEFRADINE":"J","GLYCERIN":"A","LOMEFLOXACIN":"J","FAMOTIDINE":"A","VANCOMYCIN":"J","CINCHOCAINE":"D","ORPHENADRINE":"N","ROXITHROMYCIN":"J","ALBENDAZOLE":"P","DIGOXIN":"C","BUTENAFINE":"D","VORICONAZOLE":"J","DULOXETINE":"N","INSULIN DEGLUDEC":"A","IMIGLUCERASE":"A","VEDOLIZUMAB":"L","CANAGLIFLOZIN":"A","CYCLOBENZAPRINE":"M","ARIPIPRAZOLE":"N","BENDAMUSTINE":"L","PALBOCICLIB":"L","DOPAMINE":"C","OBINUTUZUMAB":"L","PROGESTERONE":"G","DAPAGLIFLOZIN":"A","BUPRENORPHINE":"N","PEGINTERFERON BETA-1A":"L","DIMETHYL":"N","EFMOROCTOCOG ALFA":"B","LAPATINIB":"L","PIRFENIDONE":"L","DARATUMUMAB":"L","VENETOCLAX":"L","LACOSAMIDE":"N","LEUPRORELIN":"L","NITISINONE":"A","MINOCYCLINE":"J","BUSULFAN":"L","VANDETANIB":"L","DACLATASVIR":"J","PRUCALOPRIDE":"A","GEFITINIB":"L","PARICALCITOL":"A","AGALSIDASE ALFA":"A","PAZOPANIB":"L","VORTIOXETINE":"N","TOPOTECAN":"L","CLOBAZAM":"N","LABETALOL":"C","TETRACOSACTIDE":"H","TUROCTOCOG ALFA":"B","HYDROXYCARBAMIDE":"L","TENOFOVIR DISOPROXIL":"J","EMTRICITABINE":"J","PEMBROLIZUMAB":"L","MERCAPTOPURINE":"L","TOFACITINIB":"L","NIVOLUMAB":"L","HYDROMORPHONE":"N","ADALIMUMAB":"L","VEMURAFENIB":"L","MORPHINE":"N","EPHEDRINE":"C","METHADONE":"N","FERRIC CARBOXYMALTOSE":"B","TESTOSTERONE DECANOATE":"G","TESTOSTERONE ISOCAPROATE":"G","TESTOSTERONE PHENYLPROPIONATE":"G","MENOTROPHIN":"G","BALANCED ELECTROLYTES":"B","BRENTUXIMAB VEDOTIN":"L","CELECOXIB":"M","BROMFENAC":"S","FONDAPARINUX":"B","TEICOPLANIN":"J","HAEMAGGLUTININ":"J","PERTACTIN":"J","GLYCOPYRRONIUM BROMIDE":"R","ESMOLOL":"C","DARUNAVIR":"J","AXITINIB":"L","AFATINIB":"L","IBRUTINIB":"L","ENTECAVIR":"J","TAZAROTENE":"D","AFLIBERCEPT":"S","ERLOTINIB":"L","IPILIMUMAB":"L","DALFAMPRIDINE":"N","IPRATROPIUM BROMIDE":"R","SOFOSBUVIR":"J","LEDIPASVIR":"J","CATRIDECACOG":"B","BOVINE LIPID EXTRACT SURFACTANT":"R","FILGRASTIM":"L","SACUBITRIL":"C","HYDROXYCHLOROQUINE":"P","OXCARBAZEPINE":"N","FAMCICLOVIR":"J","CICLOSPORIN":"L","RANIBIZUMAB":"S","TRASTUZUMAB EMTANSINE":"L","BASILIXIMAB":"L","BROMOCRIPTINE":"G","PETHIDINE":"N","FLUVASTATIN":"C","CLOMIPRAMINE":"N","ENZALUTAMIDE":"L","AMISULPRIDE":"N","DROSPINENONE":"G","LEVOMEFOLATE":"G","TERIFLUNOMIDE":"L","CABAZITAXEL":"L","OXYTOCIN":"H","AGALSIDASE BETA":"A","MAGNESIUM ACETATE TETRAHYDRATE":"B","ESOMEPRAZOLE":"A","MELPHALAN":"L","PALONOSETRON":"A","SECUKINUMAB":"L","DASATINIB":"L","CILASTATIN":"J","IMIPENEM":"J","CASPOFUNGIN":"J","PERAMPANEL":"N","SUGAMMADEX":"V","NETUPITANT":"A","EDOXABAN TOSILATE":"B","ERTAPENEM":"J","TEMOZOLOMIDE":"L","MIRABEGRON":"G","THYROTROPIN ALFA":"H","GLECAPREVIR":"J","PIBRENTASVIR":"J","ALLERGEN EXTRACT -SKIN PRICK TEST (FOOD)":"V","PROTHROMBIN":"B","ALLERGEN EXTRACT - SKIN PRICK TEST (INDOOR)":"V","ALLERGEN EXTRACT -SKIN PRICK TEST (MOULD)":"V","POLIMERIZED ALLERGEN EXTRACT":"V","ALLERGEN EXTRACT":"V","ALLERGEN EXTRACT -SKIN PRICK TEST (POLLEN)":"V","LANREOTIDE":"H","AVIBACTAM":"J","PHOSPHATE":"A","BARICITINIB":"L","PLERIXAFOR":"L","RIOCIGUAT":"C","GANIRELIX":"H","CORIFOLLITROPIN ALFA":"G","DOCETAXEL":"L","LIXISENATIDE":"A","DEXLANSOPRAZOLE":"A","AZILSARTAN MEDOXOMIL":"C","PEMETREXED":"L","PARECOXIB":"M","BETAXOLOL":"S","EMICIZUMAB":"B","TREHALOSE":"N","CLOSTRIDIUM BOTULINUM TYPE A TOXIN-HAEMAGGLUTININ COMPLEX":"M","ABEMACICLIB":"L","ENOXAPARIN":"B","CARFILZOMIB":"L","IVERMECTIN":"D","ELUXADOLINE":"A","PA-21 FERRIC OXY-HYDROXIDE COMPONENT":"V","PRASUGREL":"B","REMIFENTANIL":"N","LENALIDOMIDE":"L","METHOXYFLURANE":"N","ALOGLIPTIN":"A","CRIZOTINIB":"L","BRINZOLAMIDE":"S","TRAVOPROST":"S","IXAZOMIB":"L","EPLERENONE":"C","TERIPARATIDE":"H","NEPAFENAC":"S","PERITONEAL DIALYSIS SOLUTION":"B","WARFARIN":"B","ERIBULIN MESILATE":"L","PROPYLENE GLYCOL":"N","DABRAFENIB MESILATE":"L","GUSELKUMAB":"L","ESZOPICLONE":"N","TRIFLURIDINE":"L","TIPIRACIL":"L","OCRELIZUMAB":"L","NINTEDANIB":"L","ELETRIPTAN":"N","CEFTOBIPROLE MEDOCARIL":"J","CHLORAMBUCIL":"L","EFTRENONACOG ALFA":"B","CALCIUM POLYSTYRENE SULFONATE":"V","IDARUCIZUMAB":"V","FIDAXOMICIN":"A","BLINATUMOMAB":"L","HUMAN RHO(D) IMMUNE GLOBULIN":"J","DULAGLUTIDE":"A","CEPHALEXIN":"J","OSIMERTINIB MESILATE":"L","ATEZOLIZUMAB":"L","GOLIMUMAB":"L","CAPSAICIN":"N","RAMUCIRUMAB":"L","ISONIAZID":"J","VELPATASVIR":"J","IXEKIZUMAB":"L","ILOPROST":"B","SULFASALAZINE":"A","BREXPIPRAZOLE":"N","EMPAGLIFLOZIN":"A","EVOLOCUMAB":"C","ALIROCUMAB":"C","OLODATEROL":"R","AVANAFIL":"G","ELVITEGRAVIR":"J","COBICISTAT":"J","TENOFOVIR ALAFENAMIDE":"J","COLISTIMETHATE":"J","CEFTOLOZANE":"J","RUPATADINE":"R","MALIC ACID":"B","DESFLURANE":"N","ALGLUCOSIDASE ALFA":"A","ALECTINIB":"L","ALPHA.1-PROTEINASE INHIBITOR HUMAN":"B","REFINED OLIVE OIL (~80%)":"B","REFINED SOYA OIL (~20%)":"B","CYSTEINE":"B","FLUTICASONE FUROATE":"R","UMECLIDINIUM BROMIDE":"R","VILANTEROL":"R","BUPROPION":"N","AMBRISENTAN":"C","ETHIONAMIDE":"J","HYDROXYETHYL STARCH":"N","LURASIDONE":"N","CLOSTRIDIUM BOTULINUM NEUROTOXIN A":"M","PEGFILGRASTIM":"L","INOTUZUMAB OZOGAMICIN":"L","CARGLUMIC ACID":"A","AZELAIC ACID":"D","DERMATOPHAGOIDES FARINAE EXTRACT":"V","DERMATOPHAGOIDES PTERONYSSINUS EXTRACT":"V","APROTININ":"B","CARBIMAZOLE":"H","RALOXIFENE":"G","CHLORHEXIDINE":"D","SENNOSIDES":"A","LULICONAZOLE":"D","DAPTOMYCIN":"J","ROMIPLOSTIM":"B","POMALIDOMIDE":"L","VIGABATRIN":"N","DROPERIDOL":"N","IDURSULFASE":"A","SEMAGLUTIDE":"A","ISAVUCONAZONIUM":"J","MONOVALENT INACTIVATED SPILIT VIRION AH 1N1":"J","MONOVALENT INACTIVATED SPILIT VIRION AH 3N2":"J","MONOVALENT INACTIVATED SPILIT VIRION B STRAIN VICTORIA LINEAGE":"J","MONOVALENT INACTIVATED SPILIT VIRION B STRAIN YAMAGATE LINEAGE":"J","CHLORMADINONE":"G","ATOMOXETINE":"N","CERTOLIZUMAB PEGOL":"L","CISATRACURIUM":"M","UPADACITINIB":"L","10A":"J","11A":"J","12F":"J","15B":"J","17F":"J","19A":"J","22F":"J","23F":"J","OTILONIUM BROMIDE":"A","BRIVARACETAM":"N","SODIUM POLYSTYRENE SULFONATE":"V","TAFLUPROST":"S","VINCRISTINE":"L","VOXILAPREVIR":"J","ETANERCEPT":"L","GINKO BILOBA":"N","CABOZANTINIB":"L","LENVATINIB":"L","PALIVIZUMAB":"J","RISANKIZUMAB":"L","HYALURONIC ACID CROSS-LINKED":"M","NICOTINE":"N","CLOZAPINE":"N","LARONIDASE":"A","PEGYLATED B DOMAIN DELETED RECOMBINANT HUMAN COAGULATION FACTOR VIII DAMOCTOCOG ALFA PEGOL":"B","ROTIGOTINE":"N","PRALIDOXIME CHLORIDE":"V","NICORANDIL":"C","RALTEGRAVIR":"J","AZATHIOPRINE":"L","PRALATREXATE":"L","NUSINERSEN":"M","TRIENTINE TETRAHYDROCHLORIDE":"A","DIATRIZOATE MEGLUMINE":"V","PNEUMOCOCCAL POLYSACHARIDE":"J","PRAVASTATIN":"C","HUMAN NORMAL IMMUNOGLOBULIN":"J","ALEMTUZUMAB":"L","SIROLIMUS":"L","LIFITEGRAST":"S","GLYCERYL TRINITRATE":"C","VINBLASTINE":"L","LORLATINIB":"L","METOPROLOL":"C","RUXOLITINIB":"L","ETELCALCETIDE":"H","PRASTERONE":"G","PYRIDOSTIGMINE":"N","RECOMBINANT NEISSERIA MENINGITIDIS GROUP B NHBA FUSION PROTEIN THE NHBA":"J","RECOMBINANT NEISSERIA MENINGITIDIS GROUP B NHBA FUSION PROTEIN THE NHBA I":"J","RECOMBINANT N MENINGITIDIS SEROGROUP B NADA PROTEIN":"J","RECOMBINANT N MENINGITIDIS SEROGROUP B NADA PROTEIN I":"J","RECOMBINANT N MENINGITIDIS SEROGROUP B FHBP FUSION PROTEIN":"J","RECOMBINANT N MENINGITIDIS SEROGROUP B FHBP FUSION PROTEIN I":"J","OUTER MEMBRANE VESICLES FROM N MENINGITIDIS SEROGROUP B STRAIN NZ98254":"J","TS-POLYSACCHARIDE":"S","ACECLOFENAC":"M","ARGATROBAN":"B","PEGYLATED (MW 20000) HUMAN SEQUENCE RECOMBINANT":"B","CANAKINUMAB":"L","BOSUTINIB":"L","ELIGLUSTAT":"A","PERMETHRIN":"P","GLATIRAMER":"L","TUROCTOCOG ALFA PEGOL":"B","PLASMA PROTEIN-L WITH HUMAN ALBUMIN":"B","FLUOCINOLONE ACETONIDE":"D","FILAMENTOUS HAEMAGGLUTININ":"J","INACTIVATED POLIOMYELITIS VIRUS TYPE 1 (MAHONEY STRAIN)":"J","INACTIVATED POLIOMYELITIS VIRUS TYPE 2 (MEF-1 STRAIN)":"J","INACTIVATED POLIOMYELITIS VIRUS TYPE 3 (SAUKETT STRAIN)":"J","RIFAXIMIN":"A","CARIPRAZINE":"N","BROLUCIZUMAB":"S","OBETICHOLIC ACID":"A","TRIENTINE":"A","DROSPIRENONE":"G","MEPOLIZUMAB":"R","CIPROFLOXACINE":"J","LOPINAVIR":"J","RITONAVIR":"J","NONACOG BETA PEGOL":"B","IDARUBICIN":"L","TORSEMIDE":"C","CARMUSTINE":"L","NALTREXONE":"A","DESETHYL CANDESARTAN CILEXETIL":"C","CLADRIBINE":"L","THIOTEPA":"L","FOSAPREPITANT DIMEGLUMINE":"A","TAFAMIDIS":"N","POVIDONE-IODINE":"S","DEXKETOPROFEN TROMETHAMINE":"M","BICTEGRAVIR":"J","BRIGATINIB":"L","DACOMITINIB":"L","DELAFLOXACIN MEGLUMINE":"J","FULVESTRANT":"L","OLAPARIB":"L","TALAZOPARIB":"L","MILRINONE":"C","CHROMIC CHLORIDE":"B","COPPER CHLORIDE":"B","FERRIC CHLORIDE":"B","MANGANESE CHLORIDE TETRAHYDRATE":"B","SODIUM SELENITE":"B","CILOSTAZOL":"B","POSACONAZOLE":"J","DIACEREIN":"M","SAXAGLIPTIN":"A","TELOTRISTAT ETHYL":"A","SODIUM ZIRCONIUM CYCLOSILICATE":"V","PONATINIB":"L","TILDRAKIZUMAB":"L","CLOFARABINE":"L","MOGAMULIZUMAB":"L","VELMANASE ALFA":"A","ROMOSOZUMAB":"M","BUROSUMAB":"M","LINACLOTIDE":"A","TELAVANCIN":"J","RACECADOTRIL":"A","INFLUENZA A VIRUS A":"J","INDONESIA":"J","ERENUMAB":"N","ESKETAMINE":"N","MONOSODIUM":"A","INCLISIRAN":"C","AVATROMBOPAG":"B","BUTYLSCOPOLAMINE BROMIDE":"A","RASAGILINE":"N","LUSPATERCEPT":"B","EFAVIRENZ":"J","NEFOPAM":"N","ASFOTASE ALFA":"A","SACCHAROMYCES BOULARDII":"A","DURVALUMAB":"L","ICATIBANT":"B","NIFUROXAZIDE":"A","GILTERITINIB":"L","PEGCETACOPLAN":"L","LOMITAPIDE":"C","ETAMSYLATE":"B","RASBURICASE":"V","CETUXIMAB":"L","SEBELIPASE ALFA":"A","LOTEPREDNOL ETABONATE":"S","BRISBANE":"J","2018 (H1N1)":"J","KANSAS":"J","2017 (H3N2)":"J","COLORADO":"J","PHUKET":"J","VARICELLA ZOSTER VIRUS GLYCOPROTEIN E ADJUVANTED WITH AS01B":"J","TOREMIFENE":"L","ICOSAPENT ETHYL":"C","MECASERMIN":"H","DECITABINE":"L","TOLVAPTAN":"C","DEFIBROTIDE":"B","ANTI-D [RHO] IMMUNOGLOBULIN":"J","ATALUREN":"M","HUMAN IMMUNOGLOBULIN PROTEINS":"J","TORASEMIDE":"C","MACITENTAN":"C","LONOCTOCOG ALFA":"B","FOSCARNET":"J","NATALIZUMAB":"L","TRIFAROTENE":"D","LIVE ATTENUATED BACTERIA OF THE TYPE MYCOBACTERIUM BOVIS BCG (BACILLUS CALMETTE-GUERIN)":"L","CRISABOROLE":"D","INFLUENZA VIRUS INACTIVATED SPLIT":"J","MIDOSTAURIN":"L","RIZATRIPTAN":"N","BEROTRALSTAT":"B","BIMEKIZUMAB":"L","ONASEMNOGENE ABEPARVOVEC":"M","EPTINEZUMAB":"N","VASOPRESSIN":"H","SELUMETINIB":"L","APOMORPHINE":"N","CETYLPYRIDINIUM CHLORIDE":"R","LANADELUMAB":"B","ANAKINRA":"L","SODIUM PHENYLACETATE":"A","BENRALIZUMAB":"R","LISDEXAMFETAMINE DIMESILATE":"N","RABBIT ANTI HUMAN THYMOCYTE IMMUNOGLOBULIN":"L","LITHIUM CARBONATE":"N","ORNIDAZOLE":"P","METHYLTHIONINIUM CHLORIDE":"V","HUMAN HEMIN":"B","ROXADUSTAT":"B","PONESIMOD":"L","ORITAVANCIN":"J","HUMAN C1-ESTERASE INHIBITOR":"B","SODIUM FUSIDATE":"D","SELEXIPAG":"B","RELEBACTAM":"J","DAROLUTAMIDE":"L","ANIFROLUMAB":"L","ENCORAFENIB":"L","BINIMETINIB":"L","SOMATROGON":"H","PEGASPARGASE":"L","SODIUM VALPROATE":"N","GUANFACINE":"C","SOMAPACITAN":"H","FARICIMAB":"S","TEZEPELUMAB":"R","CYCLOSPORIN":"L","ABROCITINIB":"D","MACROGOL":"A","MISOPROSTOL":"G","VABORBACTAM":"J","BLEOMYCIN":"L","RANOLAZINE":"C","AVALGLUCOSIDASE ALFA":"A","OZANIMOD":"L","DOXYLAMINE":"R","OLIPUDASE ALFA":"A","POLYSACCHARIDE FOR SEROTYPES 1":"J","33F":"J","POLYSACCHARIDE FOR SEROTYPES 6B":"J","CRM197 PROTEIN":"J","DIFELIKEFALIN":"V","DAUNORUBICIN":"L","CALCITRIOL":"A","MARIBAVIR":"J","ATOGEPANT":"N","BICALUTAMIDE":"L","HUMAN PAPILLOMAVIRUS TYPE 31 L1 PROTEIN":"J","HUMAN PAPILLOMAVIRUS TYPE 33 L1 PROTEIN":"J","HUMAN PAPILLOMAVIRUS TYPE 45 L1 PROTEIN":"J","HUMAN PAPILLOMAVIRUS TYPE 52 L1 PROTEIN":"J","HUMAN PAPILLOMAVIRUS TYPE 58 L1 PROTEIN":"J","BIVALIRUDIN":"B","NORADRENALINE":"C","THROMBIN ALFA":"B","ULIPRISTAL":"G","FOMEPIZOLE":"V","RSV SUBGROUP A STABILISED PREFUSION F":"J","RSV SUBGROUP B STABILISED PREFUSION F":"J","DEUCRAVACITINIB":"L","OXOMEMAZINE":"R","TAFASITAMAB":"L","PROPYLTHIOURACIL":"H","ATAZANAVIR":"J","MAVACAMTEN":"C","ALBUTREPENONACOG ALFA (RECOMBINANT FUSION PROTEIN LINKING COAGULATION FACTOR IX WITH ALBUMIN)":"B","ACALABRUTINIB":"L","DUPILUMAB":"D","LENACAPAVIR":"J","TREPROSTINIL":"B","NIRAPARIB":"L","LIDOCAINE BASE":"N","EPTACOG BETA":"B","EPCORITAMAB":"L","A BRISBANE 02 2018 H1N1":"J","A KANSAS 14 2017 H3N2":"J","B COLORADO 06 2017":"J","B PHUKET 3073 2013":"J","VILAZODONE":"N","NERATINIB":"L","ELTROMBOPAG OLAMINE":"B","HYDRALAZINE":"C","PROPIVERINE":"G","PROGUNAIL":"P","LUTETIUM 177LU VIPIVOTIDE TETRAXETAN":"V","MANGANESE CHLORIDE":"B","GANCICLOVIR":"J","ANHYDROUS DEXTROSE":"A","TRISODIUM":"A","SAPROPTERIN":"A","RUFINAMIDE":"N","RITLECITINIB":"L","ECULIZUMAB":"L","TEDUGLUTIDE":"A","PENCICLOVIR":"D","FOSTAMATINIB DISODIUM HEXAHYDRATE":"B","NALBUPHINE":"N","FERRIC DERISOMALTOSE":"B","INACTIVATED SPLIT INFLUENZA VIRUS":"J","ENFORTUMAB":"L","RECOMBINANT CRISANTASPASE":"L","DANICOPAN":"L","HYDROUS BENZOYL PEROXIDE":"D","SODIUM NITROPRUSSIDE":"C","SAFINAMIDE":"N","LATANOPROSTENE BUNOD":"S","RABIES VACCINE INACTIVATED":"J","BNT162B2 OMICRON XBB.1.5 MRNA":"J","ALVERINE":"A","SIMETICONE":"A","VILANTEROL TRIFENATATE":"R","ACETAZOLAMIDE":"S","SODIUM ASCORBATE":"B","SODIUM PANTOTHENATE":"B","TREMELIMUMAB":"L","CEPHRADINE":"J","AMLODIPINE":"C","SPIRAMYCIN":"J","OXYBUTYNIN":"G","TIOCONAZOLE":"D","DICHLOROBENZYL ALCOHOL":"R","AMYLMETACRESOL":"R","VITAMIN B1":"A","VITAMIN B6":"A","VITAMIN B12":"B","INFANT FORMULA":"V","COMFORT INFANT FORMULA":"V","LACTOSE-FREE INFANT FORMULA":"V","ANTI-REGURGITATION INFANT FORMULA":"V","HYPOALLERGENIC INFANT FORMULA":"V","NUTRITIONAL SUPPLEMENT":"V","GLUCOSE TEST STRIPS":"V","HYPERTONIC SEAWATER":"R","VITAMINS":"A","MINERALS":"A","MUMPS VIRUS (JERYL LYNN, STRAIN RIT 4385) LIVE ATTENUATED":"J","RUBELLA VIRUS (WISTAR RA 27/3) LIVE ATTENUATED":"J","PNEUMOCOCCAL (STREPTOCOCCUS PNEUMONIAE) POLYSACCHARIDE CONJUGATE (SEROTYPE 1, 4, 5, 6B, 7F, 9V, 14, 18C, 19F AND 23F) VACCINE":"J","PNEUMOCOCCAL (STREPTOCOCCUS PNEUMONIAE) POLYSACCHARIDE (SEROTYPE 1, 2, 3, 4, 5, 6B, 7F, 8, 9N, 9V, 10A, 11A, 12F, 14, 15B, 17F, 18C, 19A, 19F, 20, 22F, 23F, 33F)":"J","PNEUMOCOCCAL POLYSACCHARIDE CONJUGATE VACCINE (15-VALENT, ADSORBED)":"J","CYD DENGUE VIRUS SEROTYPE (1,2,3 & 4)":"J","MENINGOCOCCAL GROUP B (NEISSERIA MENINGITIDIS) (STRAIN NZ98/254)":"J","INFLUENZA A VIRUS A/INDONESIA/5/2005 (H5N1) ANTIGEN (UV, FORMALDEHYDE INACTIVATED)":"J","INDACATEROL":"R","MEASLES MUMPS AND RUBELLA VIRUS VACCINE LIVE":"J","PNEUMOCOCCAL POLYSACCHARIDE CONJUGATE VACCINE":"J","PNEUMOCOCCAL VACCINE":"J"};
+let atcFilter='';
+const ATC_SALTS=['DIHYDROCHLORIDE','HYDROCHLORIDE','HYDROBROMIDE','MESYLATE','MALEATE','FUMARATE','SUCCINATE','TARTRATE','BESYLATE','PHOSPHATE','SULFATE','SULPHATE','NITRATE','ACETATE','VALERATE','PROPIONATE','DIPROPIONATE','BUTYRATE','PAMOATE','EMBONATE','LACTATE','CITRATE','GLUCONATE','STEARATE','PALMITATE','OLEATE','BENZOATE','SALICYLATE','TOSYLATE','HEMIFUMARATE','MONOHYDRATE','DIHYDRATE','TRIHYDRATE','ANHYDROUS','SODIUM','POTASSIUM','CALCIUM','MAGNESIUM','ZINC','HCL','HBR'];
+function atcNorm(p){p=String(p||'').trim().toUpperCase();let changed=true;
+  while(changed){changed=false;
+    for(const s of ATC_SALTS){if(p.endsWith(' '+s)&&p.length>s.length+3){p=p.slice(0,-(s.length+1)).trim();changed=true;}}}
+  return p;}
+function atcOf(r){
+  if(r._atc!==undefined)return r._atc;
+  const parts=[];{let _d=0,_c='';const _s=String(r['Scientific Name']||'').toUpperCase();for(const _ch of _s){if(_ch==='(')_d++;else if(_ch===')')_d=Math.max(0,_d-1);if(_d===0&&(_ch===','||_ch==='/'||_ch==='+')){parts.push(_c);_c='';}else _c+=_ch;}parts.push(_c);}const _parts=parts.map(atcNorm).filter(Boolean);parts.length=0;parts.push(..._parts);
+  let v='';
+  for(const p of parts){if(ATCMAP[p]){v=ATCMAP[p];break;}}
+  r._atc=v;return v;}
+function selAtc(v,el){
+  atcFilter=v;
+  document.querySelectorAll('#atcChips .chip').forEach(c=>c.classList.remove('active'));
+  if(el)el.classList.add('active');
+  applyFilter();updateDrugFilterUI();closeDrawers();}
+(function(){var ac=document.getElementById('atcChips');if(!ac)return;
+  ac.innerHTML='<button class="chip active" onclick="selAtc(\'\',this)">الكل</button>'
+    +Object.keys(ATCN).map(function(a){return '<button class="chip" onclick="selAtc(\''+a+'\',this)">'+a+' — '+ATCN[a]+'</button>';}).join('');})();
+
+function selLegalDrawer(el){
+  document.querySelectorAll('#legalChipsDrawer .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  legalFilter=el.getAttribute('data-legal')||'';
+  applyFilter();updateDrugFilterUI();closeDrawers();}
+function setLetterFilter(v,el){
+  letterFilter=v;
+  document.querySelectorAll('#letterChips .chip').forEach(c=>c.classList.remove('active'));
+  if(el)el.classList.add('active');
+  applyFilter();updateDrugFilterUI();closeDrawers();}
+function updateDrugFilterUI(){
+  const on=!!(legalFilter||letterFilter||atcFilter);
+  const fb=$('filterBtn');if(fb)fb.classList.toggle('on',on);
+  const st=$('filterState');if(!st)return;
+  st.classList.toggle('hidden',!on);
+  if(on)st.innerHTML='<span>🔎 التصفية الحالية: '+esc([legalFilter==='OTC'?'بدون وصفة':legalFilter==='Prescription'?'بوصفة طبية':'',letterFilter?'حرف '+letterFilter:'',atcFilter?'المجموعة العلاجية '+atcFilter+' — '+(ATCN[atcFilter]||''):''].filter(Boolean).join(' • '))+'</span><button onclick="clearDrugFilters()">✕ مسح التصفية</button>';}
+function clearDrugFilters(){window.paCatFilter='';document.querySelectorAll('.catbtn').forEach(function(b,i){b.classList.toggle('active',i===0);});
+  legalFilter='';letterFilter='';atcFilter='';
+  document.querySelectorAll('#atcChips .chip').forEach((c,i)=>c.classList.toggle('active',i===0));
+  document.querySelectorAll('#legalChipsDrawer .chip').forEach(c=>c.classList.toggle('active',!(c.getAttribute('data-legal')||'')));
+  document.querySelectorAll('#letterChips .chip').forEach(c=>c.classList.remove('active'));
+  applyFilter();updateDrugFilterUI();closeDrawers();}
+(function(){var lc=document.getElementById('letterChips');if(!lc)return;
+  lc.innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(l){return '<button class="chip letter" onclick="setLetterFilter(\''+l+'\',this)">'+l+'</button>';}).join('')
+    +'<button class="chip" onclick="setLetterFilter(\'ع\',this)">عربي</button>';})();
+
+const FLBL={'Drug Name':'الاسم التجاري','Drug Name (Arabic)':'الاسم بالعربي','Scientific Name':'المادة الفعالة (الاسم العلمي)','Strength':'التركيز','Strength Unit':'وحدة التركيز','Dosage Form':'الشكل الصيدلاني','Price (EGP)':'السعر (ج.م)','Package Size':'حجم العبوة','Pack Description':'وصف العبوة','Manufacturing Company':'الشركة المصنّعة','Country of Manufacture':'بلد التصنيع','Legal Status':'الحالة القانونية','Price Source':'مصدر السعر','Price Date Checked':'تاريخ التحقق من السعر','GTIN':'الباركود (GTIN)','Barcode':'الباركود'};
+const ORDER=['Drug Name','Scientific Name','Strength','Strength Unit','Dosage Form','Price (EGP)','Package Size','Pack Description','Manufacturing Company','Country of Manufacture','Legal Status','Price Source','Price Date Checked'];
+
+
+
+function applyFilter(){
+  const q=norm($('q').value);
+  shown=DRUGS.filter(r=>{
+    if(!paFormMatch(r))return false;
+    if(!paCatMatch(r))return false;
+    if(legalFilter&&r['Legal Status']!==legalFilter)return false;
+    if(atcFilter&&atcOf(r)!==atcFilter)return false;
+    if(letterFilter){const c=(r['Drug Name']||'').charAt(0).toUpperCase();if(letterFilter==='ع'){if(c>='A'&&c<='Z')return false;}else if(c!==letterFilter)return false;}
+    if(q)return qMatch(r._hay,q);
+    return true;});
+  if(q)shown.sort((a,b)=>paScore(b._hay,q)-paScore(a._hay,q));
+  shownN=0;$('dlist').innerHTML='';renderDrugs(false);}
+function renderDrugs(more){
+  const slice=shown.slice(shownN,shownN+PAGE);shownN+=slice.length;
+  const html=slice.map(r=>{
+    const i=(r._i!=null&&DRUGS[r._i]===r)?r._i:(r._i=DRUGS.indexOf(r));
+    return `<div class="card" onclick="openDrug(${i})">
+      <div class="rowflex"><div><div class="bname">${bdi(r['Drug Name'])}</div></div><div>${priceHtml(r)}</div></div>
+      <div class="gname">${esc(r['Scientific Name']||'')}</div>
+      <div class="meta">${bdi(strengthOf(r))} • ${esc(r['Dosage Form']||'')}${packOf(r)?' • '+bdi(packOf(r)):''}${legalBadge(r)}</div>
+      <div class="meta">${bdi(r['Manufacturing Company']||'')}${r['Country of Manufacture']?' — '+esc(r['Country of Manufacture']):''}</div>
+    </div>`;}).join('');
+  $('dlist').insertAdjacentHTML('beforeend',html||(shownN===0?'<div class="loading">لا توجد نتائج مطابقة</div>':''));
+  $('dcount').textContent=paLbl('النتائج: ','Results: ')+shown.length.toLocaleString((function(){try{return localStorage.getItem('pa_lang')==='en'?'en-US':'ar-EG';}catch(e){return 'ar-EG';}})())+(paIsEn()?' products':' منتجًا');
+  $('dmore').classList.toggle('hidden',shownN>=shown.length);}
+function openDrug(i){
+  const r=DRUGS[i];
+  let rows='';
+  ORDER.forEach(k=>{
+    if(k==='Price (EGP)'){
+      const p=priceOf(r);
+      rows+=`<tr><td class="k">${FLBL[k]}</td><td>${p!=null?'<b>'+esc(fmtP(p))+' '+paCurEG()+'</b>':'<span class="noprice">'+paLbl('السعر غير معروف','Price unavailable')+'</span>'}</td></tr>`;
+      return;}
+    if(k==='Price Source'||k==='Price Date Checked'){if(priceOf(r)==null)return;}
+    if(r[k])rows+=`<tr><td class="k">${FLBL[k]||k}</td><td>${esc(k==='Strength Unit'?String(r[k]).trim().replace(/,+$/,''):r[k])}</td></tr>`;});
+  Object.keys(r).filter(k=>!ORDER.includes(k)&&!k.startsWith('_')&&k!=='photo'&&k!=='Photo').forEach(k=>{rows+=`<tr><td class="k">${FLBL[k]||k}</td><td>${esc(k==='Strength Unit'?String(r[k]).trim().replace(/,+$/,''):r[k])}</td></tr>`;});
+  const comps=(r['Scientific Name']||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean);
+  let briefsHtml='';
+  comps.forEach(c=>{
+    const b=briefFor(c);if(!b)return;
+    if(typeof monoFor==='function'&&typeof MONO_IDX!=='undefined'&&MONO_IDX&&monoFor(c))return;
+    briefsHtml+=`<div class="brief" data-pa-brief="${esc(c.toUpperCase())}"><h3>${esc(c)}</h3>
+      <p><span class="lbl">ما هو؟</span> ${esc(b.u||'')}</p>
+      ${b.kids?`<p><span class="lbl">👶 الأطفال:</span> ${esc(b.kids)}</p>`:''}
+      ${b.tip?`<p><span class="lbl">💡 نصيحة صرف:</span> ${esc(b.tip)}</p>`:''}
+      ${b.preg?`<p><span class="lbl warn">🤰 الحمل:</span> ${esc(b.preg)}</p>`:''}
+      ${b.store?`<p><span class="lbl">🧊 التخزين:</span> ${esc(b.store)}</p>`:''}
+    </div>`;});
+  if(briefsHtml)briefsHtml=`<div class="secttl" style="margin-top:16px">ملخص سريع للمادة الفعالة (مرجع سريع — النشرة الداخلية للمنتج هي المرجع الأساسي):</div>`+briefsHtml;
+  let doseHtml='';
+  const fullKey=(r['Scientific Name']||'').trim().toUpperCase();
+  if(DOSING[fullKey]){doseHtml=doseSummaryHtml(r['Scientific Name'],fullKey);}
+  else{const seen=new Set();comps.forEach(c=>{const k=doseKeyFor(c);if(k&&!seen.has(k)){seen.add(k);doseHtml+=doseSummaryHtml(c,k);}});}
+  if(doseHtml)doseHtml=`<div class="secttl" style="margin-top:16px">الجرعات المرجعية (مرجع سريع — النشرة الداخلية هي المرجع الأساسي):</div>`+doseHtml;
+  const _ph=r.photo||r.Photo||'';
+  const photoHtml=(_ph&&/^(https:\/\/|packs\/)/.test(_ph))?`<img class="packimg" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" src="${esc(_ph)}" alt=""><p class="note" style="margin-top:2px">صورة العبوة — قد يختلف شكل العبوة أو حجمها حسب الدفعة والسوق.</p>`:'';
+  $('sheet').innerHTML=`<button type="button" onclick="closeModal()" style="position:sticky;top:0;float:right;margin-inline-end:8px;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:8px 14px;font-size:calc(14px * var(--pa-fs,1));font-weight:800;cursor:pointer;z-index:2">رجوع للقائمة ←</button>
+    <h2>${bdi(r['Drug Name'])}</h2><div class="sub">${esc(r['Scientific Name']||'')}</div>
+    ${photoHtml}
+    <table class="fields">${rows}</table>${productInfoHtml(comps)}${briefsHtml}${doseHtml}${altHtml(i)}${interDetailHtml(r)}
+    <p class="note" style="margin-top:12px">بيانات السوق المصري — الأسعار بالجنيه المصري ولا تظهر إلا حيثما توفّرت موثّقة؛ الأسعار في مصر تتغير بقرارات التسعير الرسمية فراجع السعر الحالي دائمًا.</p>`;
+  $('modal').classList.add('open');$('sheet').scrollTop=0;}
+
+/* ---------- Egypt cosmetics (mirrors the Saudi cosmetics UX; EGP prices) ---------- */
+
+/* Progressive loading (2026-12-30): drugs render first; every other
+   section loads in background / on first need, failures are VISIBLE. */
+async function paFetchLocalJson(file){
+  const r=await fetch(file);if(!r||!r.ok)throw new Error('http '+(r?r.status:'?'));
+  return r.json();}
+window.__paLoaders={
+  dose:async function(){
+    const [b,ds]=await Promise.all([paFetchLocalJson('briefs.json'),paFetchLocalJson('dosing.json')]);
+    if(!b||typeof b!=='object'||!ds||typeof ds!=='object'||!Object.keys(ds).length)throw new Error('dose-data');
+    BRIEFS=b;DOSING=ds;buildDoseProds();window.__paDoseDirty=true;
+    if(!$('viewDose').classList.contains('hidden'))renderDoseList();},
+  cos:async function(){
+    const c=await paFetchLocalJson('egypt-cosmetics.json');
+    if(!Array.isArray(c)||!c.length)throw new Error('cos-data');
+    applyEgyptCos(EG_STORED_COS||c);window.__paCosDirty=true;
+    if(!$('viewCos').classList.contains('hidden'))renderCos();},
+  inter:async function(){
+    const d=await paFetchLocalJson('interactions.json');
+    if(!d||!Array.isArray(d.rules)||!d.rules.length)throw new Error('inter-data');
+    INTER=d;buildIngList();try{renderFood();}catch(e){}},
+  photos:async function(){
+    const d=await paFetchLocalJson('photos.json');
+    if(!d||typeof d!=='object')throw new Error('photos-data');
+    PHOTOS=d;applyFilter();},
+  preg:async function(){
+    const pj=await paFetchLocalJson('pregnancy.json');
+    const entries=validPregMap(pj&&pj.entries);
+    if(!entries||!Object.keys(entries).length)throw new Error('preg-data');
+    PREG_BASE=entries;
+    if(pj.aliases&&typeof pj.aliases==='object'){PREG_ALIAS={};Object.keys(pj.aliases).forEach(a=>{const v=pj.aliases[a];PREG_ALIAS[a]=Array.isArray(v)?v:[v];});}
+    PREG_OVR=validPregMap(EG_STORED_PREG)||{};applyPreg();}
+};
+window.__paLoaded={};
+window.paEnsureSection=function(key){
+  if(window.__paLoaded[key])return window.__paLoaded[key];
+  const meta={dose:['الجرعات','dosing','viewDose'],cos:['التجميل','cosmetics','viewCos'],
+    inter:['التداخلات','interactions','viewInter'],photos:['صور العبوات','pack photos','viewDrugs'],
+    preg:['الحمل والرضاعة','pregnancy & breastfeeding','viewPreg']}[key];
+  window.__paSectionRetry[key]=function(){window.__paLoaded[key]=null;return window.paEnsureSection(key);};
+  window.__paLoaded[key]=Promise.resolve().then(window.__paLoaders[key])
+    .then(function(){paClearSectionError(key);return true;})
+    .catch(function(){window.__paLoaded[key]=null;
+      if(meta)paSectionError(key,meta[0],meta[1],meta[2]);return false;});
+  return window.__paLoaded[key];};
+
+window.paRetryInit=function(){if(window.__paInitBusy)return;var dl=document.getElementById('dlist');if(dl)dl.innerHTML='<div class="loading">جارٍ تحميل بيانات الأدوية…</div>';init();};
+async function init(){
+  if(window.__paInitBusy)return;window.__paInitBusy=true;
+  try{await paInitInner();}finally{window.__paInitBusy=false;}}
+async function paInitInner(){
+  try{await window.paBigReady;
+    try{const _eu=JSON.parse(localStorage.getItem('egypt_data_update_v1')||'null');const _clean=(_eu&&paValidUpdDate(_eu.date))?validEgRecords(_eu.records,1290):null;if(_clean&&paIsNewerDate(_eu.date,EG_DATA_DATE)){EG_DATA_DATE=String(_eu.date);EG_STORED_RECORDS=_clean;}}catch(e){}
+    try{const _ec=JSON.parse(localStorage.getItem('egypt_cos_update_v1')||'null');const _cleanC=(_ec&&paValidUpdDate(_ec.date))?validEgCos(_ec.products,476):null;if(_cleanC&&paIsNewerDate(_ec.date,EG_COS_DATE)){EG_COS_DATE=String(_ec.date);EG_STORED_COS=_cleanC;}}catch(e){}
+    try{const _ep=JSON.parse(localStorage.getItem('egypt_preg_update_v1')||'null');if(_ep&&paValidUpdDate(_ep.date)&&validPregMap(_ep.entries)){EG_PREG_DATE=String(_ep.date);EG_STORED_PREG=_ep.entries;}}catch(e){}
+  }catch(e){}
+  try{
+    /* Drugs FIRST: stored update wins, else bundled egypt.json; render
+       before cosmetics/interactions/pregnancy/dosing finish. */
+    let records=EG_STORED_RECORDS;
+    if(!records){const d=await paFetchLocalJson('egypt.json');records=d&&d.records;}
+    if(!Array.isArray(records)||!records.length)throw new Error('drugs-data');
+    applyEgyptDrugs(records);
+    refreshEgLabels();
+    Promise.allSettled(['dose','cos','inter','preg'].map(k=>window.paEnsureSection(k)))
+      .then(function(){buildDoseProds();buildIngList();checkEgyptUpdate(false);});
+  }catch(e){
+    $('dlist').innerHTML='<div class="loading" role="alert">⚠️ حدث خطأ أثناء تحميل بيانات الأدوية — ما تعتمدش على القائمة دي. <button class="calcbtn" onclick="paRetryInit()">🔄 إعادة المحاولة</button></div>';}
+}
+init();
+
+/* Merge stage 3 batch 1: shared utilities live in app.js. */
+
+function showTab(t){
+  closeDrawers();
+  ['drugs','dose','inter','preg','cos','about'].forEach(x=>{
+    $('view'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t);
+    var tb=$('tab'+x.charAt(0).toUpperCase()+x.slice(1));if(tb)tb.classList.toggle('active',x===t);});
+  var hd=$('hSearchDrugs'),hc=$('hSearchCos');
+  if(hd)hd.classList.toggle('hidden',t!=='drugs');
+  if(hc)hc.classList.toggle('hidden',t!=='cos');
+  var _v=$('view'+t.charAt(0).toUpperCase()+t.slice(1));if(_v){_v.classList.remove('view-enter');void _v.offsetWidth;_v.classList.add('view-enter');}window.scrollTo(0,0);if(t==='cos'&&window.__paCosDirty&&typeof renderCos==='function')renderCos();if(t==='dose'&&window.__paDoseDirty&&typeof renderDoseList==='function')renderDoseList();if(typeof renderFavRecent==='function')try{renderFavRecent();}catch(e){}}
+
+function altHtml(i){
+  const r=DRUGS[i];const group=(ALT[altKeyOf(r)]||[]).filter(j=>j!==i);
+  if(!group.length)return '';
+  const sorted=group.slice().sort((a,b)=>pvOf(DRUGS[a])-pvOf(DRUGS[b]));
+  const cheapest=sorted.find(j=>priceOf(DRUGS[j])!=null);
+  const forms={};sorted.forEach(j=>{const f=DRUGS[j]['Dosage Form']||'أخرى';(forms[f]=forms[f]||[]).push(j);});
+  const formList=Object.keys(forms).sort((a,b)=>Math.min(...forms[a].map(j=>pvOf(DRUGS[j])))-Math.min(...forms[b].map(j=>pvOf(DRUGS[j]))));
+  const CAP=40;let shownC=0,rowsHtml='';
+  formList.forEach(f=>{
+    if(shownC>=CAP)return;
+    rowsHtml+='<div class="secttl">'+esc(f)+':</div>';
+    forms[f].forEach(j=>{
+      if(shownC>=CAP)return;shownC++;
+      const a=DRUGS[j];
+      rowsHtml+='<div class="altrow" onclick="openDrug('+j+')"><div><div class="an">'+bdi(a['Drug Name'])+(j===cheapest?'<span class="cheap">'+paLbl('⭐ الأرخص','⭐ Cheapest')+'</span>':'')+'</div><div class="am">'+bdi(a['Manufacturing Company']||'')+' • '+esc(packOf(a)||'')+'</div></div><div class="price" style="font-size:calc(14px * var(--pa-fs,1))">'+(priceOf(a)!=null?fmtP(priceOf(a))+' '+paCurEG():paLbl('السعر غير معروف','Price unavailable'))+'</div></div>';});});
+  let h='<div class="secttl" style="margin-top:16px">🔄 بدائل بنفس المادة الفعالة والتركيز ('+group.length+') — مرتبة بالسعر تصاعديًا (ذات السعر الموثّق أولًا):</div>'+rowsHtml;
+  if(group.length>CAP)h+='<p class="note">يُعرض أول '+CAP+' بديلًا من أصل '+group.length+' — جميعها بنفس المادة الفعالة والتركيز.</p>';
+  return h;}
+</script>
+<script>
+(function(){
+  var cfg=window.PA_COUNTRY_CONFIG;
+  var src=document.querySelector('script[data-pa-country-block="'+cfg.code+'"]');
+  var s=document.createElement('script');
+  s.textContent=src.textContent;
+  document.body.appendChild(s);
+})();
+</script>
+<script>
+// v1.7: gentle rotating dhikr reminder line in the header (read-only, no interaction).
+(function(){
+  var phrases=[
+    'اللهم صلِّ وسلِّم على نبينا محمد ﷺ',
+    'أستغفر الله العظيم وأتوب إليه',
+    'سبحان الله وبحمده'
+  ];
+  var el=document.getElementById('dhikrLine');
+  if(!el)return;
+  var i=0;
+  setInterval(function(){
+    el.style.opacity='0';
+    setTimeout(function(){
+      i=(i+1)%phrases.length;
+      el.textContent=phrases[i];
+      el.style.opacity='1';
+    },800);
+  },7000);
+})();
+</script>
+
+<!-- v2.5: switch-country control lives in the header as a globe-only button (see .globebtn). -->
+<script>syncThemeBtn();</script>
+
+<script>
+/* v3.1 TEST BUILD (Mohamed preview before testers): font size, favourites,
+   recent searches, WhatsApp share, cheaper-alternative shortcut, barcode UI.
+   Barcode data note: bundled datasets carry NO GTIN/barcode field (verified
+   2026-12-13), so scanning matches the Saudi registration number when the
+   printed code contains it, otherwise a graceful not-found message. */
+(function(){
+var COUNTRY=window.PA_COUNTRY_CONFIG.code, CUR=(COUNTRY==='EG'?paCurEG():paCurSA());
+try{localStorage.setItem('pa_country',COUNTRY);}catch(e){}
+/* ---- font size ---- */
+var applyFont=window.paApplyFont;
+applyFont(parseFloat(localStorage.getItem('pa_fontscale')||'1')||1);
+/* ---- toast ---- */
+window.paToast=function(msg){var t=document.getElementById('paToast');if(!t){t=document.createElement('div');t.id='paToast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},3400);};
+/* ---- storage helpers ---- */
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+paInitFavShare(COUNTRY,CUR,load,save,applyFont);
+/* ---- barcode camera in every search bar ---- */
+var scanTarget=null,scanStream=null,scanTimer=null,scanGen=0;
+function wrapSearch(id){var el=document.getElementById(id);if(!el||el.parentNode.classList.contains('searchwrap'))return;
+  var wrap=document.createElement('span');wrap.className='searchwrap';
+  el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
+  var btn=document.createElement('button');btn.type='button';btn.className='cambtn';btn.textContent='📷';
+  btn.setAttribute('aria-label','بحث بالباركود');btn.title='بحث بالباركود';
+  btn.onclick=function(){openScanner(id);};wrap.appendChild(btn);}
+['q','cq','bq','dq','iq1','iq2','pq'].forEach(wrapSearch);
+function scannerEls(){var ov=document.getElementById('scanOv');if(ov)return ov;
+  ov=document.createElement('div');ov.id='scanOv';ov.className='scanov';
+  ov.innerHTML='<div style="font-size:calc(18px * var(--pa-fs,1));font-weight:800;margin-bottom:10px">📷 صوّر باركود العلبة</div>'
+    +'<div class="scanwrap"><video id="scanVideo" autoplay playsinline muted></video><div class="scanguide"></div></div>'
+    +'<div id="scanMsg" style="margin-top:10px;font-size:calc(14px * var(--pa-fs,1));line-height:1.7">وجّه الكاميرا للباركود…</div>'
+    +'<input id="scanManual" placeholder="أو اكتب رقم الباركود (GTIN) / رقم التسجيل يدويًا">'
+    +'<div class="row"><button onclick="paScanManual()">🔎 بحث بالرقم</button><button class="alt" id="scanTorch" onclick="paToggleTorch()">🔦 فلاش</button><button class="alt" onclick="paCloseScanner()">إغلاق</button></div>';
+  document.body.appendChild(ov);return ov;}
+var scanTorchOn=false,scanBusy=false,scanFrame=0;
+window.paToggleTorch=function(){if(!scanStream)return;var t=scanStream.getVideoTracks()[0];if(!t)return;
+  scanTorchOn=!scanTorchOn;try{t.applyConstraints({advanced:[{torch:scanTorchOn}]}).catch(function(){});}catch(e){}
+  var b=document.getElementById('scanTorch');if(b)b.textContent=scanTorchOn?'🔦 إطفاء':'🔦 فلاش';};
+window.openScanner=function(targetId){scanTarget=targetId;var myGen=++scanGen;var ov=scannerEls();ov.classList.add('open');scanTorchOn=false;
+  var msg=document.getElementById('scanMsg');msg.textContent='حطّ المربع (DataMatrix) أو الباركود جوه الإطار الأصفر وقرّب العلبة لحد ما يملاه…';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='الكاميرا غير متاحة هنا — اكتب الرقم يدويًا تحت.';return;}
+  var cons={video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}};
+  navigator.mediaDevices.getUserMedia(cons).then(function(stream){
+    if(myGen!==scanGen){stream.getTracks().forEach(function(t){t.stop();});return;}
+    scanStream=stream;var v=document.getElementById('scanVideo');v.srcObject=stream;
+    try{var _vp=v.play();if(_vp&&_vp.catch)_vp.catch(function(){});}catch(e){}
+    var track=stream.getVideoTracks()[0];
+    if(track){try{var caps=track.getCapabilities?track.getCapabilities():{};var adv=[];
+      if(caps.focusMode&&caps.focusMode.indexOf('continuous')>=0)adv.push({focusMode:'continuous'});
+      if(caps.zoom&&caps.zoom.max>1)adv.push({zoom:Math.min(2.5,caps.zoom.max)});
+      if(adv.length)track.applyConstraints({advanced:adv}).catch(function(){});}catch(e){}}
+    /* v3.1.6: ZXing (bundled offline zxing.min.js) is the PRIMARY decoder —
+       WebView BarcodeDetector DataMatrix support is weak/absent on small
+       Saudi pack codes. BarcodeDetector runs as fallback every 5th frame
+       (and alone if ZXing fails to load). Center-crop+zoom pipeline kept. */
+    var canvas=document.createElement('canvas');canvas.width=720;canvas.height=720;
+    var ctx=canvas.getContext('2d',{willReadFrequently:true});
+    var cropSrc=function(invert){var vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
+      var side=Math.floor(Math.min(vw,vh)*0.62),sx=Math.floor((vw-side)/2),sy=Math.floor((vh-side)/2);
+      ctx.filter='none';ctx.globalCompositeOperation='source-over';
+      ctx.drawImage(v,sx,sy,side,side,0,0,720,720);
+      if(invert){ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,720,720);ctx.globalCompositeOperation='source-over';}
+      return canvas;};
+    var fullSrc=function(){var vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
+      ctx.filter='none';ctx.globalCompositeOperation='source-over';
+      ctx.drawImage(v,0,0,vw,vh,0,0,720,720);return canvas;};
+    var zxReader=null,zxReady=false,zxLum=null;
+    var zxInit=function(){if(zxReady)return true;
+      if(typeof ZXing==='undefined')return false;
+      try{var hints=new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.DATA_MATRIX,ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.PDF_417,ZXing.BarcodeFormat.AZTEC]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+        zxReader=new ZXing.MultiFormatReader();zxReader.setHints(hints);zxReady=true;return true;
+      }catch(e){return false;}};
+    var zxDecode=function(cnv){if(!zxInit())return null;
+      try{var img=ctx.getImageData(0,0,720,720),d=img.data;
+        var lum=zxLum||(zxLum=new Uint8ClampedArray(720*720));
+        for(var i=0,j=0;i<d.length;i+=4,j++)lum[j]=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;
+        var src=new ZXing.RGBLuminanceSource(lum,720,720);
+        var bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src));
+        var res=zxReader.decodeWithState(bmp);
+        return res?res.getText():null;
+      }catch(e){return null;}};
+    var det=null;
+    if('BarcodeDetector' in window){
+      var want=['data_matrix','qr_code','ean_13','ean_8','upc_a','upc_e','code_128','code_39','pdf417','aztec'];
+      var mkDet=function(fmts){try{det=new BarcodeDetector({formats:fmts});}catch(e){try{det=new BarcodeDetector();}catch(e2){det=null;}}};
+      if(BarcodeDetector.getSupportedFormats){BarcodeDetector.getSupportedFormats().then(function(sup){
+        var fmts=want.filter(function(f){return sup.indexOf(f)>=0;});mkDet(fmts.length?fmts:undefined);
+      }).catch(function(){mkDet(want);});}else mkDet(want);
+    }
+    var loadZx=function(){return new Promise(function(res){
+      if(typeof ZXing!=='undefined'){res(true);return;}
+      var s=document.createElement('script');s.src='zxing.min.js';
+      s.onload=function(){res(zxInit());};s.onerror=function(){res(false);};
+      document.head.appendChild(s);});};
+    loadZx().then(function(ok){
+      if(myGen!==scanGen)return;
+      if(!ok&&!det){msg.textContent='تعذّر تحميل قارئ الباركود — اكتب الرقم يدويًا تحت.';return;}
+      var loop=function(){if(myGen!==scanGen||!scanStream)return;
+        if(scanBusy||v.readyState<2){scanTimer=setTimeout(loop,120);return;}
+        scanBusy=true;scanFrame++;
+        var mode=scanFrame%5;
+        var src=(mode===4)?fullSrc():cropSrc(mode===3);
+        if(!src){scanBusy=false;scanTimer=setTimeout(loop,120);return;}
+        /* fallback frame: native BarcodeDetector (good on linear codes) */
+        if(mode===4&&det){
+          det.detect(src).then(function(codes){scanBusy=false;
+            if(myGen!==scanGen)return;
+            if(codes&&codes.length&&codes[0].rawValue){var code=codes[0].rawValue;paCloseScanner();handleCode(code);return;}
+            scanTimer=setTimeout(loop,60);
+          }).catch(function(){scanBusy=false;scanTimer=setTimeout(loop,60);});
+          return;}
+        /* primary: ZXing synchronous decode of the cropped/zoomed frame */
+        var text=zxDecode(src);scanBusy=false;
+        if(text){paCloseScanner();handleCode(text);return;}
+        scanTimer=setTimeout(loop,40);};
+      loop();});
+  }).catch(function(){if(myGen===scanGen)msg.textContent='تعذّر فتح الكاميرا (إذن الكاميرا؟) — اكتب الرقم يدويًا تحت.';});};
+window.paCloseScanner=function(){scanGen++;var ov=document.getElementById('scanOv');if(ov)ov.classList.remove('open');
+  if(scanTimer){clearTimeout(scanTimer);clearInterval(scanTimer);scanTimer=null;}scanBusy=false;scanTorchOn=false;
+  if(scanStream){scanStream.getTracks().forEach(function(t){t.stop();});scanStream=null;}
+  var _sv=document.getElementById('scanVideo');if(_sv)_sv.srcObject=null;};
+window.paScanManual=function(){var el=document.getElementById('scanManual');var code=el?el.value.trim():'';if(!code)return;paCloseScanner();handleCode(code);};
+function paParseGS1(raw){
+  /* Saudi packs: GS1 DataMatrix payload, e.g. (01)GTIN14(17)YYMMDD(10)batch(21)serial,
+     or FNC1-separated without parentheses, or a GS1 Digital Link URL. */
+  var s=String(raw||'').trim();var out={gtin:'',expiry:'',batch:'',serial:'',raw:s};
+  var m=s.match(/\(01\)(\d{14})/)||s.match(/\/01\/(\d{14})/)||s.match(/^(?:\]d2|\]Q3)?[\x1d]?01(\d{14})/);
+  if(m)out.gtin=m[1];
+  var e=s.match(/\(17\)(\d{6})/)||s.match(/[\x1d]17(\d{6})/)||s.match(/^(?:\]d2|\]Q3)?[\x1d]?01\d{14}17(\d{6})/);
+  if(e)out.expiry=e[1];
+  var b=s.match(/\(10\)([^\x1d()]+)/);if(b)out.batch=b[1];
+  var sn=s.match(/\(21\)([^\x1d()]+)/);if(sn)out.serial=sn[1];
+  if(!out.gtin){var d=s.replace(/[^0-9]/g,'');
+    if(/^\d{8}$|^\d{12,14}$/.test(d))out.gtin=d;}
+  return out;}
+function paCodeCandidates(p){
+  var set={};function add(x){if(x)set[String(x)]=1;}
+  add(p.gtin);
+  if(p.gtin){add(p.gtin.replace(/^0+/,''));
+    if(p.gtin.length===13)add('0'+p.gtin);
+    if(p.gtin.length===12)add('00'+p.gtin);
+    if(p.gtin.length===14)add(p.gtin.slice(1));}
+  add(String(p.raw||'').replace(/[^0-9A-Za-z-]/g,''));
+  return Object.keys(set);}
+function paRecordCodes(r){
+  var vals=[];['GTIN','Gtin','gtin','Barcode','barcode','EAN','EAN-13','UPC'].forEach(function(k){
+    if(r&&r[k]!=null&&r[k]!=='')vals.push(String(r[k]).replace(/[^0-9]/g,''));});
+  return vals;}
+function paExpiryLbl(yymmdd){
+  if(!/^\d{6}$/.test(yymmdd||''))return '';
+  return ' • الصلاحية: '+yymmdd.slice(2,4)+'/20'+yymmdd.slice(0,2);}
+/* ---- v3.1.4: GTIN map (embedded gtin.json fallback + downloaded updates.json
+   "gtin" section). Reverse index: every GTIN variant -> {t:'drug'|'cos',k:key}.
+   Saudi drug key = Registration Number; Egypt drug key = "Drug Name|Package Size";
+   cosmetics key = "brand|name|size". ---- */
+var GTIN_IDX=null,GTIN_PROMISE=null;
+function paGtinVariants(x){var d=String(x||'').replace(/[^0-9]/g,'');if(!d)return[];
+  var set={};function add(v){if(v)set[v]=1;}
+  add(d);add(d.replace(/^0+/,''));
+  if(d.length<14)add(('00000000000000'+d).slice(-14));
+  if(d.length===14)add(d.slice(1));
+  if(d.length===13)add('0'+d);
+  if(d.length===12)add('00'+d);
+  return Object.keys(set);}
+function paIndexGtin(g,overwrite){try{
+  if(!g||typeof g!=='object')return;
+  var sec=(COUNTRY==='SA')?g.saudi:g.egypt;if(!sec)return;
+  if(!GTIN_IDX)GTIN_IDX={};
+  [['drug',sec.drugs],['cos',sec.cosmetics]].forEach(function(pair){
+    var map=pair[1];if(!map||typeof map!=='object')return;
+    Object.keys(map).forEach(function(k){
+      var list=Array.isArray(map[k])?map[k]:[map[k]];
+      list.forEach(function(gt){paGtinVariants(gt).forEach(function(v){
+        /* downloaded corrections (overwrite) beat the bundled map; the
+           bundled map only fills gaps it does not already know. */
+        if(overwrite||!GTIN_IDX[v])GTIN_IDX[v]={t:pair[0],k:k};});});});});
+}catch(e){}}
+window.paSetGtin=async function(g){
+  await paBigSet('pa_gtin_update_v1',JSON.stringify(g));
+  paIndexGtin(g,true);};
+function paEnsureGtin(){
+  if(GTIN_PROMISE)return GTIN_PROMISE;
+  GTIN_PROMISE=(async function(){
+    try{var r=await fetch('gtin.json');if(!r||!r.ok)throw new Error('gtin');paIndexGtin(await r.json(),false);if(!GTIN_IDX||!Object.keys(GTIN_IDX).length)throw new Error('gtin-empty');paClearSectionError('gtin');}catch(e){window.__paSectionRetry.gtin=function(){GTIN_PROMISE=null;return paEnsureGtin();};paSectionError('gtin','بيانات الباركود','barcode data','viewDrugs');}
+    try{var s=JSON.parse(localStorage.getItem('pa_gtin_update_v1')||'null');if(s)paIndexGtin(s,true);}catch(e){}
+    try{if(typeof DATA_OVR!=='undefined'&&DATA_OVR&&DATA_OVR.gtin)paIndexGtin(DATA_OVR.gtin,true);}catch(e){}
+    return GTIN_IDX;})();
+  return GTIN_PROMISE;}
+/* GTIN loads on first scan (handleCode awaits paEnsureGtin). */
+function paFindDrugByGtinKey(k){
+  if(COUNTRY==='SA'){for(var i=0;i<DRUGS.length;i++)if(String(DRUGS[i]['Registration Number']||'')===k)return i;return -1;}
+  var parts=k.split('|'),nm=parts[0],pk=parts.slice(1).join('|');
+  var nameOnly=-1;
+  for(var i=0;i<DRUGS.length;i++){var r=DRUGS[i];
+    if(r['Drug Name']===nm){if(nameOnly<0)nameOnly=i;
+      var rp=r['Package Size']||r['Pack Description']||'';
+      if(!pk||rp===pk)return i;}}
+  if(nameOnly>=0)return nameOnly;
+  var nn=(typeof norm==='function')?norm(nm):nm.toLowerCase();
+  for(var i=0;i<DRUGS.length;i++)if(((typeof norm==='function')?norm(DRUGS[i]['Drug Name']||''):String(DRUGS[i]['Drug Name']||'').toLowerCase())===nn)return i;
+  return -1;}
+function paFindCosByGtinKey(k){
+  if(typeof COS==='undefined'||!COS.length)return -1;
+  var parts=k.split('|'),brand=parts[0],size=parts.length>2?parts[parts.length-1]:'',nm=parts.slice(1,parts.length>2?parts.length-1:undefined).join('|');
+  var brandName=-1,nameOnly=-1;
+  for(var i=0;i<COS.length;i++){var c=COS[i];
+    if(c.name===nm){if(nameOnly<0)nameOnly=i;
+      if(c.brand===brand){if(brandName<0)brandName=i;
+        if(!size||String(c.size||'')===size)return i;}}}
+  return brandName>=0?brandName:nameOnly;}
+function paFirstActive(s){return String(s||'').split(/[,+\/\n]/)[0].replace(/\d+(\.\d+)?\s*%/g,'').trim();}
+function paRouteDrug(found,parsed){
+  var r=DRUGS[found],target=document.getElementById(scanTarget||'q');
+  if(scanTarget==='pq'&&target){target.value=r['Drug Name'];renderPreg();}
+  else if((scanTarget==='iq1'||scanTarget==='iq2')&&target){target.value=paFirstActive(r['Scientific Name'])||r['Drug Name'];renderPick(scanTarget==='iq1'?1:2);}
+  else if(scanTarget==='bq'&&target){target.value=r['Drug Name'];if(typeof renderBrandPick==='function')renderBrandPick();}
+  else if(scanTarget==='dq'&&target){target.value=r['Drug Name'];if(typeof renderDoseList==='function')renderDoseList();}
+  else{openDrug(found);}
+  paToast('✅ لقينا الصنف: '+r['Drug Name']+paExpiryLbl(parsed.expiry));}
+function paRouteCos(ci,parsed){
+  var c=COS[ci],target=document.getElementById(scanTarget||'cq');
+  if(scanTarget==='pq'&&target){target.value=paFirstActive(c.actives)||c.name;renderPreg();}
+  else if((scanTarget==='iq1'||scanTarget==='iq2')&&target){target.value=paFirstActive(c.actives)||c.name;renderPick(scanTarget==='iq1'?1:2);}
+  else{if(typeof showTab==='function')showTab('cos');
+    var ct=document.getElementById('cq');if(ct){ct.value=c.name;renderCos();}}
+  paToast('✅ لقينا الصنف: '+c.name+paExpiryLbl(parsed.expiry));}
+async function handleCode(rawCode){var parsed=paParseGS1(rawCode);
+  var cands=paCodeCandidates(parsed);if(!cands.length)return;
+  var code=parsed.gtin||cands[0];
+  await paEnsureGtin();
+  for(var w=0;w<25&&(!DRUGS||!DRUGS.length);w++)await new Promise(function(res){setTimeout(res,200);});
+  /* 1) GTIN map: embedded gtin.json + downloaded updates.json "gtin" section */
+  if(GTIN_IDX){
+    var entry=null;
+    for(var ci2=0;ci2<cands.length&&!entry;ci2++)entry=GTIN_IDX[cands[ci2]]||null;
+    if(entry){
+      if(entry.t==='drug'){var di=paFindDrugByGtinKey(entry.k);if(di>=0){paRouteDrug(di,parsed);return;}}
+      else{var coi=paFindCosByGtinKey(entry.k);if(coi>=0){paRouteCos(coi,parsed);return;}}}}
+  /* 2) per-record GTIN/barcode fields (overlay products & cosmetics) */
+  var found=-1;
+  for(var i=0;i<DRUGS.length&&found<0;i++){var codes=paRecordCodes(DRUGS[i]);
+    for(var j=0;j<codes.length;j++){var rc=codes[j];
+      if(cands.indexOf(rc)>=0||cands.indexOf(rc.replace(/^0+/,''))>=0||cands.indexOf(('00000000000000'+rc).slice(-14))>=0){found=i;break;}}}
+  if(found>=0){paRouteDrug(found,parsed);return;}
+  if(typeof COS!=='undefined'&&COS.length){
+    for(var ci=0;ci<COS.length;ci++){var cc=paRecordCodes(COS[ci]);var hit=false;
+      for(var cj=0;cj<cc.length;cj++){if(cands.indexOf(cc[cj])>=0||cands.indexOf(cc[cj].replace(/^0+/,''))>=0||cands.indexOf(('00000000000000'+cc[cj]).slice(-14))>=0){hit=true;break;}}
+      if(hit){paRouteCos(ci,parsed);return;}}}
+  /* 3) registration number contained in the code */
+  for(var i=0;i<DRUGS.length;i++){var reg=String(DRUGS[i]['Registration Number']||'');
+    if(reg&&cands.some(function(c){return c===reg;})){paRouteDrug(i,parsed);return;}}
+  var target=document.getElementById(scanTarget||'q');
+  if(target){target.value=code;target.dispatchEvent(new Event('input',{bubbles:true}));}
+  paToast('الباركود ده ('+code+') مش موجود في قاعدة بيانات التطبيق لسه'+paExpiryLbl(parsed.expiry)+' — جرّب البحث بالاسم');}
+/* country tabs inside About are plain links handled inline; refresh fav box once data loads */
+var tries=0;var iv=setInterval(function(){tries++;if(DRUGS&&DRUGS.length){renderFavRecent();clearInterval(iv);}if(tries>40)clearInterval(iv);},500);
+})();
+</script>
+
+<script>paInitNotify();</script>
+
+<script>
+/* v3.1.7: website deep-link button on product detail. Opens the public
+   catalog page for this exact product in the external browser
+   (MainActivity shouldOverrideUrlLoading / onCreateWindow handle _blank). */
+(function(){
+var PART=window.PA_COUNTRY_CONFIG.part;
+var WEB_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/catalog.html?p=';
+function webBtn(url){
+  var b=document.createElement('button');
+  b.className='paWebBtn';
+  b.textContent='🌐 معلومات أكتر على الموقع';
+  b.onclick=function(){window.open(url,'_blank');};
+  return b;}
+function drugUrl(r){
+  if(!r)return null;
+  if(PART==='sa'){var reg=r['Registration Number'];return reg?WEB_BASE+'sa:drug:'+reg:null;}
+  var nm=r['Drug Name'];return nm?WEB_BASE+'eg:drug:'+encodeURIComponent(nm):null;}
+/* drug detail modal (openDrug) */
+if(typeof window.openDrug==='function'){
+  var _od=window.openDrug;
+  window.openDrug=function(i){_od(i);
+    try{var r=(typeof DRUGS!=='undefined')?DRUGS[i]:null;var url=drugUrl(r);if(!url)return;
+      var sheet=document.getElementById('sheet');if(!sheet||sheet.querySelector('.paWebBtn'))return;
+      var bar=sheet.querySelector('.actionbar');
+      if(!bar){bar=document.createElement('div');bar.className='actionbar';
+        var sub=sheet.querySelector('.sub');
+        if(sub&&sub.nextSibling)sheet.insertBefore(bar,sub.nextSibling);else sheet.appendChild(bar);}
+      bar.appendChild(webBtn(url));}catch(e){}};}
+/* cosmetics cards (the card itself is the detail view) */
+paInitCosDecorate(webBtn);
+})();
+</script>
+
+<script>
+paInitLang();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){paAboutEn();paSyncSettings();});
+if(typeof showTab==='function'){var _paShowTab=showTab;showTab=function(t){_paShowTab(t);if(t==='about'){paAboutEn();paTranslateNode(document.getElementById('viewAbout'));try{paSyncSettingsPanel();}catch(e){}}};}
+</script>
+
+<script>
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paBindSettings);
+else paBindSettings();
+</script>
+<aside class="drawer" id="paSettingsDrawer" aria-label="الإعدادات">
+<div class="settingsbox" id="paSettingsBox">
+      <div class="dhead"><span id="paSetTitle">⚙️ الإعدادات</span><button class="x" aria-label="إغلاق" title="إغلاق" onclick="closeDrawers()">✕</button></div>
+      <div class="setrow"><div class="secttl" id="paSetCountry">الدولة</div>
+        <div class="seg"><button id="paCountryEG" data-pa-country="EG">🇪🇬 مصر</button><button id="paCountrySA" class="active" data-pa-country="SA">🇸🇦 السعودية</button></div></div>
+      <div class="setrow btnrow"><div class="secttl" id="paSetLang">🌐 لغة التطبيق</div>
+        <div class="seg"><button id="paLangAr" data-pa-lang="ar">العربية</button><button id="paLangEn" dir="ltr" data-pa-lang="en">English</button></div></div>
+      <div class="setrow btnrow"><div class="secttl" id="paSetTheme">الوضع الفاتح / الداكن</div>
+        <div class="seg"><button id="paThemeDay" data-pa-theme="light">☀️ الوضع الفاتح</button><button id="paThemeDark" data-pa-theme="dark">🌙 الوضع الداكن</button></div></div>
+      <div class="setrow btnrow"><div class="secttl" id="paSetFont">حجم الخط</div>
+        <div dir="ltr" style="display:flex;align-items:center;gap:8px"><button type="button" class="fontbtn" aria-label="A-" onclick="paFontStep(-0.1)">A-</button><input class="fontslider" id="paFontSlider" type="range" dir="ltr" min="0.85" max="1.4" step="0.05" value="1" aria-label="حجم الخط" style="flex:1"><button type="button" class="fontbtn" aria-label="A+" onclick="paFontStep(0.1)">A+</button></div>
+        <div class="fontends" style="justify-content:center"><span class="fontpct" id="paFontPct" dir="ltr">100%</span></div><div class="fontpreview" id="paFontPreview">حجم الخط</div></div>
+      <div class="setrow switchrow btnrow" onclick="if(!event.target.closest('.switch')){var c=document.getElementById('paNotifySwitch');c.checked=!c.checked;paNotifySwitchChange(c)}"><div class="secttl" id="paSetNotify" style="margin:0">🔔 التنبيهات</div>
+        <label class="switch"><input type="checkbox" id="paNotifySwitch" onchange="paNotifySwitchChange(this)"><span class="track"></span></label></div>
+          <div class="setrow"><div class="secttl" id="paSupportTitle">🤲 ادعم تطوير مساعد الصيدلي</div>
+        <p class="note" style="margin:0 0 8px">التطبيق مجاني وبدون إعلانات، وجزء منه بيطلع لوجه الله تعالى.</p>
+        <button type="button" class="supportbtn" id="paSupportBtn" onclick="paOpenSupport()">🤲 دعم تطوير التطبيق</button></div>
+      <div class="setrow btnrow hidden" id="paWebVisitsRow"><div class="secttl" id="paWebVisitsTitle">🌐 زيارات نسخة الويب</div><div class="verval" id="paWebVisits">…</div></div>
+      <div class="setrow btnrow"><div class="secttl" id="paVersionTitle">الإصدار</div><div class="verval" dir="ltr">v3.6.31 (125)</div></div>
+</div>
+</aside>
+<script>
+/* Back navigation v2 (Mohamed 2026-12-19): phone back steps back one layer:
+   drug detail sheet FIRST -> scanner/owner/history -> drawer/settings ->
+   dose detail -> any tab -> main drug list -> clear search/filter.
+   Only VISIBLE layers consume a back press (an invisible leftover overlay
+   must never swallow it). MainActivity calls window.__paBack().
+   Merge stage 4: web Escape calls __paBack(true) = top open layer only
+   (update dialog -> modal -> history -> owner -> scanner -> drawer),
+   without the dose/tab/search/filter steps below. */
+window.__paBack=function(onlyLayers){
+  function vis(el){try{return !!el&&el.classList.contains('open')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';}catch(e){return !!el&&el.classList.contains('open');}}
+  try{
+    var upd=document.getElementById('paAppUpd');
+    if(upd){if(upd.dataset&&upd.dataset.forced==='1')return true;upd.remove();return true;}
+    var modal=document.getElementById('modal');
+    if(vis(modal)){modal.classList.remove('open');return true;}
+    var hist=document.getElementById('paHistModal');
+    if(vis(hist)){hist.classList.remove('open');return true;}
+    var own=document.querySelector('.ownerov.open');
+    if(vis(own)){own.classList.remove('open');return true;}
+    var scan=document.getElementById('scanOv');
+    if(vis(scan)){if(typeof paCloseScanner==='function')paCloseScanner();scan.classList.remove('open');return true;}
+    var dr=document.querySelector('.drawer.open');
+    if(dr){if(typeof closeDrawers==='function')closeDrawers();else dr.classList.remove('open');return true;}
+    if(onlyLayers)return false;
+    var dc=document.getElementById('dosecalc');
+    if(dc&&dc.innerHTML.trim()&&typeof doseSel!=='undefined'&&doseSel){
+      doseSel=null;doseBrand=null;doseBrandConc=null;
+      if(typeof renderCalc==='function')renderCalc();
+      window.scrollTo(0,0);return true;}
+    var tabs=['drugs','dose','inter','preg','cos','about'],cur=null;
+    for(var i=0;i<tabs.length;i++){
+      var v=document.getElementById('view'+tabs[i].charAt(0).toUpperCase()+tabs[i].slice(1));
+      if(v&&!v.classList.contains('hidden')){cur=tabs[i];break;}}
+    if(cur&&cur!=='drugs'){if(typeof showTab==='function')showTab('drugs');return true;}
+    var q=document.getElementById('q');
+    if(q&&q.value){q.value='';if(typeof applyFilter==='function')applyFilter();return true;}
+    if(typeof curFilter!=='undefined'&&curFilter&&(curFilter.type!=='all'||(typeof legalFilter!=='undefined'&&legalFilter))){
+      if(typeof clearDrugFilters==='function')clearDrugFilters();return true;}
+    return false;
+  }catch(e){
+    try{var m=document.getElementById('modal');if(m&&m.classList.contains('open')){m.classList.remove('open');return true;}}catch(_){}
+    return false;}
+};
+</script>
+<script>paInitWebNav();</script>
+<script>
+/* Merge stage 3 batch 6: monograph logic lives in app.js; install the openDrug wrapper at the exact original point. */
+paInitMonoOpenDrug();
+</script>
+
+
+<script>
+window.paCatFilter='';
+var PA_CATS={
+ acid:['omeprazole','esomeprazole','pantoprazole','lansoprazole','rabeprazole','famotidine','ranitidine','aluminium hydroxide','aluminum hydroxide','magnesium hydroxide','alginate','sucralfate','vonoprazan','cimetidine','nizatidine'],
+ cold:['pseudoephedrine','phenylephrine','dextromethorphan','guaifenesin','ambroxol','bromhexine','carbocisteine','oxymetazoline','xylometazoline','menthol'],
+ allergy:['cetirizine','loratadine','fexofenadine','levocetirizine','desloratadine','chlorpheniramine','diphenhydramine','bilastine','rupatadine','ebastine','ketotifen'],
+ pain:['paracetamol','ibuprofen','diclofenac','ketoprofen','naproxen','celecoxib','meloxicam','tramadol','acetylsalicylic','metamizole','dexketoprofen','etoricoxib','aceclofenac','lornoxicam','aspirin'],
+ stomach:['domperidone','metoclopramide','ondansetron','mebeverine','hyoscine','simethicone','loperamide','lactulose','bisacodyl','sennoside','trimebutine','itopride','mosapride','dicyclomine','granisetron'],
+ chest:['salbutamol','budesonide','fluticasone','beclomethasone','montelukast','theophylline','ipratropium','tiotropium','formoterol','indacaterol','acetylcysteine','terbutaline'],
+ diabetes:['metformin','glimepiride','gliclazide','sitagliptin','vildagliptin','empagliflozin','dapagliflozin','insulin','linagliptin','repaglinide','acarbose','semaglutide','dulaglutide','pioglitazone','glibenclamide'],
+ eyeear:[]};
+function paCatMatch(r){var c=window.paCatFilter;if(!c)return true;
+ if(c==='eyeear'){var f=String(r['Dosage Form']||'').toLowerCase();return f.indexOf('eye')>=0||f.indexOf('ear')>=0||f.indexOf('ophthalm')>=0||f.indexOf('otic')>=0;}
+ var hay=(String(r['Scientific Name']||'')+' '+String(r['Drug Name']||'')).toLowerCase();
+ var ks=PA_CATS[c]||[];for(var i=0;i<ks.length;i++){if(hay.indexOf(ks[i])>=0)return true;}return false;}
+window.paSetCat=function(v,el){window.paCatFilter=v||'';
+ document.querySelectorAll('.catbtn').forEach(function(b){b.classList.toggle('active',b===el);});
+ if(typeof applyFilter==='function')applyFilter();
+ if(typeof updateFilterUI==='function')try{updateFilterUI();}catch(e){}
+ if(typeof updateDrugFilterUI==='function')try{updateDrugFilterUI();}catch(e){}
+ if(typeof closeDrawers==='function')closeDrawers();};
+window.paClearQ=function(id){var i=document.getElementById(id);if(!i)return;i.value='';
+ i.dispatchEvent(new Event('input',{bubbles:true}));paSyncClear();i.focus();};
+function paSyncClear(){['q','cq'].forEach(function(id){var i=document.getElementById(id),b=document.getElementById(id+'Clear');
+ if(i&&b)b.classList.toggle('show',!!i.value);});}
+document.addEventListener('input',paSyncClear,true);
+window.paVoice=function(id){if(window.paToast)paToast('🎤 اتكلم دلوقتي…');
+ if(window.AndroidVoice&&AndroidVoice.start){AndroidVoice.start(id);return;}
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){if(window.paToast)paToast('البحث الصوتي غير متاح على هذا الجهاز');return;}
+ var rec=new SR();rec.lang='ar-EG';rec.interimResults=false;
+ rec.onresult=function(e){paVoiceResult(id,e.results[0][0].transcript);};
+ rec.onerror=function(){if(window.paToast)paToast('ما سمعناش كويس، جرّب تاني');};
+ rec.start();};
+window.paVoiceResult=function(id,text){var i=document.getElementById(id);if(!i||!text)return;
+ i.value=text;i.dispatchEvent(new Event('input',{bubbles:true}));paSyncClear();};
+window.addEventListener('scroll',function(){var b=document.getElementById('paTopBtn');var st=document.getElementById('paSettingsDrawer');
+ if(b)b.classList.toggle('show',window.scrollY>600&&!(st&&st.classList.contains('open')));},{passive:true});
+document.addEventListener('DOMContentLoaded',paSyncClear);
+</script>
+<button type="button" id="paTopBtn" aria-label="الرجوع لفوق" title="الرجوع لفوق" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+
+
+
+<script>
+/* 2026-12-26 Mohamed: with the keyboard open the compact header
+   (dhikr + search only) stays while scrolling; back hides keyboard first
+   (native side + blur here). Full header returns at the top once the
+   keyboard is closed. */
+(function(){var compact=false,kb=false;
+function editable(el){return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable);}
+function syncHdrH(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--pa-hdr-h',h.offsetHeight+'px');}
+function setCompact(on,compensate){var h=document.querySelector('header');if(!h||compact===on){syncHdrH();return;}
+ var y=window.scrollY||0,before=h.offsetHeight;
+ h.classList.toggle('pa-compact',on);compact=on;
+ if(compensate&&on){var d=before-h.offsetHeight;if(d>0)window.scrollTo(0,Math.max(0,y-d));}syncHdrH();}
+function paCompactHeader(){var y=window.scrollY||0;
+ if(kb){setCompact(true,false);return;}
+ if(y>260)setCompact(true,true);
+ else if(y<40)setCompact(false,false);}
+window.__paSetKeyboard=function(v){kb=!!v;
+ document.body.classList.toggle('pa-kb',kb);paCompactHeader();};
+document.addEventListener('focusin',function(e){
+ if(editable(e.target)){window.__paSetKeyboard(true);
+  setTimeout(paCompactHeader,60);setTimeout(paCompactHeader,320);}},true);
+document.addEventListener('focusout',function(){
+ setTimeout(function(){if(!editable(document.activeElement))window.__paSetKeyboard(false);},60);},true);
+window.addEventListener('scroll',paCompactHeader,{passive:true});
+document.addEventListener('click',function(){setTimeout(syncHdrH,30);setTimeout(syncHdrH,200);},true);
+setInterval(syncHdrH,400);syncHdrH();
+window.addEventListener('resize',function(){setTimeout(paCompactHeader,60);},{passive:true});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){setTimeout(paCompactHeader,60);});}
+})();
+</script>
+
+<script>paInitWebVisits();</script>
+</body>
+</html>
