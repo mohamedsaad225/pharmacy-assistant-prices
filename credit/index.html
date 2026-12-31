@@ -880,13 +880,15 @@ function renderDetail(){
   const paidSum=DB.tx.filter(t=>t.cid===c.id&&t.type==='payment').reduce((s,t)=>s+t.total,0);
   const discSum=DB.tx.filter(t=>t.cid===c.id&&t.type==='payment').reduce((s,t)=>s+(t.disc||0),0);
   const heldSum=heldAvailable(c.id);
-  const unpaid=DB.tx.filter(t=>t.cid===c.id&&t.type==='invoice'&&(t.items||[]).some(i=>(i.status||t.status)&& (i.status||t.status)!=='مدفوع'));
+  const coverMap=paidCoverMap(c.id);
+  const unpaid=DB.tx.filter(t=>t.cid===c.id&&t.type==='invoice').map(t=>({t,rows:(t.items||[]).map((i,ix)=>{const st=i.status||t.status||'غير مدخلة على السيستم';const value=Math.round((+i.price||0)*(parseQty(i.qty)||1)*1000)/1000;const cov=coverMap[t.id+'|'+ix]||0;return{i,ix,st,value,remaining:Math.round((value-cov)*1000)/1000,paidPart:cov};}).filter(r=>r.st!=='مدفوع'&&r.remaining>0.005)})).filter(x=>x.rows.length);
+  const unpaidCount=unpaid.reduce((s,x)=>s+x.rows.length,0);
   $('custDetail').innerHTML='<h2 style="margin-top:10px">📒 '+esc(c.name)+' — عليه <span class="bal">'+fmt(balance(c.id))+' ر.س</span></h2>'+
   (paymentDoneMsg?'<div class="payDone">'+esc(paymentDoneMsg)+'</div>':'')+
   '<div class="payTop"><h3>💵 دفع</h3><div class="row"><input id="payAmt" type="number" step="0.01" min="0" placeholder="مبلغ الدفعة — مثال: 400" oninput="payAmtChanged()"><input id="payDisc" type="number" step="0.01" min="0" placeholder="خصم (اختياري) — مثال: 10" oninput="payAmtChanged()">'+
   '<button class="narrow ghost" onclick="printStatement()">🖨 طباعة كشف الحساب</button></div><div id="payAlloc"></div></div>'+
   '<div class="profile"><b>بروفايل العميل</b><br>الاسم: '+esc(c.name)+'<br>الجوال: '+(c.phone?esc(c.phone):'مش مسجل')+'<br>الحالة: '+esc(c.status||(balance(c.id)>0.005?'لسه عليه':'مسدد بالكامل'))+'<br>إجمالي الأخذ: '+fmt(taken)+' ر.س · إجمالي الدفع: '+fmt(paidSum)+' ر.س'+(discSum>0.005?' · إجمالي الخصم: '+fmt(discSum)+' ر.س':'')+' · <b>المستحق: '+fmt(balance(c.id))+' ر.س</b>'+(heldSum>0.005?'<br>💰 مدفوع ومحتجَز لسه ما دخلش على السيستم: <b>'+fmt(heldSum)+' ر.س</b> — الأصناف لسه غير مدخلة، والمبلغ ده هيتقفل معاها لما ييجي الباقي':'')+
-  (unpaid.length?'<br><b>اللي لسه ما ادفعش ('+unpaid.length+' بند):</b><br>'+unpaid.map(t=>esc(t.date)+' — '+t.items.map((i,ix)=>({i,ix})).filter(o=>(o.i.status||t.status)!=='مدفوع').map(o=>'<button class="danger" style="padding:0 6px;font-size:12px;line-height:1.4" title="حذف الصنف ده بس" onclick="delItem('+t.id+','+o.ix+')">✕</button> '+esc((o.i.code?'كود '+o.i.code+' ':'')+o.i.name)+' <span class="badge due">'+esc(o.i.status||t.status)+'</span>').join('، ')+' — '+fmt(t.items.filter(i=>(i.status||t.status)!=='مدفوع').reduce((a,i)=>a+(+i.price||0)*(+i.qty||1),0))+' ر.س').join('<br>'):'<br><span class="badge paid">مفيش بنود لسه ما ادفعتش</span>')+
+  (unpaid.length?'<br><b>اللي لسه ما ادفعش ('+unpaidCount+' بند):</b><br>'+unpaid.map(x=>esc(x.t.date)+' — '+x.rows.map(r=>'<button class="danger" style="padding:0 6px;font-size:12px;line-height:1.4" title="حذف الصنف ده بس" onclick="delItem('+x.t.id+','+r.ix+')">✕</button> '+esc((r.i.code?'كود '+r.i.code+' ':'')+r.i.name)+(r.paidPart>0.005?' <small>(الباقي '+fmt(r.remaining)+' ر.س — اتدفع منه '+fmt(r.paidPart)+' قبل كده)</small>':'')+' <span class="badge due">'+esc(r.st)+'</span>').join('، ')+' — '+fmt(x.rows.reduce((a,r)=>a+r.remaining,0))+' ر.س').join('<br>'):'<br><span class="badge paid">مفيش بنود لسه ما ادفعتش</span>')+
   '<div class="row" style="margin-top:8px"><input id="profPhone" placeholder="رقم الجوال" value="'+esc(c.phone||'')+'"><input id="profNotes" placeholder="ملاحظات عن العميل" value="'+esc(c.notes||'')+'"><button class="narrow" onclick="saveProfile()">حفظ البروفايل</button></div></div>'+
   '<div class="ledger"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>'+
   txs.map(t=>'<tr><td>'+t.date+'</td><td>'+(t.type==='invoice'?(t.kind==='partialRemainder'?'متبقي مبلغ بدون صنف: ':(t.historical?'':'فاتورة #'+t.no+': '))+t.items.map((i,ix)=>'<button class="danger" style="padding:1px 7px;font-size:13px;line-height:1.4" title="حذف الصنف ده بس من الفاتورة" onclick="delItem('+t.id+','+ix+')">✕</button> '+(i.code?'كود '+esc(i.code)+' — ':'')+esc(i.name)+' ×'+i.qty+' <select onchange="setItemStatus('+t.id+','+ix+',this.value)"><option value="غير مدخلة على السيستم"'+((i.status||t.status)!=='مدخلة على السيستم'&&(i.status||t.status)!=='مدفوع'?' selected':'')+'>غير مدخلة على السيستم</option><option value="مدخلة على السيستم"'+((i.status||t.status)==='مدخلة على السيستم'?' selected':'')+'>مدخلة على السيستم</option><option value="مدفوع"'+((i.status||t.status)==='مدفوع'?' selected':'')+'>مدفوع</option></select>').join('<br>')+(t.disc?' (خصم '+fmt(t.disc)+')':'')+(t.note?'<br><small>'+esc(t.note)+'</small>':''):'دفعة'+(t.note?'<br><small>'+esc(t.note)+'</small>':''))+'</td>'+
@@ -903,14 +905,49 @@ function setItemStatus(txId,idx,val){const t=DB.tx.find(x=>x.id===txId);if(!t||!
   t.status=sts.length===1?sts[0]:'مختلطة';
   save();renderCustomers();msg('✓ اتغيرت حالة البند إلى '+val);}
 let payProposal=null;
+function paidUnallocated(cid){
+  // فلوس مدفوعة ولسه ما اتعلّمتش على أصناف «مدفوع» — زي دفعة قديمة سدّدت مبلغ بدون أصناف ولسه حالته «مدخلة على السيستم»
+  let paidMoney=0,paidItems=0;
+  DB.tx.filter(t=>t.cid===cid).forEach(t=>{
+    if(t.type==='payment')paidMoney+=(+t.total||0)+(+t.disc||0);
+    (t.items||[]).forEach(i=>{if((i.status||t.status)==='مدفوع')paidItems+=(+i.price||0)*(parseQty(i.qty)||1);});
+  });
+  return Math.round(Math.max(paidMoney-paidItems-heldAvailable(cid),0)*1000)/1000;
+}
+function paidCoverMap(cid){
+  // توزيع المدفوع غير المعلّم على أقدم البنود غير المدفوعة — للإخفاء من شاشة الدفع بس، من غير تغيير أي بيانات أو أرصدة
+  let left=paidUnallocated(cid); const map={};
+  if(left<=0.005)return map;
+  const rows=[];
+  DB.tx.filter(t=>t.cid===cid&&t.type==='invoice').forEach(t=>{
+    (t.items||[]).forEach((i,ix)=>{
+      const st=i.status||t.status||'غير مدخلة على السيستم';
+      if(st==='مدفوع')return;
+      const value=Math.round((+i.price||0)*(parseQty(i.qty)||1)*1000)/1000;
+      if(value>0.005)rows.push({key:t.id+'|'+ix,date:t.date||'',txId:t.id,ix,value});
+    });
+  });
+  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.txId-b.txId)||(a.ix-b.ix));
+  rows.forEach(r=>{if(left<=0.005)return;const cov=Math.min(left,r.value);map[r.key]=Math.round(cov*1000)/1000;left=Math.round((left-cov)*1000)/1000;});
+  return map;
+}
 function unpaidUnits(cid){
   const units=[];
+  const cover=paidCoverMap(cid);
   DB.tx.filter(t=>t.cid===cid&&t.type==='invoice').forEach(t=>{
     (t.items||[]).forEach((i,ix)=>{
       const st=i.status||t.status||'غير مدخلة على السيستم';
       if(st==='مدفوع')return;
       let qty=parseQty(i.qty)||1;let chunkIx=0;
-      while(qty>0.0005){const chunk=qty>=1?1:Math.round(qty*1000)/1000;units.push({key:t.id+'|'+ix+'|'+(chunkIx++),txId:t.id,ix,code:i.code||'',name:i.name,price:+i.price||0,qty:chunk,value:Math.round((+i.price||0)*chunk*1000)/1000,status:st,date:t.date});qty=Math.round((qty-chunk)*1000)/1000;}
+      let covered=cover[t.id+'|'+ix]||0;
+      while(qty>0.0005){const chunk=qty>=1?1:Math.round(qty*1000)/1000;
+        let value=Math.round((+i.price||0)*chunk*1000)/1000;
+        const key=t.id+'|'+ix+'|'+(chunkIx++);
+        if(covered>=value-0.005){covered=Math.round((covered-value)*1000)/1000;}
+        else if(covered>0.005){const paidPart=covered;value=Math.round((value-covered)*1000)/1000;covered=0;
+          units.push({key,txId:t.id,ix,code:i.code||'',name:i.name,price:Math.round(value/chunk*1000)/1000,qty:chunk,value,status:st,date:t.date,paidPart});}
+        else units.push({key,txId:t.id,ix,code:i.code||'',name:i.name,price:+i.price||0,qty:chunk,value,status:st,date:t.date});
+        qty=Math.round((qty-chunk)*1000)/1000;}
     });
   });
   return units;
@@ -1029,7 +1066,7 @@ function renderPayAlloc(){
     '<input type="checkbox" style="width:auto;min-height:0" '+(on?'checked':'')+' onchange="togglePayUnit('+x+',this.checked)"> '+
     '<b>'+(x+1)+'.</b> '+(u.code?'كود '+esc(u.code)+' — ':'')+esc(u.name)+
     ' — الكمية '+fmtQty(u.qty||1)+' × '+fmt(u.price)+' = <b>'+fmt(u.value)+' ر.س</b> '+
-    '<span class="badge '+(u.status==='مدخلة على السيستم'?'paid':'due')+'">'+esc(u.status)+'</span> <small>'+esc(u.date)+'</small></label>';
+    '<span class="badge '+(u.status==='مدخلة على السيستم'?'paid':'due')+'">'+esc(u.status)+'</span> <small>'+esc(u.date)+'</small>'+(u.paidPart?' <small>(الباقي بس — اتدفع منه '+fmt(u.paidPart)+' ر.س قبل كده)</small>':'')+'</label>';
   }).join('');
   let body='';
   body+='<div style="margin:8px 0"><b>هتدخل أصناف بنفسك ولا عايز أنا أكوّن لك أصناف بـ'+fmt(p.cover)+' ريال؟</b>'+
@@ -1469,7 +1506,7 @@ if(syncMeta.uid){syncStatus('🟡 جاري المزامنة…','#fde68a');syncP
 else syncStatus('⚪ مش مسجل دخول');
 
 /* ===== زر التحديث: يجيب أحدث كود من موقع محمد، والحسابات المحلية ما تتمسش ===== */
-const APP_VERSION='2026.12.30.23';
+const APP_VERSION='2026.12.31.24';
 const UPDATE_BASE='https://mohamedsaad225.github.io/pharmacy-assistant-prices/credit/';
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n)||0),y=String(b).split('.').map(n=>parseInt(n)||0);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
 async function checkUpdate(manual){
